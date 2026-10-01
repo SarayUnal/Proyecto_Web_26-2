@@ -1209,7 +1209,7 @@ section.buttons .container-fluid {
 
 #header .logo {
     text-align: right;
-    display: inline-block;	
+    display: inline-block;
     width: 100%;
     height: 100px;
     line-height: 100px;
@@ -1356,4 +1356,157 @@ section.buttons .container-fluid {
     border-top: 0;
     margin-top: 0;
     padding-top: 0;
+}
+
+/* SIGE color palette */
+:root {
+    --sige-wine: #74172b;
+    --sige-red: #b21f35;
+    --sige-black: #171717;
+    --sige-white: #fff;
+    --sige-border: #eadde0;
+}
+
+html,
+body,
+#wrapper,
+#main {
+    background-color: var(--sige-white);
+}
+
+body {
+    color: var(--sige-black);
+}
+
+p {
+    color: #292326;
+}
+
+h4,
+.page-heading h1,
+.section-heading h2 {
+    color: var(--sige-black);
+}
+
+.main-banner .banner-content .banner-caption em {
+    color: var(--sige-wine);
+}
+
+a:hover {
+    color: var(--sige-red);
+}
+
+.primary-button a,
+button,
+.contact-form button {
+    color: var(--sige-wine);
+    border-color: var(--sige-wine);
+}
+
+.primary-button a:hover,
+button:hover,
+.contact-form button:hover {
+    color: var(--sige-white);
+    background-color: var(--sige-red);
+    border-color: var(--sige-red);
+}
+
+.services .service-item {
+    background-color: var(--sige-white);
+    border: 1px solid var(--sige-border);
+}
+
+.services .service-item .icon {
+    filter: brightness(0) saturate(100%) invert(13%) sepia(35%) saturate(3000%) hue-rotate(303deg) brightness(75%) contrast(100%);
+}
+
+.services .service-item:hover {
+    background-color: var(--sige-wine);
+}
+
+.services .service-item:hover .icon {
+    filter: brightness(0) invert(1);
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus,
+.forms input:focus,
+.forms select:focus,
+.forms textarea:focus {
+    border-color: var(--sige-wine);
+}
+
+input[type="checkbox"]:checked + label:before,
+input[type="radio"]:checked + label:before {
+    background-color: var(--sige-wine);
+}
+
+ul.table-pagination li a:hover,
+ul.table-pagination li.active a {
+    background-color: var(--sige-wine);
+}
+
+.filled-rectangle-button a,
+.filled-radius-button a,
+.filled-rounded-button a,
+.filled-icon-button a {
+    color: var(--sige-white);
+    background-color: var(--sige-wine);
+    border-color: var(--sige-wine);
+}
+
+.border-rectangle-button a,
+.border-radius-button a,
+.border-rounded-button a,
+.border-icon-button a {
+    color: var(--sige-wine);
+    border-color: var(--sige-wine);
+}
+
+.filled-rectangle-button a:hover,
+.filled-radius-button a:hover,
+.filled-rounded-button a:hover,
+.filled-icon-button a:hover,
+.border-rectangle-button a:hover,
+.border-radius-button a:hover,
+.border-rounded-button a:hover,
+.border-icon-button a:hover {
+    color: var(--sige-white);
+    background-color: var(--sige-red);
+    border-color: var(--sige-red);
+}
+
+#sidebar {
+    background-color: var(--sige-black);
+}
+
+#sidebar > .inner > #search,
+.featured-posts {
+    background-color: #252124;
+}
+
+#header {
+    background-color: var(--sige-wine);
+}
+
+#sidebar .toggle:before,
+.owl-carousel button.active {
+    background-color: var(--sige-red);
+}
+
+.owl-carousel button.active {
+    background-color: var(--sige-red) !important;
+}
+
+#menu ul a:hover,
+#menu ul span:hover,
+#menu ul a.opener:hover:before,
+#menu ul span.opener:hover:before {
+    color: var(--sige-red);
+}
+
+@media screen and (max-width: 845px) {
+    #sidebar .toggle:after {
+        background: rgba(178, 31, 53, 0.9);
+    }
 }

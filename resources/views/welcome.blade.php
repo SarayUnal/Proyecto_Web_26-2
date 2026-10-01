@@ -33,40 +33,6 @@
 
                 @include('partials.header')
 
-                <!-- Banner -->
-                <section class="main-banner">
-                    <div class="container-fluid">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="banner-content">
-                                    <div class="row">
-                                        <div class="col-md-12">
-                                            <div class="banner-caption">
-
-                                                <h4>Hello, this is your <em>Ramayana</em> Theme.</h4>
-
-                                                <span>AWESOME HTML5 &amp; CSS3 TEMPLATE</span>
-
-                                                <p>
-                                                    Do you know that <strong>Ramayana</strong> is a free to use
-                                                    Bootstrap 4 CSS template by <strong>templatemo</strong>?
-                                                    You can edit and add more pages as you wanted for your
-                                                    personal or corporate websites.
-                                                </p>
-
-                                                <div class="primary-button">
-                                                    <a href="#">Read More</a>
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
                 <!-- Services -->
                 <section class="services">
                     <div class="container-fluid">
@@ -257,120 +223,13 @@
                         </div>
                     </div>
                 </section>
-
             </div>
         </div>
-
-        <!-- Sidebar -->
-        <div id="sidebar">
-
-            <div class="inner">
-
-                <!-- Search Box -->
-                <section id="search" class="alt">
-                    <form method="get" action="#">
-                        <input type="text" name="search" id="search" placeholder="Search..." />
-                    </form>
-                </section>
-
-                <!-- Menu -->
-                <nav id="menu">
-                    <ul>
-
-                        <li>
-                            <a href="index.html">Homepage</a>
-                        </li>
-
-                        <li>
-                            <a href="simple_page.html">Simple Page</a>
-                        </li>
-
-                        <li>
-                            <a href="shortcodes.html">Shortcodes</a>
-                        </li>
-
-                        <li>
-                            <span class="opener">Dropdown One</span>
-
-                            <ul>
-                                <li><a href="#">First Sub Menu</a></li>
-                                <li><a href="#">Second Sub Menu</a></li>
-                                <li><a href="#">Third Sub Menu</a></li>
-                            </ul>
-                        </li>
-
-                        <li>
-                            <span class="opener">Dropdown Two</span>
-
-                            <ul>
-                                <li><a href="#">Sub Menu #1</a></li>
-                                <li><a href="#">Sub Menu #2</a></li>
-                                <li><a href="#">Sub Menu #3</a></li>
-                            </ul>
-                        </li>
-
-                        <li>
-                            <a href="https://www.google.com">
-                                External Link
-                            </a>
-                        </li>
-
-                    </ul>
-                </nav>
-
-                <!-- Featured Posts -->
-                <div class="featured-posts">
-
-                    <div class="heading">
-                        <h2>Featured Posts</h2>
-                    </div>
-
-                    <div class="owl-carousel owl-theme">
-
-                        <a href="#">
-                            <div class="featured-item">
-                                <img src="assets/images/featured_post_01.jpg"
-                                    alt="featured one">
-
-                                <p>
-                                    Aliquam egestas convallis eros sed gravida.
-                                    Curabitur consequat sit.
-                                </p>
-                            </div>
-                        </a>
-
-                        <a href="#">
-                            <div class="featured-item">
-                                <img src="assets/images/featured_post_01.jpg"
-                                    alt="featured two">
-
-                                <p>
-                                    Donec a scelerisque massa.
-                                    Aliquam non iaculis quam. Duis arcu turpis.
-                                </p>
-                            </div>
-                        </a>
-
-                        <a href="#">
-                            <div class="featured-item">
-                                <img src="assets/images/featured_post_01.jpg"
-                                    alt="featured three">
-
-                                <p>
-                                    Suspendisse ac convallis urna,
-                                    vitae luctus ante. Donec sit amet.
-                                </p>
-                            </div>
-                        </a>
-
-                    </div>
-                </div>
 
                 @include('partials.footer')
 
             </div>
         </div>
-
     </div>
 
     <!-- Scripts -->
