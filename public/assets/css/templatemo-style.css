@@ -79,10 +79,10 @@ section {
     display: -webkit-flex;
     display: -ms-flex;
     display: flex;
-    -moz-flex-direction: row-reverse;
-    -webkit-flex-direction: row-reverse;
-    -ms-flex-direction: row-reverse;
-    flex-direction: row-reverse;
+    -moz-flex-direction: column;
+    -webkit-flex-direction: column;
+    -ms-flex-direction: column;
+    flex-direction: column;
     min-height: 100vh;
 }
 
@@ -102,7 +102,11 @@ section {
 }
 
 #main > .inner {
-    padding: 100px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 64px 56px;
 }
 
 /* Banner */
@@ -1101,7 +1105,13 @@ section.buttons .container-fluid {
 	    padding: 15px;
 	}
 	#header {
-	    margin: -15px!important;
+        margin: 0 0 32px!important;
+    }
+    #header .logo {
+        height: auto;
+        min-height: 100px;
+        line-height: 1.3;
+        padding: 20px 12px;
 	}
 	section.main-banner {
 		margin-top: 30px;
@@ -1204,11 +1214,11 @@ section.buttons .container-fluid {
     display: flex;
     position: relative;
     background-color: #535ba0;
-    margin: -100px -100px 100px -100px;
+    margin: 0 0 64px;
 }
 
 #header .logo {
-    text-align: right;
+    text-align: center;
     display: inline-block;
     width: 100%;
     height: 100px;
@@ -1220,7 +1230,7 @@ section.buttons .container-fluid {
 	letter-spacing: 1px;
 	color: #fff;
 	font-weight: 700;
-	margin-right: 100px;
+    margin-right: 0;
 }
 
 
@@ -1414,14 +1424,51 @@ button:hover,
 .services .service-item {
     background-color: var(--sige-white);
     border: 1px solid var(--sige-border);
+    padding: 42px;
+}
+
+.services .col-md-4:nth-child(even) .service-item {
+    background-color: var(--sige-wine);
+}
+
+.services .col-md-4:nth-child(even) .service-item h4,
+.services .col-md-4:nth-child(even) .service-item p,
+.services .col-md-4:nth-child(even) .service-item a,
+.services .col-md-4:nth-child(even) .service-item a:hover {
+    color: var(--sige-white);
+}
+
+.services .row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.services .col-md-4 {
+    flex: none;
+    max-width: none;
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    width: auto;
 }
 
 .services .service-item .icon {
     filter: brightness(0) saturate(100%) invert(13%) sepia(35%) saturate(3000%) hue-rotate(303deg) brightness(75%) contrast(100%);
 }
 
+.services .col-md-4:nth-child(even) .service-item .icon {
+    filter: brightness(0) invert(1);
+}
+
 .services .service-item:hover {
     background-color: var(--sige-wine);
+}
+
+.services .col-md-4:nth-child(even) .service-item:hover {
+    background-color: var(--sige-red);
 }
 
 .services .service-item:hover .icon {

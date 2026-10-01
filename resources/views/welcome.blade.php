@@ -41,13 +41,9 @@
                             <div class="col-md-4">
                                 <div class="service-item first-item">
                                     <div class="icon"></div>
-                                    <h4>Web Design</h4>
+                                    <h4>Información General</h4>
                                     <p>
-                                        Credit goes to
-                                        <a rel="nofollow" href="https://www.pexels.com">Pexels</a>
-                                        and
-                                        <a rel="nofollow" href="https://www.rawpixel.com">Raw Pixel</a>
-                                        for images used in this template. Thank you.
+                                        Contiene la información general y organizada de los datos del estudiante, como su nombre, apellido, fecha de nacimiento, dirección, entre otros.
                                     </p>
                                 </div>
                             </div>
@@ -55,10 +51,9 @@
                             <div class="col-md-4">
                                 <div class="service-item second-item">
                                     <div class="icon"></div>
-                                    <h4>Bootstrap 4</h4>
+                                    <h4>Tutorías</h4>
                                     <p>
-                                        Proin aliquam facilisis ante interdum.
-                                        Sed nulla feugiat tempus aliquam.
+                                       Registro y seguimiento de las tutorías realizadas, permitiendo consultar el estudiante, motivo, fecha, tutor y seguimiento.
                                     </p>
                                 </div>
                             </div>
@@ -66,21 +61,18 @@
                             <div class="col-md-4">
                                 <div class="service-item third-item">
                                     <div class="icon"></div>
-                                    <h4>HTML CSS</h4>
+                                    <h4>Historial Académico</h4>
                                     <p>
-                                        Proin aliquam facilisis ante interdum.
-                                        Sed nulla feugiat tempus aliquam.
-                                    </p>
+                                        Permite consultar el recorrido académico del estudiante, incluyendo las asignaturas cursadas, calificaciones, períodos académicos y estado de cada asignatura.
                                 </div>
                             </div>
 
                             <div class="col-md-4">
                                 <div class="service-item fourth-item">
                                     <div class="icon"></div>
-                                    <h4>Download Free</h4>
+                                    <h4>Solicitudes</h4>
                                     <p>
-                                        We have many free to use CSS web templates
-                                        on our site for you.
+                                        Permite consultar y gestionar las solicitudes realizadas por los estudiantes, incluyendo el tipo de solicitud, fecha, estado y respuesta o seguimiento correspondiente.
                                     </p>
                                 </div>
                             </div>
@@ -88,14 +80,9 @@
                             <div class="col-md-4">
                                 <div class="service-item fivth-item">
                                     <div class="icon"></div>
-                                    <h4>Get in touch</h4>
+                                    <h4>Interacción interdisciplinaria</h4>
                                     <p>
-                                        You can get the fastest response from
-                                        <a rel="nofollow"
-                                            href="https://www.facebook.com/templatemo">
-                                            templatemo
-                                        </a>
-                                        facebook page.
+                                        Permite registrar y consultar la participación del estudiante en actividades o proyectos que involucren diferentes áreas, programas o disciplinas
                                     </p>
                                 </div>
                             </div>
@@ -103,10 +90,9 @@
                             <div class="col-md-4">
                                 <div class="service-item sixth-item">
                                     <div class="icon"></div>
-                                    <h4>Spread a word</h4>
+                                    <h4>Resumen</h4>
                                     <p>
-                                        Please tell your friends about our website.
-                                        This is very helpful.
+                                        Proporciona una vista general de la información del estudiante, incluyendo datos personales, académicos, solicitudes y de participación.
                                     </p>
                                 </div>
                             </div>
@@ -115,116 +101,7 @@
                     </div>
                 </section>
 
-                <!-- Top Image -->
-                <section class="top-image">
-                    <div class="container-fluid">
-                        <div class="row">
-                            <div class="col-md-12">
-
-                                <img src="assets/images/top-image.jpg" alt="">
-
-                                <div class="down-content">
-                                    <h4>Ante Interdum Chambray</h4>
-
-                                    <p>
-                                        Lorem ipsum dolor amet raclette chambray bitters,
-                                        hammock celiac slow-carb flexitarian four dollar toast
-                                        food truck health goth. Air plant brunch food truck vegan
-                                        scenester organic crucifix irony pour-over pop-up austin
-                                        hexagon kitsch swag.
-                                    </p>
-
-                                    <div class="primary-button">
-                                        <a href="#">Read More</a>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Left Image -->
-                <section class="left-image">
-                    <div class="container-fluid">
-                        <div class="row">
-
-                            <div class="col-md-6">
-                                <img src="assets/images/left-image.jpg" alt="">
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="right-content">
-
-                                    <h4>Ante Interdum Raclette</h4>
-
-                                    <p>
-                                        Lorem ipsum dolor amet raclette chambray bitters,
-                                        hammock celiac slow-carb flexitarian four dollar toast
-                                        food truck health goth. Air plant brunch food truck vegan
-                                        scenester organic crucifix irony pour-over pop-up austin
-                                        hexagon kitsch swag. Godard literally humblebrag cloud
-                                        bread vice master cleanse chambray typewriter put a bird
-                                        on it brooklyn forage.
-                                        <br><br>
-                                        Air plant brunch food truck vegan scenester organic
-                                        crucifix irony pour-over pop-up austin hexagon kitsch
-                                        swag. Godard literally humblebrag cloud bread vice
-                                        master cleanse chambray typewriter put bird brooklyn.
-                                    </p>
-
-                                    <div class="primary-button">
-                                        <a href="#">Read More</a>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Right Image -->
-                <section class="right-image">
-                    <div class="container-fluid">
-                        <div class="row">
-
-                            <div class="col-md-6">
-                                <div class="left-content">
-
-                                    <h4>Ante Interdum Raclette</h4>
-
-                                    <p>
-                                        Lorem ipsum dolor amet raclette chambray bitters,
-                                        hammock celiac slow-carb flexitarian four dollar toast
-                                        food truck health goth. Air plant brunch food truck vegan
-                                        scenester organic crucifix irony pour-over pop-up austin
-                                        hexagon kitsch swag. Godard literally humblebrag cloud
-                                        bread vice master cleanse chambray typewriter put a bird
-                                        on it brooklyn forage.
-                                        <br><br>
-                                        Air plant brunch food truck vegan scenester organic
-                                        crucifix irony pour-over pop-up austin hexagon kitsch
-                                        swag. Godard literally humblebrag cloud bread vice
-                                        master cleanse chambray typewriter put bird brooklyn.
-                                    </p>
-
-                                    <div class="primary-button">
-                                        <a href="#">Read More</a>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <img src="assets/images/right-image.jpg" alt="">
-                            </div>
-
-                        </div>
-                    </div>
-                </section>
-            </div>
-        </div>
+    
 
                 @include('partials.footer')
 
