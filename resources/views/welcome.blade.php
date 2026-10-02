@@ -45,6 +45,7 @@
                                     <p>
                                         Contiene la información general y organizada de los datos del estudiante, como su nombre, apellido, fecha de nacimiento, dirección, entre otros.
                                     </p>
+                                    <button class="btn btn-primary">Ingresar</button>
                                 </div>
                             </div>
 
@@ -55,6 +56,7 @@
                                     <p>
                                        Registro y seguimiento de las tutorías realizadas, permitiendo consultar el estudiante, motivo, fecha, tutor y seguimiento.
                                     </p>
+                                    <button class="btn btn-info">Ingresar</button>
                                 </div>
                             </div>
 
@@ -64,6 +66,10 @@
                                     <h4>Historial Académico</h4>
                                     <p>
                                         Permite consultar el recorrido académico del estudiante, incluyendo las asignaturas cursadas, calificaciones, períodos académicos y estado de cada asignatura.
+                                    </p>
+                                     <a href="{{ route('general_information') }}" class="btn btn-primary">
+                                        Ingresar
+                                    </a>
                                 </div>
                             </div>
 
@@ -74,6 +80,7 @@
                                     <p>
                                         Permite consultar y gestionar las solicitudes realizadas por los estudiantes, incluyendo el tipo de solicitud, fecha, estado y respuesta o seguimiento correspondiente.
                                     </p>
+                                    <button class="btn btn-info">Ingresar</button>
                                 </div>
                             </div>
 
@@ -84,6 +91,7 @@
                                     <p>
                                         Permite registrar y consultar la participación del estudiante en actividades o proyectos que involucren diferentes áreas, programas o disciplinas
                                     </p>
+                                    <a href="{{ route('general_information') }}" class="btn btn-primary">Ingresar</a>
                                 </div>
                             </div>
 
@@ -94,6 +102,7 @@
                                     <p>
                                         Proporciona una vista general de la información del estudiante, incluyendo datos personales, académicos, solicitudes y de participación.
                                     </p>
+                                    <button class="btn btn-info">Ingresar</button>
                                 </div>
                             </div>
 
@@ -101,7 +110,7 @@
                     </div>
                 </section>
 
-    
+
 
                 @include('partials.footer')
 
