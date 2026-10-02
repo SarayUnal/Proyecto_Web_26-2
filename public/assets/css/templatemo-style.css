@@ -1557,3 +1557,34 @@ ul.table-pagination li.active a {
         background: rgba(178, 31, 53, 0.9);
     }
 }
+
+.services .row > .resumen-column {
+    grid-column: 1 / -1;
+}
+
+.services .row > .resumen-column .service-item {
+    width: 50%;
+    margin: 0 auto;
+    background-color: var(--sige-wine);
+}
+
+.services .row > .resumen-column .service-item h4,
+.services .row > .resumen-column .service-item p {
+    color: var(--sige-white);
+}
+
+.services .row > .resumen-column .service-item .icon {
+    filter: brightness(0) invert(1);
+}
+
+.services .row > .resumen-column .service-item .btn-info {
+    border-color: var(--sige-white);
+    background-color: var(--sige-white);
+    color: var(--sige-wine);
+}
+
+@media screen and (max-width: 845px) {
+    .services .row > .resumen-column .service-item {
+        width: 100%;
+    }
+}

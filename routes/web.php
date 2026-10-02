@@ -17,6 +17,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/general_information', function () {
+Route::get('/informacion-general', function () {
     return view('general_information');
 })->name('general_information');

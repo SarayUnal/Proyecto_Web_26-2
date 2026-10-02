@@ -45,7 +45,9 @@
                                     <p>
                                         Contiene la información general y organizada de los datos del estudiante, como su nombre, apellido, fecha de nacimiento, dirección, entre otros.
                                     </p>
-                                    <button class="btn btn-primary">Ingresar</button>
+                                        <a href="{{ route('general_information') }}" class="btn btn-info">
+                                            Ingresar
+                                        </a>
                                 </div>
                             </div>
 
@@ -67,9 +69,6 @@
                                     <p>
                                         Permite consultar el recorrido académico del estudiante, incluyendo las asignaturas cursadas, calificaciones, períodos académicos y estado de cada asignatura.
                                     </p>
-                                     <a href="{{ route('general_information') }}" class="btn btn-primary">
-                                        Ingresar
-                                    </a>
                                 </div>
                             </div>
 
@@ -91,12 +90,21 @@
                                     <p>
                                         Permite registrar y consultar la participación del estudiante en actividades o proyectos que involucren diferentes áreas, programas o disciplinas
                                     </p>
-                                    <a href="{{ route('general_information') }}" class="btn btn-primary">Ingresar</a>
+                                    <button class="btn btn-info">Ingresar</button>
                                 </div>
                             </div>
-
-                            <div class="col-md-4">
-                                <div class="service-item sixth-item">
+                             <div class="col-md-4">
+                                <div class="service-item fourth-item">
+                                    <div class="icon"></div>
+                                    <h4>Perfil de Ingreso y Egreso</h4>
+                                    <p>
+                                        consultar las características del estudiante al ingresar al programa y la información correspondiente a su situación y trayectoria al finalizar su proceso académico.
+                                    </p>
+                                    <button class="btn btn-info">Ingresar</button>
+                                </div>
+                            </div>
+                            <div class="col-md-4 resumen-column">
+                                <div class="service-item fifth-item">
                                     <div class="icon"></div>
                                     <h4>Resumen</h4>
                                     <p>

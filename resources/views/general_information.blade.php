@@ -110,7 +110,10 @@
     <br><br>
 
     <!-- Botones -->
-    <button type="button">Volver</button>
+    <a href="{{ url('/') }}"
+        class="btn btn-primary">
+        ← Volver
+    </a>
 
     <button type="button">Modificar</button>
 
