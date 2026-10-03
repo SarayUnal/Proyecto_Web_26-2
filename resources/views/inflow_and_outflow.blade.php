@@ -18,6 +18,7 @@
 </head>
 
 <body>
+    @include('partials.header')
 
 <div class="container py-5 interaction-page">
 

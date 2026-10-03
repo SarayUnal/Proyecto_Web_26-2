@@ -26,6 +26,60 @@ body {
     margin: 0 auto;
 }
 
+.sige-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: min(100%, 1200px);
+    margin: 0 auto 30px;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+}
+
+.sige-page-header .logo {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.sige-page-header .logo a {
+    display: inline-block;
+    color: var(--wine);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+.sige-page-header .logo a:hover,
+.sige-page-header .logo a:focus {
+    color: var(--wine-dark);
+}
+
+.sige-page-header .header-subtitle {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+@media (max-width: 576px) {
+    .sige-page-header {
+        margin-bottom: 24px;
+    }
+
+    .sige-page-header .logo a {
+        font-size: 2.3rem;
+    }
+}
+
 .page-title {
     margin: 0 0 12px;
     padding-bottom: 14px;

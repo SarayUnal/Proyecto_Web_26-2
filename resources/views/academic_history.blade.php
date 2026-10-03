@@ -9,6 +9,7 @@
 </head>
 
 <body>
+    @include('partials.header')
     <div class="page-shell">
         <h1>Información Académica</h1>
 

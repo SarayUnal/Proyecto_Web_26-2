@@ -1,5 +1,5 @@
 <!-- Header -->
-<header id="header">
+<header id="header" class="sige-page-header">
 
     <div class="logo">
         <a href="{{ route('home') }}">
@@ -8,6 +8,7 @@
         <p class="header-subtitle">Sistema Integral de Gestión Estudiantil</p>
     </div>
 
+    @if (request()->routeIs('home'))
     <div class="header-options">
 
         <!-- Buscador -->
@@ -28,5 +29,6 @@
         </div>
 
     </div>
+    @endif
 
 </header>

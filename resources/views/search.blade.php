@@ -25,12 +25,7 @@
 </head>
 
 <body>
-
-    <!-- Header -->
-    <header class="search-page-header">
-        <a class="search-page-brand" href="{{ route('home') }}">SIGE</a>
-        <p class="search-page-tagline">Sistema Integral de Gestión Estudiantil</p>
-    </header>
+    @include('partials.header')
 
 
     <!-- Contenido -->

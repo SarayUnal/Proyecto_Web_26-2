@@ -8,6 +8,7 @@
 </head>
 
 <body>
+    @include('partials.header')
     <div class="student-page">
         <h1>Información del Estudiante</h1>
 
