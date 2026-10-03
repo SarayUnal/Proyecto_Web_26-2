@@ -1,66 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+SIGE - Sistema Integral de Gestión Estudiantil
+Integrantes
+*Saray Cerquera Vallejo
+*Luisa Maria Lopez Castro
+*Maria Fernanda Tenorio Salas 
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Descripción del proyecto
+Problemática
 
-## About Laravel
+El Programa de Administración de Sistemas Informáticos maneja una gran cantidad de información relacionada con sus estudiantes. Aunque parte de esta información se encuentra disponible en los sistemas institucionales, otros datos están distribuidos en diferentes fuentes y formatos, como hojas de cálculo, actas, formularios, documentos y registros administrados por diferentes dependencias o funcionarios.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Esta dispersión dificulta la consulta y el seguimiento de la trayectoria integral de los estudiantes, ya que la información académica, las tutorías, solicitudes, actividades de investigación, extensión, cultura, deporte, prácticas y trabajos de grado puede encontrarse en diferentes lugares. Esto puede generar dificultades para acceder oportunamente a la información y aumentar el riesgo de tener datos incompletos, duplicados o desactualizados.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Solución propuesta
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+SIGE (Sistema Integral de Gestión Estudiantil) es una plataforma web propuesta para organizar y centralizar información relevante de los estudiantes del Programa de Administración de Sistemas Informáticos.
 
-## Learning Laravel
+La solución busca complementar los sistemas institucionales existentes, integrando información proveniente de diferentes fuentes y procesos para facilitar su consulta y seguimiento. El sistema contempla diferentes roles y permisos de acceso, de manera que cada usuario pueda consultar o gestionar únicamente la información correspondiente a sus funciones.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Actualmente, el proyecto se encuentra en una etapa inicial de desarrollo enfocada en la construcción de las vistas y la estructura visual del sistema. Se han diseñado las interfaces correspondientes a los diferentes módulos que conforman SIGE, dejando preparada la estructura para la implementación posterior de la lógica, conexión con datos y demás funcionalidades.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Documento de Análisis y Diseño
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+El Documento de Análisis y Diseño contiene la descripción de la problemática, la solución propuesta, los requerimientos del sistema, el mapa de navegación, los diseños preliminares y los modelos correspondientes al proyecto.
+Documento de Análisis y Diseño: https://docs.google.com/document/d/1stHL8Pff35MGwZAr4qTm0CeuIV-M6rDxJckJ6sRO0ZE/edit?usp=sharing
 
-## Laravel Sponsors
+Instalación y ejecución
+Requisitos
+Para ejecutar el proyecto se requiere tener instalado:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+PHP
+Composer
+Laravel
+Git
 
-### Premium Partners
+1. Clonar el repositorio
+git clone https://github.com/SarayUnal/Proyecto_Web_26-2.git
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+Ingresar a la carpeta del proyecto:
+cd Proyecto_Web
 
-## Contributing
+2. Instalar las dependencias
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Instalar las dependencias de PHP:
+composer install
 
-## Code of Conduct
+3. Configurar el archivo .env
+Crear el archivo .env a partir del archivo .env.example.
+En Windows se puede realizar una copia de:
+.env.example
+y cambiar su nombre a:
+.env
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+5. Generar la clave de Laravel
+php artisan key:generate
 
-## Security Vulnerabilities
+7. Ejecutar el proyecto
+Iniciar el servidor de desarrollo:
+php artisan serve
+Luego acceder desde el navegador a:
+http://127.0.0.1:8000
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Nota: Actualmente el proyecto se encuentra en una etapa de desarrollo de las interfaces. No se requiere configuración de base de datos, migraciones o seeders, ya que estas funcionalidades aún no han sido implementadas.
 
-## License
+Estrategia de trabajo con ramas
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Para organizar el desarrollo se utilizará una estrategia basada en ramas de Git.
+
+Rama main
+La rama main contendrá las versiones principales y estables del proyecto.
+
+Ramas de funcionalidades
+Cada integrante podrá trabajar sus cambios en una rama independiente.
+
+Se utilizará la siguiente convención:
+feature/nombre-funcionalidad
+
+Módulos del sistema
+
+Actualmente se han diseñado las vistas correspondientes a los principales módulos de SIGE:
+
+Inicio
+Consulta de estudiantes
+Información general
+Información académica
+Perfil de ingreso y egreso
+Tutorías e intervenciones
+Solicitudes al Comité Asesor
+Interacción interdisciplinar
+Trabajo de grado
+Práctica empresarial
+Información consolidada y reportes
+
+Las funcionalidades de conexión con datos y gestión de la información serán implementadas en etapas posteriores del proyecto.
+
+Estado del proyecto
+
+En desarrollo — etapa de construcción de interfaces.
+
+Actualmente se cuenta con la estructura inicial del proyecto y las vistas correspondientes a los módulos definidos. El desarrollo posterior contempla la incorporación de la lógica del sistema, gestión de datos, permisos por roles y demás funcionalidades establecidas en el Documento de Análisis y Diseño.
