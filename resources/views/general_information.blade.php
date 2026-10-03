@@ -124,5 +124,6 @@
             <button type="button">Guardar</button>
         </div>
     </div>
+    @include('partials.footer')
 </body>
 </html>

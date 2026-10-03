@@ -45,6 +45,7 @@
             <a href="{{ url('/') }}" class="btn btn-primary">← Volver</a>
         </div>
     </div>
+    @include('partials.footer')
 </body>
 
 </html>
