@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('home');
 
 Route::get('/informacion-general', function () {
     return view('general_information');
@@ -52,3 +52,7 @@ Route::get('/practica', function () {
 Route::get('/resumen', function () {
     return view('summary');
 })->name('summary');
+
+Route::get('/buscar-estudiante', function () {
+    return view('search');
+})->name('search');
