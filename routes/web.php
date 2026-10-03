@@ -20,3 +20,15 @@ Route::get('/', function () {
 Route::get('/informacion-general', function () {
     return view('general_information');
 })->name('general_information');
+
+Route::get('/historial-academico', function () {
+    return view('academic_history');
+})->name('academic_history');
+
+Route::get('/interaccion-interdisciplinaria', function () {
+    return view('interdisciplinary_interaction');
+})->name('interdisciplinary_interaction');
+
+Route::get('/perfil-ingreso-egreso', function () {
+    return view('inflow_and_outflow');
+})->name('inflow_and_outflow');

@@ -51,6 +51,44 @@
                                 </div>
                             </div>
 
+                              <div class="col-md-4">
+                                <div class="service-item third-item">
+                                    <div class="icon"></div>
+                                    <h4>Historial Académico</h4>
+                                    <p>
+                                        Permite consultar el recorrido académico del estudiante, incluyendo las asignaturas cursadas, calificaciones, períodos académicos y estado de cada asignatura.
+                                    </p>
+                                     <a href="{{ route('academic_history') }}" class="btn btn-info">
+                                            Ingresar
+                                        </a>
+                                </div>
+                            </div>
+
+                             <div class="col-md-4">
+                                <div class="service-item fivth-item">
+                                    <div class="icon"></div>
+                                    <h4>Interacción interdisciplinaria</h4>
+                                    <p>
+                                        Permite registrar y consultar la participación del estudiante en actividades o proyectos que involucren diferentes áreas, programas o disciplinas
+                                    </p>
+                                    <a href="{{ route('interdisciplinary_interaction') }}" class="btn btn-info">
+                                            Ingresar
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="service-item fourth-item">
+                                    <div class="icon"></div>
+                                    <h4>Perfil de Ingreso y Egreso</h4>
+                                    <p>
+                                        consultar las características del estudiante al ingresar al programa y la información correspondiente a su situación y trayectoria al finalizar su proceso académico.
+                                    </p>
+                                    <a href="{{ route('inflow_and_outflow') }}" class="btn btn-info">
+                                            Ingresar
+                                    </a>
+                                </div>
+                            </div>
+
                             <div class="col-md-4">
                                 <div class="service-item second-item">
                                     <div class="icon"></div>
@@ -59,16 +97,6 @@
                                        Registro y seguimiento de las tutorías realizadas, permitiendo consultar el estudiante, motivo, fecha, tutor y seguimiento.
                                     </p>
                                     <button class="btn btn-info">Ingresar</button>
-                                </div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <div class="service-item third-item">
-                                    <div class="icon"></div>
-                                    <h4>Historial Académico</h4>
-                                    <p>
-                                        Permite consultar el recorrido académico del estudiante, incluyendo las asignaturas cursadas, calificaciones, períodos académicos y estado de cada asignatura.
-                                    </p>
                                 </div>
                             </div>
 
@@ -86,24 +114,25 @@
                             <div class="col-md-4">
                                 <div class="service-item fivth-item">
                                     <div class="icon"></div>
-                                    <h4>Interacción interdisciplinaria</h4>
+                                    <h4>Trabajo de Grado</h4>
                                     <p>
-                                        Permite registrar y consultar la participación del estudiante en actividades o proyectos que involucren diferentes áreas, programas o disciplinas
+                                        permite consultar y gestionar la información relacionada con el proyecto o modalidad de grado del estudiante, incluyendo su estado, tema, director y fechas relevantes.
                                     </p>
                                     <button class="btn btn-info">Ingresar</button>
                                 </div>
                             </div>
+
                              <div class="col-md-4">
                                 <div class="service-item fourth-item">
                                     <div class="icon"></div>
-                                    <h4>Perfil de Ingreso y Egreso</h4>
+                                    <h4>Practica Empresarial</h4>
                                     <p>
-                                        consultar las características del estudiante al ingresar al programa y la información correspondiente a su situación y trayectoria al finalizar su proceso académico.
+                                        permite consultar y gestionar la información relacionada con la práctica realizada por el estudiante, incluyendo la empresa, período, estado, modalidad y seguimiento correspondiente.
                                     </p>
                                     <button class="btn btn-info">Ingresar</button>
                                 </div>
                             </div>
-                            <div class="col-md-4 resumen-column">
+                            <div class="col-md-4">
                                 <div class="service-item fifth-item">
                                     <div class="icon"></div>
                                     <h4>Resumen</h4>
