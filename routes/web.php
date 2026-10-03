@@ -44,3 +44,11 @@ Route::get('/solicitudes', function () {
 Route::get('/tesis', function () {
     return view('thesis');
 })->name('thesis');
+
+Route::get('/practica', function () {
+    return view('practice');
+})->name('practice');
+
+Route::get('/resumen', function () {
+    return view('summary');
+})->name('summary');

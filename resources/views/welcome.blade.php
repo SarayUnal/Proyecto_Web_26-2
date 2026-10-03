@@ -135,7 +135,9 @@
                                     <p>
                                         permite consultar y gestionar la información relacionada con la práctica realizada por el estudiante, incluyendo la empresa, período, estado, modalidad y seguimiento correspondiente.
                                     </p>
-                                    <button class="btn btn-info">Ingresar</button>
+                                    <a href="{{ route('practice') }}" class="btn btn-info">
+                                        Ingresar
+                                    </a>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -145,7 +147,8 @@
                                     <p>
                                         Proporciona una vista general de la información del estudiante, incluyendo datos personales, académicos, solicitudes y de participación.
                                     </p>
-                                    <button class="btn btn-info">Ingresar</button>
+                                    <a href="{{ route('summary') }}" class="btn btn-info">
+                                        Ingresar
                                 </div>
                             </div>
 

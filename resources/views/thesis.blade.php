@@ -7,18 +7,20 @@
 
     <title>Trabajo de Grado</title>
 
+    <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
+
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
 <body>
 
-    <div class="container py-5">
+    <div class="container py-5 interaction-page">
 
         <!-- Título -->
         <div class="mb-4">
-            <h1>Trabajo de Grado</h1>
-            <p class="text-muted">
+            <h1 class="page-title">Trabajo de Grado</h1>
+            <p class="subtitle">
                 Registro y seguimiento de la información relacionada con el trabajo de grado
                 del estudiante.
             </p>
@@ -26,9 +28,9 @@
 
 
         <!-- Información general -->
-        <div class="card mb-4">
+        <div class="card mb-4 student-card">
 
-            <div class="card-header">
+            <div class="card-header student-card-header">
                 <h4 class="mb-0">Información General</h4>
             </div>
 
@@ -131,9 +133,9 @@
 
 
         <!-- Trabajo investigativo -->
-        <div class="card mb-4">
+        <div class="card mb-4 student-card">
 
-            <div class="card-header">
+            <div class="card-header student-card-header">
                 <h4 class="mb-0">Trabajo Investigativo / Proyecto Final</h4>
             </div>
 
@@ -214,9 +216,9 @@
 
 
         <!-- Opción de grado / posgrado -->
-        <div class="card mb-4">
+        <div class="card mb-4 student-card">
 
-            <div class="card-header">
+            <div class="card-header student-card-header">
                 <h4 class="mb-0">
                     Opción de Grado / Asignaturas de Posgrado
                 </h4>
@@ -284,17 +286,16 @@
 
 
         <!-- Botones -->
-        <div class="d-flex justify-content-between mt-4">
+        <div class="d-flex justify-content-between mt-4 interaction-actions">
 
-    <a href="{{ url('/') }}" class="btn btn-primary custom-btn">← Volver</a>
-
+            <a href="{{ url('/') }}" class="btn btn-primary custom-btn">← Volver</a>
 
             <div>
-                <button type="button" class="btn btn-primary me-2">
+                <button type="button" class="btn btn-primary me-2 custom-btn">
                     Modificar
                 </button>
 
-                <button type="submit" class="btn btn-success">
+                <button type="submit" class="btn btn-success custom-btn custom-btn-success">
                     Guardar
                 </button>
             </div>
