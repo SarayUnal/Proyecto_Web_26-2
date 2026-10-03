@@ -96,7 +96,9 @@
                                     <p>
                                        Registro y seguimiento de las tutorías realizadas, permitiendo consultar el estudiante, motivo, fecha, tutor y seguimiento.
                                     </p>
-                                    <button class="btn btn-info">Ingresar</button>
+                                    <a href="{{ route('intervention') }}" class="btn btn-info">
+                                        Ingresar
+                                    </a>
                                 </div>
                             </div>
 
@@ -107,7 +109,9 @@
                                     <p>
                                         Permite consultar y gestionar las solicitudes realizadas por los estudiantes, incluyendo el tipo de solicitud, fecha, estado y respuesta o seguimiento correspondiente.
                                     </p>
-                                    <button class="btn btn-info">Ingresar</button>
+                                    <a href="{{ route('requests') }}" class="btn btn-info">
+                                        Ingresar
+                                    </a>
                                 </div>
                             </div>
 
@@ -118,7 +122,9 @@
                                     <p>
                                         permite consultar y gestionar la información relacionada con el proyecto o modalidad de grado del estudiante, incluyendo su estado, tema, director y fechas relevantes.
                                     </p>
-                                    <button class="btn btn-info">Ingresar</button>
+                                    <a href="{{ route('thesis') }}" class="btn btn-info">
+                                        Ingresar
+                                    </a>
                                 </div>
                             </div>
 

@@ -32,3 +32,15 @@ Route::get('/interaccion-interdisciplinaria', function () {
 Route::get('/perfil-ingreso-egreso', function () {
     return view('inflow_and_outflow');
 })->name('inflow_and_outflow');
+
+Route::get('/intervencion', function () {
+    return view('intervention');
+})->name('intervention');
+
+Route::get('/solicitudes', function () {
+    return view('requests');
+})->name('requests');
+
+Route::get('/tesis', function () {
+    return view('thesis');
+})->name('thesis');
