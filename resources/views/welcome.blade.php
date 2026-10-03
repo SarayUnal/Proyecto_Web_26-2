@@ -149,6 +149,7 @@
                                     </p>
                                     <a href="{{ route('summary') }}" class="btn btn-info">
                                         Ingresar
+                                    </a>
                                 </div>
                             </div>
 
