@@ -1,8 +1,7 @@
 SIGE - Sistema Integral de Gestión Estudiantil
-Integrantes
+Integrante
 *Saray Cerquera Vallejo
-*Luisa Maria Lopez Castro
-*Maria Fernanda Tenorio Salas 
+
 
 Descripción del proyecto
 Problemática
@@ -22,7 +21,7 @@ Actualmente, el proyecto se encuentra en una etapa inicial de desarrollo enfocad
 Documento de Análisis y Diseño
 
 El Documento de Análisis y Diseño contiene la descripción de la problemática, la solución propuesta, los requerimientos del sistema, el mapa de navegación, los diseños preliminares y los modelos correspondientes al proyecto.
-Documento de Análisis y Diseño: https://docs.google.com/document/d/1stHL8Pff35MGwZAr4qTm0CeuIV-M6rDxJckJ6sRO0ZE/edit?usp=sharing
+Documento de Análisis y Diseño: https://docs.google.com/document/d/18CLIVYCKNhGIRpuL8TcQ9ZWgh3UGAt141fTWvTAbj58/edit?usp=sharing
 
 Instalación y ejecución
 Requisitos
