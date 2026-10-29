@@ -18,9 +18,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
+        'descripcion',
         'id_rol'
     ];
 
@@ -48,4 +46,5 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class, 'id_rol', 'id');
     }
+    
 }
