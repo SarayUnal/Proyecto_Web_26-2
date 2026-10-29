@@ -3,14 +3,14 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RolController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\DirectionController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\TeacherController;
 
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::get('/informacion-general', function () {
-    return view('general_information');
-})->name('general_information');
 
 Route::get('/historial-academico', function () {
     return view('academic_history');
@@ -52,4 +52,6 @@ Route::get('/buscar-estudiante', function () {
 
 Route::resource('roles', RolController::class);
 Route::resource('users', UserController::class);
-
+Route::resource('directions', DirectionController::class);
+Route::resource('students', StudentController::class);
+Route::resource('teachers', TeacherController::class);
