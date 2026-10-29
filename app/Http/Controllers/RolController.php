@@ -22,15 +22,16 @@ class RolController extends Controller
 
     public function store(Request $request)
     {
-            $datos = $request->validate([
-            'nombre_rol' => 'required|string|max:100|unique:roles,nombre_rol',
-            'descripcion' => 'nullable|string|max:255',
+         $request->validate([
+            'nombre' => 'required|string|max:255|unique:roles,nombre',
         ]);
 
-        Role::create($datos);
+        $rol = new Role();
+        $rol->nombre = $request->nombre;
+        $rol->save();
 
         return redirect()->route('roles.index')
-            ->with('success', 'Rol creado correctamente.');
+            ->with('success', 'Rol guardado correctamente.');
     }
 
     public function show($id)
@@ -54,7 +55,7 @@ class RolController extends Controller
             'nombre' => 'required|string|max:255|unique:roles,nombre,' . $id
         ]);
 
-        $rol->update($datos);
+        $rol->update($request->only('nombre'));
 
         return redirect()
             ->route('roles.index')
@@ -66,17 +67,15 @@ class RolController extends Controller
     {
         $rol = Role::findOrFail($id);
 
-        if ($rol->users()->exists()) {
-            return redirect()
-                ->route('roles.index')
-                ->with('error', 'No puedes eliminar un rol que tenga usuarios asociados');
-        }
+     if ($rol->users()->exists()) {
+        return redirect()->route('roles.index')
+            ->with('error', 'No se puede eliminar este rol porque tiene usuarios asociados.');
+    }
 
-        $rol->delete();
+    $rol->delete();
 
-        return redirect()
-            ->route('roles.index')
-            ->with('mensaje', 'Rol eliminado correctamente');
+    return redirect()->route('roles.index')
+        ->with('success', 'Rol eliminado correctamente.');
     }
 }
 

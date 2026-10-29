@@ -50,3 +50,4 @@ Route::get('/buscar-estudiante', function () {
 
 
 Route::resource('roles', RolController::class);
+
