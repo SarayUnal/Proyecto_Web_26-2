@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RolController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\DirectionController;
+use App\Http\Controllers\StudentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -54,3 +55,4 @@ Route::get('/buscar-estudiante', function () {
 Route::resource('roles', RolController::class);
 Route::resource('users', UserController::class);
 Route::resource('directions', DirectionController::class);
+Route::resource('students', StudentController::class);
