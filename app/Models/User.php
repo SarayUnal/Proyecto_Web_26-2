@@ -46,5 +46,9 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class, 'id_rol', 'id');
     }
-    
+
+    public function direction()
+{
+    return $this->hasOne(Direction::class, 'id_usuario', 'id');
+}
 }
