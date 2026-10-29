@@ -5,6 +5,8 @@
             <span class="roles-brand__subtitle">Sistema Integral de Gestión Estudiantil</span>
         </a>
 
-        <a class="roles-header__link" href="{{ route('roles.index') }}">Gestión de roles</a>
+        <a class="roles-header__link" href="{{ $headerLinkRoute ?? route('roles.index') }}">
+            {{ $headerLinkText ?? 'Gestión de roles' }}
+        </a>
     </div>
 </header>
