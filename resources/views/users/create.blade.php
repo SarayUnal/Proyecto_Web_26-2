@@ -1,69 +1,105 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Registro de usuarios de SIGE">
     <title>SIGE | Registrar usuario</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    @include('partials.roles-theme')
+    <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
 </head>
-<body class="roles-page">
+<body class="is-preload">
+    <div id="wrapper">
+        <div id="main">
+            <div class="inner">
+                @include('partials.header')
 
+                <div class="py-4">
+                    <div class="container-fluid px-2 px-lg-4">
+                        <div class="row justify-content-center">
+                            <div class="col-12 d-flex justify-content-between align-items-center flex-wrap mb-4 p-4 bg-white rounded shadow-sm"
+                                 style="border-left: 8px solid #781d2b;">
+                                <div>
+                                    <h2 class="font-weight-bold mb-2" style="color: #781d2b;">Registrar usuario</h2>
+                                    <p class="text-secondary mb-0">Asigna un rol y una descripción para el nuevo usuario.</p>
+                                </div>
+                                <a class="btn text-white mt-3 mt-md-0"
+                                   style="background-color: #781d2b; border-color: #781d2b;"
+                                   href="{{ route('users.index') }}">Volver a usuarios</a>
+                            </div>
 
-    <main class="roles-main container py-5">
-        <div class="mb-4">
-            <h1 class="roles-title h2 mb-1">Registrar usuario</h1>
-            <p class="text-secondary mb-0">Asigna un rol y una descripción para el nuevo usuario.</p>
+                            <div class="col-12">
+                                <div class="bg-white shadow-sm rounded p-4 p-md-5 text-left">
+                                    <form action="{{ route('users.store') }}" method="POST">
+                                        @csrf
+
+                                        <div class="form-group row align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label font-weight-bold" for="id_rol">Rol</label>
+                                            <div class="col-12 col-md-9">
+                                                <select
+                                                    class="form-control @error('id_rol') is-invalid @enderror"
+                                                    name="id_rol"
+                                                    id="id_rol"
+                                                    required
+                                                >
+                                                    <option value="">Selecciona un rol</option>
+                                                    @foreach ($roles as $role)
+                                                        <option value="{{ $role->id }}"
+                                                            {{ old('id_rol') == $role->id ? 'selected' : '' }}>
+                                                            {{ $role->nombre }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                @error('id_rol')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label font-weight-bold" for="descripcion">Descripción</label>
+                                            <div class="col-12 col-md-9">
+                                                <input
+                                                    class="form-control @error('descripcion') is-invalid @enderror"
+                                                    type="text"
+                                                    name="descripcion"
+                                                    id="descripcion"
+                                                    value="{{ old('descripcion') }}"
+                                                    required
+                                                >
+                                                @error('descripcion')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-12 col-md-9 offset-md-3">
+                                                <button class="btn text-white" style="background-color: #781d2b; border-color: #781d2b;" type="submit">Guardar usuario</button>
+                                                <a class="btn btn-outline-dark" href="{{ route('users.index') }}">Cancelar</a>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @include('partials.footer')
+            </div>
         </div>
+    </div>
 
-        <section class="roles-card mx-auto p-4 p-md-5" style="max-width: 680px;">
-            <form action="{{ route('users.store') }}" method="POST">
-                @csrf
-
-                <div class="mb-4">
-                    <label class="roles-form-label form-label" for="id_rol">Rol</label>
-                    <select
-                        class="roles-form-control form-select @error('id_rol') is-invalid @enderror"
-                        name="id_rol"
-                        id="id_rol"
-                        required
-                    >
-                        <option value="">Selecciona un rol</option>
-                        @foreach ($roles as $role)
-                            <option value="{{ $role->id }}"
-                                {{ old('id_rol') == $role->id ? 'selected' : '' }}>
-                                {{ $role->nombre }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('id_rol')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="mb-4">
-                    <label class="roles-form-label form-label" for="descripcion">Descripción</label>
-                    <input
-                        class="roles-form-control form-control @error('descripcion') is-invalid @enderror"
-                        type="text"
-                        name="descripcion"
-                        id="descripcion"
-                        value="{{ old('descripcion') }}"
-                        required
-                    >
-                    @error('descripcion')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <div class="d-flex flex-column flex-sm-row gap-2">
-                    <button class="btn btn-sige" type="submit">Guardar usuario</button>
-                    <a class="btn btn-sige-outline" href="{{ route('users.index') }}">Cancelar</a>
-                </div>
-            </form>
-        </section>
-    </main>
-
-    @include('partials.footer')
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('assets/js/browser.min.js') }}"></script>
+    <script src="{{ asset('assets/js/breakpoints.min.js') }}"></script>
+    <script src="{{ asset('assets/js/transition.js') }}"></script>
+    <script src="{{ asset('assets/js/owl-carousel.js') }}"></script>
+    <script src="{{ asset('assets/js/custom.js') }}"></script>
 </body>
 </html>
