@@ -45,7 +45,7 @@
                                     <p>
                                         Contiene la información general y organizada de los datos del estudiante, como su nombre, apellido, fecha de nacimiento, dirección, entre otros.
                                     </p>
-                                        <a href="{{ route('general_information') }}" class="btn btn-info">
+                                        <a href="{{ route('students.index') }}" class="btn btn-info">
                                             Ingresar
                                         </a>
                                 </div>

@@ -10,9 +10,6 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::get('/informacion-general', function () {
-    return view('general_information');
-})->name('general_information');
 
 Route::get('/historial-academico', function () {
     return view('academic_history');
