@@ -71,7 +71,10 @@ class StudentController extends Controller
         $request->validate([
             'id_usuario' => 'required|exists:users,id',
             'nombre' => 'required|string|max:255',
-            'documento' => 'required|string|max:30|unique:students,documento',
+
+            // Ignora el documento del estudiante que se está editando
+            'documento' => 'required|string|max:30|unique:students,documento,' . $student->id,
+
             'primer_apellido' => 'required|string|max:255',
             'segundo_apellido' => 'nullable|string|max:255',
             'fecha_nacimiento' => 'nullable|date',
