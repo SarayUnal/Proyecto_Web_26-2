@@ -28,7 +28,6 @@ class UserController extends Controller
 
         $user = new User();
         $user->id_rol = $request->id_rol;
-        $user->descripcion = $request->descripcion;
         $user->save();
 
         return redirect()->route('users.index')
@@ -53,7 +52,6 @@ class UserController extends Controller
     {
 
         $user->id_rol = $request->id_rol;
-        $user->descripcion = $request->descripcion;
         $user->save();
 
         return redirect()->route('users.index')

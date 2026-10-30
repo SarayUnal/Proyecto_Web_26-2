@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Teacher;
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class TeacherController extends Controller
 {
-    // Show all teachers
+    // Mostrar todos los profesores
     public function index()
     {
         $teachers = Teacher::all();
@@ -16,23 +18,43 @@ class TeacherController extends Controller
         return view('teachers.index', compact('teachers'));
     }
 
-    // Show the form to create a teacher
+    // Mostrar el formulario para crear un profesor
     public function create()
     {
         $users = User::all();
+        $roles = Role::all();
 
-        return view('teachers.create', compact('users'));
+        return view('teachers.create', compact('users', 'roles'));
     }
 
-    // Save a new teacher
+    // Guardar un nuevo profesor
     public function store(Request $request)
     {
-        Teacher::create($request->all());
+        // Crear el usuario
+        $user = new User;
+
+        $user->id_rol = $request->id_rol;
+        $user->email = $request->email;
+
+        // Encriptar la contraseña antes de guardarla
+        $user->password = Hash::make($request->password);
+
+        $user->save();
+
+        // Crear el profesor y relacionarlo con el usuario
+        $teacher = new Teacher;
+
+        $teacher->id_user = $user->id;
+        $teacher->first_name = $request->first_name;
+        $teacher->last_name = $request->last_name;
+        $teacher->second_name = $request->second_name;
+
+        $teacher->save();
 
         return redirect()->route('teachers.index');
     }
 
-    // Show a specific teacher
+    // Mostrar un profesor específico
     public function show(string $id)
     {
         $teacher = Teacher::find($id);
@@ -40,26 +62,32 @@ class TeacherController extends Controller
         return view('teachers.show', compact('teacher'));
     }
 
-    // Show the form to edit a teacher
+    // Mostrar el formulario para editar un profesor
     public function edit(string $id)
     {
         $teacher = Teacher::find($id);
         $users = User::all();
+        $roles = Role::all();
 
-        return view('teachers.edit', compact('teacher', 'users'));
+        return view('teachers.edit', compact('teacher', 'users', 'roles'));
     }
 
-    // Update a teacher
+    // Actualizar los datos de un profesor
     public function update(Request $request, string $id)
     {
         $teacher = Teacher::find($id);
 
-        $teacher->update($request->all());
+        // Actualizar los datos del profesor
+        $teacher->first_name = $request->first_name;
+        $teacher->last_name = $request->last_name;
+        $teacher->second_name = $request->second_name;
+
+        $teacher->save();
 
         return redirect()->route('teachers.index');
     }
 
-    // Delete a teacher
+    // Eliminar un profesor
     public function destroy(string $id)
     {
         $teacher = Teacher::find($id);

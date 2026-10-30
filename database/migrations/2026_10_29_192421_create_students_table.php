@@ -16,7 +16,6 @@ return new class extends Migration
 Schema::create('students', function (Blueprint $table) {
     $table->id();
     $table->foreignId('id_usuario')->constrained('users');
-
     $table->string('nombre');
     $table->string('apellidos');
     $table->date('fecha_nacimiento');

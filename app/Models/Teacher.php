@@ -13,7 +13,6 @@ class Teacher extends Model
         'first_name',
         'last_name',
         'second_name',
-        'email',
     ];
 
     public function user()

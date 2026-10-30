@@ -33,13 +33,11 @@
 
                     <div class="row g-4">
                         <div class="col-12">
-                            <label for="id_user" class="form-label">Usuario asociado</label>
-                            <select name="id_user" id="id_user" class="form-select" required>
-                                <option value="">Seleccione un usuario</option>
-                                @foreach ($users as $user)
-                                    <option value="{{ $user->id }}"
-                                        {{ old('id_user') == $user->id ? 'selected' : '' }}>
-                                        {{ $user->id }} - {{ $user->descripcion }}
+                            <label for="id_rol" class="form-label">Rol</label>
+                            <select name="id_rol" id="id_rol" class="form-select" required>
+                                <option value="">Seleccione un rol</option>
+                                @foreach ($roles as $role)
+                                    <option value="{{ $role->id }}">{{ $role->nombre }}
                                     </option>
                                 @endforeach
                             </select>
@@ -56,11 +54,21 @@
                             <input type="text" name="last_name" id="last_name"
                                    class="form-control" value="{{ old('last_name') }}" required>
                         </div>
+                        <div class="col-12 col-md-6">
+                            <label for="second_name" class="form-label">Apellido dos</label>
+                            <input type="text" name="second_name" id="second_name"
+                                   class="form-control" value="{{ old('second_name') }}" required>
+                        </div>
 
                         <div class="col-12">
                             <label for="email" class="form-label">Correo electrónico</label>
                             <input type="email" name="email" id="email"
                                    class="form-control" value="{{ old('email') }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <input type="password" name="password" id="password"
+                                   class="form-control" value="{{ old('password') }}" required>
                         </div>
                     </div>
 
