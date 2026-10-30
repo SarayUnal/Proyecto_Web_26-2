@@ -22,9 +22,6 @@ class RolController extends Controller
 
     public function store(Request $request)
     {
-         $request->validate([
-            'nombre' => 'required|string|max:255|unique:roles,nombre',
-        ]);
 
         $rol = new Role();
         $rol->nombre = $request->nombre;
@@ -50,10 +47,6 @@ class RolController extends Controller
     public function update(Request $request, $id)
     {
         $rol = Role::findOrFail($id);
-
-        $datos = $request->validate([
-            'nombre' => 'required|string|max:255|unique:roles,nombre,' . $id
-        ]);
 
         $rol->update($request->only('nombre'));
 

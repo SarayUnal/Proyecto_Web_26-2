@@ -27,11 +27,6 @@ class DirectionController extends Controller
     // Guardar una dirección
     public function store(Request $request)
     {
-        $request->validate([
-            'id_usuario' => 'required',
-            'nombre' => 'required',
-            'correo' => 'required|email',
-        ]);
 
         $direction = new Direction();
         $direction->id_usuario = $request->id_usuario;

@@ -24,10 +24,7 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'id_rol' => 'required|exists:roles,id',
-            'descripcion' => 'required|string|max:255',
-        ]);
+
 
         $user = new User();
         $user->id_rol = $request->id_rol;
@@ -54,10 +51,6 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        $request->validate([
-            'id_rol' => 'required|exists:roles,id',
-            'descripcion' => 'required|string|max:255',
-        ]);
 
         $user->id_rol = $request->id_rol;
         $user->descripcion = $request->descripcion;
