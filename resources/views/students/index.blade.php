@@ -145,12 +145,18 @@
                                             <tr>
                                                 <th scope="col">Acceso</th>
                                                 <th scope="col">Subacceso</th>
+                                                <th scope="col">Perfil de ingreso</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr>
                                                 <td>{{ $student->acceso }}</td>
                                                 <td>{{ $student->subacceso }}</td>
+                                                    <td>
+                                                    <a href="{{ route('admission.index') }}" class="btn btn-primary btn-sm">
+                                                        Consultar perfil
+                                                    </a>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>

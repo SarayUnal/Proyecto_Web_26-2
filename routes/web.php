@@ -6,6 +6,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\DirectionController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeacherController;
+use App\Http\Controllers\AdmissionController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -55,3 +56,4 @@ Route::resource('users', UserController::class);
 Route::resource('directions', DirectionController::class);
 Route::resource('students', StudentController::class);
 Route::resource('teachers', TeacherController::class);
+Route::resource('admission', AdmissionController::class);
