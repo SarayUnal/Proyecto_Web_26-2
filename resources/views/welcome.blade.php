@@ -71,7 +71,7 @@
                                     <p>
                                         Permite registrar y consultar la participación del estudiante en actividades o proyectos que involucren diferentes áreas, programas o disciplinas
                                     </p>
-                                    <a href="{{ route('interdisciplinary_interaction') }}" class="btn btn-info">
+                                    <a href="{{ route('interdisciplinary-interactions.index') }}" class="btn btn-info">
                                             Ingresar
                                     </a>
                                 </div>
@@ -83,7 +83,7 @@
                                     <p>
                                         consultar las características del estudiante al ingresar al programa y la información correspondiente a su situación y trayectoria al finalizar su proceso académico.
                                     </p>
-                                    <a href="{{ route('inflow_and_outflow') }}" class="btn btn-info">
+                                    <a href="{{ route('admission.index') }}" class="btn btn-info">
                                             Ingresar
                                     </a>
                                 </div>

@@ -7,6 +7,7 @@ use App\Http\Controllers\DirectionController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\AdmissionController;
+use App\Http\Controllers\InterdisciplinaryInteractionController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -16,10 +17,6 @@ Route::get('/', function () {
 Route::get('/historial-academico', function () {
     return view('academic_history');
 })->name('academic_history');
-
-Route::get('/interaccion-interdisciplinaria', function () {
-    return view('interdisciplinary_interaction');
-})->name('interdisciplinary_interaction');
 
 Route::get('/perfil-ingreso-egreso', function () {
     return view('inflow_and_outflow');
@@ -57,3 +54,5 @@ Route::resource('directions', DirectionController::class);
 Route::resource('students', StudentController::class);
 Route::resource('teachers', TeacherController::class);
 Route::resource('admission', AdmissionController::class);
+// Interacción Interdisciplinar
+Route::resource('interdisciplinary-interactions',InterdisciplinaryInteractionController::class);
