@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\InterdisciplinaryInteraction;
 
 class Student extends Model
 {
@@ -39,5 +40,15 @@ class Student extends Model
     public function interdisciplinaryInteractions()
 {
     return $this->hasMany(InterdisciplinaryInteraction::class, 'student_id');
+}
+
+public function experiences()
+{
+    return $this->belongsToMany(
+        InterdisciplinaryInteraction::class,
+        'participation_experience',
+        'student_id',
+        'interdisciplinary_interaction_id'
+    );
 }
 }
