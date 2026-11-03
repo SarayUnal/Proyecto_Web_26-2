@@ -21,4 +21,10 @@ class Direction extends Model
     {
         return $this->belongsTo(User::class, 'id_usuario', 'id');
     }
+    
+    public function interventions()
+{
+    return $this->hasMany(Intervention::class, 'id_direccion');
 }
+}
+

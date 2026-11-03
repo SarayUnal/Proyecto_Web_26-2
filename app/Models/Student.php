@@ -51,4 +51,9 @@ public function experiences()
         'interdisciplinary_interaction_id'
     );
 }
+
+public function interventions()
+{
+    return $this->hasMany(Intervention::class, 'id_estudiante');
+}
 }

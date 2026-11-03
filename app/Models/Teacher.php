@@ -19,4 +19,9 @@ class Teacher extends Model
     {
         return $this->belongsTo(User::class, 'id_user');
     }
+
+    public function interventions()
+{
+    return $this->hasMany(Intervention::class, 'id_profesor');
+}
 }
