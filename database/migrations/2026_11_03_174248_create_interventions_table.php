@@ -19,8 +19,6 @@ return new class extends Migration
             $table->foreign('student_id')->references('id')->on('students')->onDelete('cascade');
             $table->unsignedBigInteger('teacher_id');
             $table->foreign('teacher_id')->references('id')->on('teachers')->onDelete('cascade');
-            $table->unsignedBigInteger('direction_id');
-            $table->foreign('direction_id')->references('id')->on('directions')->onDelete('cascade');
             $table->date('fecha');
             $table->string('observacion_profesor');
             $table->string('observacion_estudiante');

@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SIGE | Intervenciones</title>
+
+    <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    @include('partials.header')
+
+    <div class="container py-5 interaction-page">
+
+        <div class="mb-4">
+            <h1 class="page-title">Intervenciones</h1>
+            <p class="subtitle">
+                Consulta y gestión de las intervenciones realizadas a los estudiantes.
+            </p>
+        </div>
+
+        <div class="d-flex justify-content-end mb-4">
+            <a href="{{ route('interventions.create') }}" class="btn btn-success custom-btn custom-btn-success">
+                Registrar intervención
+            </a>
+        </div>
+
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <div class="card student-card">
+
+            <div class="card-header student-card-header">
+                <h4 class="mb-0">Listado de intervenciones</h4>
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Estudiante</th>
+                                <th>Profesor</th>
+                                <th>Observaciones del profesor</th>
+                                <th>Observaciones del estudiante</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @forelse($interventions as $intervention)
+
+                                <tr>
+                                    <td>{{ $intervention->fecha }}</td>
+
+                                    <td>
+                                        {{ $intervention->student->nombre ?? 'No asignado' }}
+                                        {{ $intervention->student->apellidos ?? '' }}
+                                    </td>
+
+                                    <td>
+                                        @if($intervention->teacher)
+                                            {{ $intervention->teacher->first_name }}
+                                            {{ $intervention->teacher->last_name }}
+                                            {{ $intervention->teacher->second_name }}
+                                        @else
+                                            Profesor no asignado
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        {{ $intervention->observacion_profesor }}
+                                    </td>
+
+                                    <td>
+                                        {{ $intervention->observacion_estudiante ?: 'Sin observaciones' }}
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex gap-2">
+
+                                            <a href="{{ route('interventions.edit', $intervention->id) }}"
+                                                class="btn btn-primary btn-sm">
+                                                Editar
+                                            </a>
+
+                                            <form action="{{ route('interventions.destroy', $intervention->id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('¿Está seguro de eliminar esta intervención?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    Eliminar
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+
+                            @empty
+
+                                <tr>
+                                    <td colspan="6" class="text-center">
+                                        No hay intervenciones registradas.
+                                    </td>
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    @include('partials.footer')
+
+</body>
+</html>

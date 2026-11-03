@@ -21,7 +21,8 @@ class Teacher extends Model
     }
 
     public function interventions()
-{
-    return $this->hasMany(Intervention::class, 'id_profesor');
+    {
+        return $this->hasMany(Intervention::class, 'teacher_id', 'id');
+    }
 }
-}
+

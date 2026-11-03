@@ -96,7 +96,7 @@
                                     <p>
                                        Registro y seguimiento de las tutorías realizadas, permitiendo consultar el estudiante, motivo, fecha, tutor y seguimiento.
                                     </p>
-                                    <a href="{{ route('intervention') }}" class="btn btn-info">
+                                    <a href="{{ route('interventions.index') }}" class="btn btn-info">
                                         Ingresar
                                     </a>
                                 </div>
