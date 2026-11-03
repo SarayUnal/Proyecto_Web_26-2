@@ -135,7 +135,7 @@
                                     <p>
                                         permite consultar y gestionar la información relacionada con la práctica realizada por el estudiante, incluyendo la empresa, período, estado, modalidad y seguimiento correspondiente.
                                     </p>
-                                    <a href="{{ route('practice') }}" class="btn btn-info">
+                                    <a href="{{ route('practice.index') }}" class="btn btn-info">
                                         Ingresar
                                     </a>
                                 </div>

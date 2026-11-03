@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Prácticas Empresariales</title>
+
+    <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    @include('partials.header')
+
+    <div class="container py-5 interaction-page">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="page-title">Prácticas Empresariales</h1>
+                <p class="subtitle">
+                    Consulta y seguimiento de las prácticas empresariales de los estudiantes.
+                </p>
+            </div>
+
+            <a href="{{ route('practice.create') }}"
+               class="btn btn-success custom-btn custom-btn-success">
+                Registrar práctica
+            </a>
+        </div>
+
+        <div class="card student-card">
+
+            <div class="card-header student-card-header">
+                <h4 class="mb-0">Prácticas registradas</h4>
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Estudiante</th>
+                                <th>Empresa</th>
+                                <th>Profesor asesor</th>
+                                <th>Período</th>
+                                <th>Jefe inmediato</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @forelse($practices as $practice)
+
+                                <tr>
+                                    <td>
+                                        {{ $practice->student->nombre ?? '' }}
+                                        {{ $practice->student->apellidos ?? '' }}
+                                    </td>
+
+                                    <td>{{ $practice->empresa }}</td>
+
+                                    <td>
+                                        {{ $practice->teacher->first_name ?? '' }}
+                                        {{ $practice->teacher->second_name ?? '' }}
+                                        {{ $practice->teacher->last_name ?? '' }}
+                                    </td>
+
+                                    <td>{{ $practice->periodo }}</td>
+
+                                    <td>{{ $practice->jefe_inmediato }}</td>
+
+                                    <td>
+                                        <a href="{{ route('practice.edit', $practice->id) }}"
+                                           class="btn btn-primary btn-sm">
+                                            Editar
+                                        </a>
+
+                                        <form action="{{ route('practice.destroy', $practice->id) }}"
+                                              method="POST"
+                                              class="d-inline">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="btn btn-danger btn-sm">
+                                                Eliminar
+                                            </button>
+
+                                        </form>
+                                    </td>
+                                </tr>
+
+                            @empty
+
+                                <tr>
+                                    <td colspan="6" class="text-center">
+                                        No hay prácticas registradas.
+                                    </td>
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    @include('partials.footer')
+
+</body>
+</html>

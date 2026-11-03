@@ -10,6 +10,7 @@ use App\Http\Controllers\AdmissionController;
 use App\Http\Controllers\InterdisciplinaryInteractionController;
 use App\Http\Controllers\InterventionController;
 use App\Http\Controllers\ThesisController;
+use App\Http\Controllers\PracticeController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -23,10 +24,6 @@ Route::get('/historial-academico', function () {
 Route::get('/solicitudes', function () {
     return view('requests');
 })->name('requests');
-
-Route::get('/practica', function () {
-    return view('practice');
-})->name('practice');
 
 Route::get('/resumen', function () {
     return view('summary');
@@ -48,3 +45,4 @@ Route::resource('interdisciplinary-interactions',InterdisciplinaryInteractionCon
 Route::resource('interventions', InterventionController::class);
 Route::resource('thesis', ThesisController::class)
     ->parameters(['thesis' => 'id']);
+Route::resource('practice', PracticeController::class);
