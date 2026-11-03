@@ -122,7 +122,7 @@
                                     <p>
                                         permite consultar y gestionar la información relacionada con el proyecto o modalidad de grado del estudiante, incluyendo su estado, tema, director y fechas relevantes.
                                     </p>
-                                    <a href="{{ route('thesis') }}" class="btn btn-info">
+                                    <a href="{{ route('thesis.index') }}" class="btn btn-info">
                                         Ingresar
                                     </a>
                                 </div>

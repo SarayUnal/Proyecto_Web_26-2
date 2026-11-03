@@ -9,6 +9,7 @@ use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\AdmissionController;
 use App\Http\Controllers\InterdisciplinaryInteractionController;
 use App\Http\Controllers\InterventionController;
+use App\Http\Controllers\ThesisController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -19,17 +20,9 @@ Route::get('/historial-academico', function () {
     return view('academic_history');
 })->name('academic_history');
 
-Route::get('/perfil-ingreso-egreso', function () {
-    return view('inflow_and_outflow');
-})->name('inflow_and_outflow');
-
 Route::get('/solicitudes', function () {
     return view('requests');
 })->name('requests');
-
-Route::get('/tesis', function () {
-    return view('thesis');
-})->name('thesis');
 
 Route::get('/practica', function () {
     return view('practice');
@@ -51,6 +44,7 @@ Route::resource('directions', DirectionController::class);
 Route::resource('students', StudentController::class);
 Route::resource('teachers', TeacherController::class);
 Route::resource('admission', AdmissionController::class);
-// Interacción Interdisciplinar
 Route::resource('interdisciplinary-interactions',InterdisciplinaryInteractionController::class);
 Route::resource('interventions', InterventionController::class);
+Route::resource('thesis', ThesisController::class)
+    ->parameters(['thesis' => 'id']);
