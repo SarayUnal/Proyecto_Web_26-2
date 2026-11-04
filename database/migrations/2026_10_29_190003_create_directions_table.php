@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up()
     {
-        Schema::create('directions', function (Blueprint $table) {
+        Schema::create('teachers', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('id_usuario')
@@ -17,8 +17,9 @@ return new class extends Migration
                 ->constrained('users')
                 ->cascadeOnDelete();
 
-            $table->string('nombre');
-            $table->string('correo');
+            $table->string('first_name');
+            $table->string('last_name');
+            $table->string('second_name')->nullable();
 
             $table->timestamps();
         });
@@ -26,6 +27,6 @@ return new class extends Migration
 
     public function down()
     {
-        Schema::dropIfExists('directions');
+        Schema::dropIfExists('teachers');
     }
 };
