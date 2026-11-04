@@ -11,11 +11,15 @@ return new class extends Migration
     {
         Schema::create('directions', function (Blueprint $table) {
             $table->id();
+
             $table->foreignId('id_usuario')
+                ->unique()
                 ->constrained('users')
                 ->cascadeOnDelete();
+
             $table->string('nombre');
             $table->string('correo');
+
             $table->timestamps();
         });
     }

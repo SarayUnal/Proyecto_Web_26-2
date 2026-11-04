@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\User;
 
 class Direction extends Model
 {
@@ -21,7 +22,4 @@ class Direction extends Model
     {
         return $this->belongsTo(User::class, 'id_usuario', 'id');
     }
-
-
 }
-
