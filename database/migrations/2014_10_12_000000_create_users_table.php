@@ -16,6 +16,7 @@ return new class extends Migration
     Schema::create('users', function (Blueprint $table) {
         $table->id();
         $table->foreignId('id_rol')->constrained('roles');
+        $table->string('login')->unique();
         $table->string('email')->unique();
         $table->string('password');
         $table->timestamps();

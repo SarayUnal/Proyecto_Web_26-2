@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5,91 +6,137 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="Edición de usuarios de SIGE">
     <title>SIGE | Editar usuario</title>
+
     <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
 </head>
+
 <body class="is-preload">
     <div id="wrapper">
         <div id="main">
             <div class="inner">
+
                 @include('partials.header')
 
                 <div class="py-4">
                     <div class="container-fluid px-2 px-lg-4">
                         <div class="row justify-content-center">
+
                             <div class="col-12 d-flex justify-content-between align-items-center flex-wrap mb-4 p-4 bg-white rounded shadow-sm"
-                                 style="border-left: 8px solid #781d2b;">
+                                style="border-left: 8px solid #781d2b;">
                                 <div>
                                     <h2 class="font-weight-bold mb-2" style="color: #781d2b;">Editar usuario</h2>
-                                    <p class="text-secondary mb-0">Actualiza el rol o la descripción del usuario.</p>
+                                    <p class="text-secondary mb-0">Actualiza el rol y las credenciales del usuario.</p>
                                 </div>
+
                                 <a class="btn text-white mt-3 mt-md-0"
                                    style="background-color: #781d2b; border-color: #781d2b;"
-                                   href="{{ route('users.index') }}">Volver a usuarios</a>
+                                   href="{{ route('users.index') }}">
+                                    Volver a usuarios
+                                </a>
                             </div>
 
                             <div class="col-12">
                                 <div class="bg-white shadow-sm rounded p-4 p-md-5 text-left">
+
                                     <form action="{{ route('users.update', $user->id) }}" method="POST">
                                         @csrf
                                         @method('PUT')
 
+                                        <!-- Rol -->
                                         <div class="form-group row align-items-center">
                                             <label class="col-12 col-md-3 col-form-label font-weight-bold" for="id_rol">Rol</label>
+
                                             <div class="col-12 col-md-9">
                                                 <select
                                                     class="form-control @error('id_rol') is-invalid @enderror"
                                                     name="id_rol"
                                                     id="id_rol"
-                                                    required
-                                                >
+                                                    required>
+
                                                     @foreach ($roles as $role)
                                                         <option value="{{ $role->id }}"
                                                             {{ old('id_rol', $user->id_rol) == $role->id ? 'selected' : '' }}>
                                                             {{ $role->nombre }}
                                                         </option>
                                                     @endforeach
+
                                                 </select>
+
                                                 @error('id_rol')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
                                         </div>
 
+                                        <!-- LOGIN -->
                                         <div class="form-group row align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label font-weight-bold" for="descripcion">Descripción</label>
+                                            <label class="col-12 col-md-3 col-form-label font-weight-bold" for="login">LOGIN</label>
+
                                             <div class="col-12 col-md-9">
                                                 <input
-                                                    class="form-control @error('descripcion') is-invalid @enderror"
+                                                    class="form-control @error('login') is-invalid @enderror"
                                                     type="text"
-                                                    name="descripcion"
-                                                    id="descripcion"
-                                                    value="{{ old('descripcion', $user->descripcion) }}"
-                                                    required
-                                                >
-                                                @error('descripcion')
+                                                    name="login"
+                                                    id="login"
+                                                    value="{{ old('login', $user->login) }}"
+                                                    maxlength="255"
+                                                    required>
+
+                                                @error('login')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
                                         </div>
 
-                                        <div class="row">
-                                            <div class="col-12 col-md-9 offset-md-3">
-                                                <button class="btn text-white" style="background-color: #781d2b; border-color: #781d2b;" type="submit">Actualizar usuario</button>
-                                                <a class="btn btn-outline-dark" href="{{ route('users.index') }}">Cancelar</a>
+                                        <!-- Correo -->
+                                        <div class="form-group row align-items-center">
+                                            <label class="col-12 col-md-3 col-form-label font-weight-bold" for="email">Correo institucional</label>
+
+                                            <div class="col-12 col-md-9">
+                                                <input
+                                                    class="form-control @error('email') is-invalid @enderror"
+                                                    type="email"
+                                                    name="email"
+                                                    id="email"
+                                                    value="{{ old('email', $user->email) }}"
+                                                    maxlength="255"
+                                                    required>
+
+                                                @error('email')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
                                             </div>
                                         </div>
+
+                                        <!-- Botones -->
+                                        <div class="row">
+                                            <div class="col-12 col-md-9 offset-md-3">
+                                                <button class="btn text-white"
+                                                    style="background-color: #781d2b; border-color: #781d2b;"
+                                                    type="submit">
+                                                    Actualizar usuario
+                                                </button>
+
+                                                <a class="btn btn-outline-dark" href="{{ route('users.index') }}">
+                                                    Cancelar
+                                                </a>
+                                            </div>
+                                        </div>
+
                                     </form>
                                 </div>
                             </div>
+
                         </div>
                     </div>
                 </div>
 
                 @include('partials.footer')
+
             </div>
         </div>
     </div>
