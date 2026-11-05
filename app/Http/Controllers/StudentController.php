@@ -191,6 +191,7 @@ public function search(Request $request)
 
     return view('search', compact('students'));
 }
+// Mostrar el resumen consolidado de un estudiante
 public function summary(string $id)
 {
     $student = Student::with([
@@ -199,7 +200,10 @@ public function summary(string $id)
         'requests',
         'practices.teacher',
         'interdisciplinaryInteractions',
-        'experiences'
+        'experiences',
+        'admission',
+        'thesis.director',
+        'thesis.coDirector'
     ])->findOrFail($id);
 
     return view('summary', compact('student'));

@@ -1,413 +1,1276 @@
-```php
+
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>SIGE | Resumen del estudiante</title>
 
-    <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
+    {{-- Bootstrap 5 --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    {{-- Font Awesome --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --sige: #781d2b;
+            --sige-dark: #58121e;
+            --sige-light: #f7e9ec;
+        }
+
+        body {
+            background-color: #f5f6f8;
+            color: #343a40;
+        }
+
+        .text-sige {
+            color: var(--sige) !important;
+        }
+
+        .bg-sige {
+            background-color: var(--sige) !important;
+        }
+
+        .btn-sige {
+            background-color: var(--sige);
+            border-color: var(--sige);
+            color: white;
+        }
+
+        .btn-sige:hover {
+            background-color: var(--sige-dark);
+            border-color: var(--sige-dark);
+            color: white;
+        }
+
+        /* ENCABEZADO PRINCIPAL */
+        .page-heading {
+            background: linear-gradient(120deg, #58121e, #781d2b, #a34454);
+            padding: 30px 32px;
+            border-radius: 16px;
+            color: white;
+            box-shadow: 0 6px 20px rgba(120, 29, 43, 0.17);
+        }
+
+        .page-heading h2 {
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: .3px;
+            margin-bottom: 7px;
+        }
+
+        .page-heading p {
+            color: rgba(255,255,255,.8);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .heading-icon {
+            width: 58px;
+            height: 58px;
+            min-width: 58px;
+            background: rgba(255,255,255,.15);
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+        }
+
+        /* INFORMACIÓN DEL ESTUDIANTE */
+        .student-banner {
+            background: linear-gradient(120deg, #781d2b, #a34454);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .student-avatar {
+            width: 75px;
+            height: 75px;
+            min-width: 75px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.2);
+            border: 2px solid rgba(255,255,255,.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+
+        /* INDICADORES */
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 18px rgba(0,0,0,.08) !important;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--sige-light);
+            color: var(--sige);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* PESTAÑAS */
+        .nav-pills .nav-link {
+            color: #555;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            border-radius: 8px;
+        }
+
+        .nav-pills .nav-link:hover {
+            background: #f7e9ec;
+            color: var(--sige);
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: var(--sige);
+            color: white;
+        }
+
+        /* TARJETAS DE SECCIONES */
+        .section-card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .section-card .card-header {
+            background-color: white;
+            border-bottom: 1px solid #eee;
+            padding: 18px 22px;
+        }
+
+        .section-card .card-body {
+            padding: 24px;
+        }
+
+        .section-icon {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            background: var(--sige-light);
+            color: var(--sige);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .data-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #858b93;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .data-value {
+            font-size: 14px;
+            color: #343a40;
+            margin-bottom: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .table thead th {
+            background: #f8f5f6;
+            color: #555;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .empty-state {
+            padding: 35px 15px;
+            text-align: center;
+            color: #858b93;
+        }
+
+        .empty-state i {
+            font-size: 30px;
+            color: #c9aab0;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* FOOTER SIGE */
+        .sige-footer {
+            background: #292326;
+            color: white;
+            margin-top: 55px;
+            padding: 45px 0 18px;
+        }
+
+        .sige-footer h5 {
+            color: #e5b5bd;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 17px;
+        }
+
+        .sige-footer p {
+            color: #c9c2c5;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .footer-brand {
+            color: white;
+            font-size: 31px;
+            font-weight: 800;
+            letter-spacing: 3px;
+        }
+
+        .footer-brand span {
+            color: #d58b98;
+        }
+
+        .footer-description {
+            max-width: 320px;
+        }
+
+        .footer-icon {
+            color: #d58b98;
+            margin-right: 9px;
+        }
+
+        .sige-footer hr {
+            border-color: rgba(255,255,255,.15);
+            margin: 28px 0 17px;
+        }
+
+        .sige-footer .copyright {
+            text-align: center;
+            font-size: 12px;
+            color: #aaa1a5;
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 768px) {
+            .page-heading {
+                padding: 22px;
+            }
+
+            .page-heading h2 {
+                font-size: 21px;
+            }
+
+            .student-banner {
+                text-align: center;
+            }
+
+            .student-avatar {
+                margin: auto;
+            }
+
+            .section-card .card-body {
+                padding: 18px;
+            }
+
+            .sige-footer {
+                text-align: center;
+            }
+
+            .footer-description {
+                margin: auto;
+            }
+        }
+    </style>
 </head>
 
-<body class="bg-light text-dark">
+<body>
 
     @include('partials.header')
 
-    <div class="container py-5">
+    <main class="container py-4">
 
-        {{-- ENCABEZADO --}}
-        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-            <div>
-                <h2>Resumen del estudiante</h2>
-                <p class="text-muted mb-0">
-                    Información consolidada del estudiante seleccionado.
-                </p>
+        {{-- ENCABEZADO PRINCIPAL --}}
+        <div class="page-heading d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="heading-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+
+                <div>
+                    <h2>Perfil integral del estudiante</h2>
+                    <p>Sistema Integral de Gestión Estudiantil · SIGE</p>
+                </div>
+
             </div>
 
-            <a href="{{ route('search') }}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left"></i> Volver a consultar
+            <a href="{{ route('search') }}" class="btn btn-light">
+                <i class="fa-solid fa-arrow-left me-2"></i>
+                Volver a consultar
             </a>
+
         </div>
 
-        {{-- 1. INFORMACIÓN GENERAL --}}
-        <div class="card shadow-sm mb-4">
+        {{-- INFORMACIÓN PRINCIPAL --}}
+        <div class="student-banner shadow-sm p-4 mb-4">
 
-            <div class="card-header text-white" style="background-color: #781d2b;">
-                <h5 class="mb-0">Información general</h5>
+            <div class="d-flex align-items-center flex-wrap gap-4">
+
+                <div class="student-avatar">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+
+                <div class="flex-grow-1">
+
+                    <h3 class="fw-bold mb-2">
+                        {{ $student->nombre }}
+                        {{ $student->primer_apellido }}
+                        {{ $student->segundo_apellido }}
+                    </h3>
+
+                    <p class="mb-2 text-white-50">
+                        <i class="fa-regular fa-id-card me-2"></i>
+                        Documento: {{ $student->documento ?? 'No registrado' }}
+                    </p>
+
+                    <p class="mb-2 text-white-50">
+                        <i class="fa-regular fa-envelope me-2"></i>
+                        {{ $student->user->email ?? 'No registrado' }}
+                    </p>
+
+                    <span class="badge bg-light text-dark">
+                        {{ $student->estado ?? 'Estado no registrado' }}
+                    </span>
+
+                </div>
+
             </div>
 
-            <div class="card-body">
-                <div class="row g-3">
+        </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Nombre completo</label>
-                        <input type="text" class="form-control" readonly
-                            value="{{ $student->nombre }} {{ $student->primer_apellido }} {{ $student->segundo_apellido }}">
+        {{-- INDICADORES --}}
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="stat-icon mb-3">
+                            <i class="fa-solid fa-book"></i>
+                        </div>
+                        <p class="text-secondary small mb-1">Matrículas</p>
+                        <h4 class="fw-bold mb-0">
+                            {{ $student->matriculas ?? '—' }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="stat-icon mb-3">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </div>
+                        <p class="text-secondary small mb-1">Solicitudes</p>
+                        <h4 class="fw-bold mb-0">
+                            {{ $student->requests->count() }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="stat-icon mb-3">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <p class="text-secondary small mb-1">Intervenciones</p>
+                        <h4 class="fw-bold mb-0">
+                            {{ $student->interventions->count() }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="card stat-card shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="stat-icon mb-3">
+                            <i class="fa-solid fa-briefcase"></i>
+                        </div>
+                        <p class="text-secondary small mb-1">Prácticas</p>
+                        <h4 class="fw-bold mb-0">
+                            {{ $student->practices->count() }}
+                        </h4>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        {{-- PESTAÑAS --}}
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-body p-2">
+
+                <ul class="nav nav-pills flex-nowrap overflow-auto gap-1"
+                    id="summaryTabs"
+                    role="tablist">
+
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="pill"
+                            data-bs-target="#general" type="button">
+                            <i class="fa-solid fa-user me-1"></i> General
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="pill"
+                            data-bs-target="#academic" type="button">
+                            <i class="fa-solid fa-graduation-cap me-1"></i> Académica
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="pill"
+                            data-bs-target="#interventions" type="button">
+                            <i class="fa-solid fa-comments me-1"></i> Tutorías
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="pill"
+                            data-bs-target="#requests" type="button">
+                            <i class="fa-solid fa-file-lines me-1"></i> Solicitudes
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="pill"
+                            data-bs-target="#thesis" type="button">
+                            <i class="fa-solid fa-book-open me-1"></i> Trabajo de grado
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="pill"
+                            data-bs-target="#practice" type="button">
+                            <i class="fa-solid fa-briefcase me-1"></i> Práctica
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="pill"
+                            data-bs-target="#interaction" type="button">
+                            <i class="fa-solid fa-people-group me-1"></i> Interacción
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="pill"
+                            data-bs-target="#admission" type="button">
+                            <i class="fa-solid fa-user-graduate me-1"></i> Perfil de ingreso
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="pill"
+                            data-bs-target="#reports" type="button">
+                            <i class="fa-solid fa-file-export me-1"></i> Reportes
+                        </button>
+                    </li>
+
+                </ul>
+
+            </div>
+        </div>
+
+        <div class="tab-content">
+
+            {{-- 1. INFORMACIÓN GENERAL --}}
+            <div class="tab-pane fade show active" id="general">
+
+                <div class="card section-card shadow-sm mb-4">
+
+                    <div class="card-header d-flex align-items-center gap-3">
+                        <div class="section-icon">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div>
+                            <h5 class="section-title mb-0">Información personal</h5>
+                            <small class="text-secondary">Datos de identificación del estudiante</small>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Documento</label>
-                        <input type="text" class="form-control" readonly
-                            value="{{ $student->documento ?? 'No registrado' }}">
+                    <div class="card-body">
+                        <div class="row g-4">
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Nombre</span>
+                                <p class="data-value">{{ $student->nombre ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Primer apellido</span>
+                                <p class="data-value">{{ $student->primer_apellido ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Segundo apellido</span>
+                                <p class="data-value">{{ $student->segundo_apellido ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Documento</span>
+                                <p class="data-value">{{ $student->documento ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Correo electrónico</span>
+                                <p class="data-value">{{ $student->user->email ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Fecha de nacimiento</span>
+                                <p class="data-value">{{ $student->fecha_nacimiento ?? 'No registrada' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Sexo</span>
+                                <p class="data-value">{{ $student->sexo ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Género</span>
+                                <p class="data-value">{{ $student->genero ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Estado</span>
+                                <p class="data-value">{{ $student->estado ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Acceso</span>
+                                <p class="data-value">{{ $student->acceso ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Subacceso</span>
+                                <p class="data-value">{{ $student->subacceso ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Estrato</span>
+                                <p class="data-value">{{ $student->estrato ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">PBM</span>
+                                <p class="data-value">{{ $student->PBM ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Tipo de colegio</span>
+                                <p class="data-value">{{ $student->tipo_colegio ?? 'No registrado' }}</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Año de terminación del colegio</span>
+                                <p class="data-value">{{ $student->ano_terminacion_colegio ?? 'No registrado' }}</p>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 2. HISTORIA ACADÉMICA --}}
+            <div class="tab-pane fade" id="academic">
+
+                <div class="card section-card shadow-sm mb-4">
+
+                    <div class="card-header d-flex align-items-center gap-3">
+                        <div class="section-icon">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div>
+                            <h5 class="section-title mb-0">Historia académica</h5>
+                            <small class="text-secondary">Información del recorrido académico</small>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Correo electrónico</label>
-                        <input type="text" class="form-control" readonly
-                            value="{{ $student->user->email ?? 'No registrado' }}">
-                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
 
-                    <div class="col-md-6">
-                        <label class="form-label">Estado académico</label>
-                        <input type="text" class="form-control" readonly
-                            value="{{ $student->estado ?? 'No registrado' }}">
-                    </div>
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Cantidad de matrículas</span>
+                                <p class="data-value">{{ $student->matriculas ?? 'No registrado' }}</p>
+                            </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Semestre</label>
-                        <input type="text" class="form-control" readonly value="No disponible">
-                    </div>
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Estado académico</span>
+                                <p class="data-value">{{ $student->estado ?? 'No registrado' }}</p>
+                            </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Porcentaje de avance</label>
-                        <input type="text" class="form-control" readonly value="No disponible">
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">PAPA</span>
+                                <p class="data-value">No registrado</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Promedio del periodo actual</span>
+                                <p class="data-value">No registrado</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Cupo de créditos</span>
+                                <p class="data-value">No registrado</p>
+                            </div>
+
+                            <div class="col-md-6 col-lg-4">
+                                <span class="data-label">Porcentaje de avance</span>
+                                <p class="data-value">No registrado</p>
+                            </div>
+
+                        </div>
                     </div>
 
                 </div>
             </div>
-        </div>
 
-        {{-- 2. INFORMACIÓN ACADÉMICA --}}
-        <div class="card shadow-sm mb-4">
+            {{-- 3. TUTORÍAS E INTERVENCIONES --}}
+            <div class="tab-pane fade" id="interventions">
 
-            <div class="card-header text-white" style="background-color: #781d2b;">
-                <h5 class="mb-0">Información académica</h5>
-            </div>
+                <div class="card section-card shadow-sm mb-4">
 
-            <div class="card-body">
-                <div class="row g-3">
-
-                    <div class="col-md-4">
-                        <label class="form-label">PAPA</label>
-                        <input type="text" class="form-control" readonly value="No disponible">
+                    <div class="card-header d-flex align-items-center gap-3">
+                        <div class="section-icon">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <div>
+                            <h5 class="section-title mb-0">Tutorías e intervenciones</h5>
+                            <small class="text-secondary">Seguimiento realizado por los profesores</small>
+                        </div>
                     </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Promedio del periodo actual</label>
-                        <input type="text" class="form-control" readonly value="No disponible">
-                    </div>
+                    <div class="card-body">
 
-                    <div class="col-md-4">
-                        <label class="form-label">Cupo de créditos</label>
-                        <input type="text" class="form-control" readonly value="No disponible">
-                    </div>
+                        @forelse($student->interventions as $intervention)
 
-                    <div class="col-md-4">
-                        <label class="form-label">Cantidad de matrículas</label>
-                        <input type="text" class="form-control" readonly
-                            value="{{ $student->matriculas ?? 'No registrado' }}">
-                    </div>
+                            <div class="border rounded-3 p-3 mb-3">
 
-                    <div class="col-md-4">
-                        <label class="form-label">Estado académico</label>
-                        <input type="text" class="form-control" readonly
-                            value="{{ $student->estado ?? 'No registrado' }}">
-                    </div>
+                                <div class="row g-3">
 
+                                    <div class="col-md-4">
+                                        <span class="data-label">Fecha</span>
+                                        <p class="data-value">{{ $intervention->fecha ?? 'No registrada' }}</p>
+                                    </div>
+
+                                    <div class="col-md-8">
+                                        <span class="data-label">Profesor</span>
+                                        <p class="data-value">
+                                            @if($intervention->teacher)
+                                                {{ $intervention->teacher->first_name }}
+                                                {{ $intervention->teacher->last_name }}
+                                                {{ $intervention->teacher->second_name }}
+                                            @else
+                                                Sin profesor asignado
+                                            @endif
+                                        </p>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <span class="data-label">Observación del profesor</span>
+                                        <p class="data-value">
+                                            {{ $intervention->observacion_profesor ?? 'Sin observaciones' }}
+                                        </p>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <span class="data-label">Observación del estudiante</span>
+                                        <p class="data-value">
+                                            {{ $intervention->observacion_estudiante ?? 'Sin observaciones' }}
+                                        </p>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        @empty
+
+                            <div class="empty-state">
+                                <i class="fa-regular fa-comments d-block"></i>
+                                <p>No hay intervenciones registradas.</p>
+                            </div>
+
+                        @endforelse
+
+                    </div>
                 </div>
             </div>
-        </div>
 
-        {{-- 3. TUTORÍAS E INTERVENCIONES --}}
-        <div class="card shadow-sm mb-4">
+            {{-- 4. SOLICITUDES --}}
+            <div class="tab-pane fade" id="requests">
 
-            <div class="card-header text-white" style="background-color: #781d2b;">
-                <h5 class="mb-0">Tutorías e intervenciones</h5>
+                <div class="card section-card shadow-sm mb-4">
+
+                    <div class="card-header d-flex align-items-center gap-3">
+                        <div class="section-icon">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </div>
+                        <div>
+                            <h5 class="section-title mb-0">Solicitudes</h5>
+                            <small class="text-secondary">Historial de solicitudes del estudiante</small>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+
+                        @if($student->requests->count() > 0)
+
+                            <div class="table-responsive">
+
+                                <table class="table table-hover">
+
+                                    <thead>
+                                        <tr>
+                                            <th>Tipo</th>
+                                            <th>Descripción</th>
+                                            <th>Decisión</th>
+                                            <th>Acta</th>
+                                            <th>Observaciones</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        @foreach($student->requests as $request)
+                                            <tr>
+                                                <td>
+                                                    <span class="badge text-bg-light">
+                                                        {{ $request->tipo ?? 'No registrado' }}
+                                                    </span>
+                                                </td>
+
+                                                <td>{{ $request->descripcion ?? 'Sin descripción' }}</td>
+
+                                                <td>
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis">
+                                                        {{ $request->decision ?? 'Pendiente' }}
+                                                    </span>
+                                                </td>
+
+                                                <td>{{ $request->acta ?? 'No registrada' }}</td>
+
+                                                <td>{{ $request->observaciones ?? 'Sin observaciones' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+
+                                </table>
+                            </div>
+
+                        @else
+
+                            <div class="empty-state">
+                                <i class="fa-regular fa-folder-open d-block"></i>
+                                <p>No hay solicitudes registradas.</p>
+                            </div>
+
+                        @endif
+
+                    </div>
+                </div>
             </div>
 
-            <div class="card-body table-responsive">
+            {{-- 5. TRABAJO DE GRADO --}}
+            <div class="tab-pane fade" id="thesis">
 
-                <table class="table table-bordered table-striped align-middle">
+                <div class="card section-card shadow-sm mb-4">
 
-                    <thead class="table-light">
-                        <tr>
-                            <th>Fecha</th>
-                            <th>Profesor</th>
-                            <th>Observación del profesor</th>
-                            <th>Observación del estudiante</th>
-                        </tr>
-                    </thead>
+                    <div class="card-header d-flex align-items-center gap-3">
+                        <div class="section-icon">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                        <div>
+                            <h5 class="section-title mb-0">Trabajo de grado</h5>
+                            <small class="text-secondary">Información del proceso de grado</small>
+                        </div>
+                    </div>
 
-                    <tbody>
+                    <div class="card-body">
 
-                        @forelse(($student->interventions ?? collect()) as $intervention)
+                        @if($student->thesis)
 
-                            <tr>
-                                <td>{{ $intervention->fecha }}</td>
+                            <div class="row g-4">
 
-                                <td>
-                                    @if($intervention->teacher)
-                                        {{ $intervention->teacher->first_name }}
-                                        {{ $intervention->teacher->last_name }}
-                                        {{ $intervention->teacher->second_name }}
-                                    @else
-                                        Sin profesor asignado
-                                    @endif
-                                </td>
+                                <div class="col-md-6">
+                                    <span class="data-label">Modalidad</span>
+                                    <p class="data-value">{{ $student->thesis->modalidad ?? 'No registrada' }}</p>
+                                </div>
 
-                                <td>
-                                    {{ $intervention->observacion_profesor ?? 'Sin observaciones' }}
-                                </td>
+                                <div class="col-md-6">
+                                    <span class="data-label">Estado</span>
+                                    <p class="data-value">{{ $student->thesis->estado ?? 'No registrado' }}</p>
+                                </div>
 
-                                <td>
-                                    {{ $intervention->observacion_estudiante ?? 'Sin observaciones' }}
-                                </td>
-                            </tr>
+                                <div class="col-12">
+                                    <span class="data-label">Título</span>
+                                    <p class="data-value">{{ $student->thesis->titulo ?? 'No registrado' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Director</span>
+                                    <p class="data-value">
+                                        @if($student->thesis->director)
+                                            {{ $student->thesis->director->first_name }}
+                                            {{ $student->thesis->director->last_name }}
+                                            {{ $student->thesis->director->second_name }}
+                                        @else
+                                            No asignado
+                                        @endif
+                                    </p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Codirector</span>
+                                    <p class="data-value">
+                                        @if($student->thesis->coDirector)
+                                            {{ $student->thesis->coDirector->first_name }}
+                                            {{ $student->thesis->coDirector->last_name }}
+                                            {{ $student->thesis->coDirector->second_name }}
+                                        @else
+                                            No asignado
+                                        @endif
+                                    </p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Fecha de aprobación</span>
+                                    <p class="data-value">{{ $student->thesis->fecha_aprobacion ?? 'No registrada' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Periodo</span>
+                                    <p class="data-value">{{ $student->thesis->periodo ?? 'No registrado' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Repositorio</span>
+                                    <p class="data-value">{{ $student->thesis->repositorio ?? 'No registrado' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Posgrado</span>
+                                    <p class="data-value">{{ $student->thesis->posgrado ?? 'No registrado' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Periodo de admisión</span>
+                                    <p class="data-value">{{ $student->thesis->periodo_admision ?? 'No registrado' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Créditos cursados</span>
+                                    <p class="data-value">{{ $student->thesis->creditos_cursados ?? 'No registrados' }}</p>
+                                </div>
+
+                            </div>
+
+                        @else
+
+                            <div class="empty-state">
+                                <i class="fa-solid fa-book-open d-block"></i>
+                                <p>No hay información de trabajo de grado registrada.</p>
+                            </div>
+
+                        @endif
+
+                    </div>
+                </div>
+            </div>
+
+            {{-- 6. PRÁCTICA EMPRESARIAL --}}
+            <div class="tab-pane fade" id="practice">
+
+                <div class="card section-card shadow-sm mb-4">
+
+                    <div class="card-header d-flex align-items-center gap-3">
+                        <div class="section-icon">
+                            <i class="fa-solid fa-briefcase"></i>
+                        </div>
+                        <div>
+                            <h5 class="section-title mb-0">Práctica empresarial</h5>
+                            <small class="text-secondary">Experiencia y seguimiento de práctica</small>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+
+                        @forelse($student->practices as $practice)
+
+                            <div class="border rounded-3 p-3 mb-3">
+
+                                <h6 class="fw-bold text-sige mb-3">
+                                    {{ $practice->empresa ?? 'Empresa no registrada' }}
+                                </h6>
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-6">
+                                        <span class="data-label">Periodo</span>
+                                        <p class="data-value">{{ $practice->periodo ?? 'No registrado' }}</p>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <span class="data-label">Profesor</span>
+                                        <p class="data-value">
+                                            @if($practice->teacher)
+                                                {{ $practice->teacher->first_name }}
+                                                {{ $practice->teacher->last_name }}
+                                                {{ $practice->teacher->second_name }}
+                                            @else
+                                                Sin profesor asignado
+                                            @endif
+                                        </p>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <span class="data-label">Jefe inmediato</span>
+                                        <p class="data-value">{{ $practice->jefe_inmediato ?? 'No registrado' }}</p>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <span class="data-label">Actividades</span>
+                                        <p class="data-value">{{ $practice->actividades ?? 'No registradas' }}</p>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <span class="data-label">Observaciones</span>
+                                        <p class="data-value">{{ $practice->observaciones ?? 'Sin observaciones' }}</p>
+                                    </div>
+
+                                </div>
+                            </div>
 
                         @empty
 
-                            <tr>
-                                <td colspan="4" class="text-center">
-                                    No hay intervenciones registradas.
-                                </td>
-                            </tr>
+                            <div class="empty-state">
+                                <i class="fa-solid fa-briefcase d-block"></i>
+                                <p>No hay prácticas empresariales registradas.</p>
+                            </div>
 
                         @endforelse
 
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        {{-- 4. SOLICITUDES --}}
-        <div class="card shadow-sm mb-4">
-
-            <div class="card-header text-white" style="background-color: #781d2b;">
-                <h5 class="mb-0">Solicitudes del Comité Asesor</h5>
+                    </div>
+                </div>
             </div>
 
-            <div class="card-body table-responsive">
+            {{-- 7. INTERACCIÓN INTERDISCIPLINAR --}}
+            <div class="tab-pane fade" id="interaction">
 
-                <table class="table table-bordered table-striped align-middle">
+                <div class="card section-card shadow-sm mb-4">
 
-                    <thead class="table-light">
-                        <tr>
-                            <th>Tipo de solicitud</th>
-                            <th>Descripción</th>
-                            <th>Decisión</th>
-                            <th>Acta</th>
-                        </tr>
-                    </thead>
+                    <div class="card-header d-flex align-items-center gap-3">
+                        <div class="section-icon">
+                            <i class="fa-solid fa-people-group"></i>
+                        </div>
+                        <div>
+                            <h5 class="section-title mb-0">Interacción interdisciplinar</h5>
+                            <small class="text-secondary">Participación en actividades y experiencias</small>
+                        </div>
+                    </div>
 
-                    <tbody>
+                    <div class="card-body">
 
-                        @forelse(($student->requests ?? collect()) as $requestItem)
+                        @forelse($student->interdisciplinaryInteractions as $interaction)
 
-                            <tr>
-                                <td>{{ $requestItem->tipo }}</td>
-
-                                <td>
-                                    {{ $requestItem->descripcion ?? 'Sin descripción' }}
-                                </td>
-
-                                <td>
-                                    {{ $requestItem->decision ?? 'Pendiente' }}
-                                </td>
-
-                                <td>
-                                    {{ $requestItem->acta ?? 'Sin acta registrada' }}
-                                </td>
-                            </tr>
-
-                        @empty
-
-                            <tr>
-                                <td colspan="4" class="text-center">
-                                    No hay solicitudes registradas.
-                                </td>
-                            </tr>
-
-                        @endforelse
-
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        {{-- 5. TRABAJO DE GRADO --}}
-        <div class="card shadow-sm mb-4">
-
-            <div class="card-header text-white" style="background-color: #781d2b;">
-                <h5 class="mb-0">Trabajo de grado</h5>
-            </div>
-
-            <div class="card-body">
-                <p class="text-muted mb-0">
-                    Información pendiente de conectar con el módulo de trabajos de grado.
-                </p>
-            </div>
-
-        </div>
-
-        {{-- 6. PRÁCTICA EMPRESARIAL --}}
-        <div class="card shadow-sm mb-4">
-
-            <div class="card-header text-white" style="background-color: #781d2b;">
-                <h5 class="mb-0">Práctica empresarial</h5>
-            </div>
-
-            <div class="card-body table-responsive">
-
-                <table class="table table-bordered table-striped align-middle">
-
-                    <thead class="table-light">
-                        <tr>
-                            <th>Empresa</th>
-                            <th>Profesor asesor</th>
-                            <th>Periodo</th>
-                            <th>Jefe inmediato</th>
-                            <th>Observaciones</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        @forelse(($student->practices ?? collect()) as $practice)
-
-                            <tr>
-                                <td>{{ $practice->empresa ?? 'No registrada' }}</td>
-
-                                <td>
-                                    @if($practice->teacher)
-                                        {{ $practice->teacher->first_name }}
-                                        {{ $practice->teacher->last_name }}
-                                        {{ $practice->teacher->second_name }}
-                                    @else
-                                        Sin profesor asignado
-                                    @endif
-                                </td>
-
-                                <td>{{ $practice->periodo ?? 'No registrado' }}</td>
-
-                                <td>{{ $practice->jefe_inmediato ?? 'No registrado' }}</td>
-
-                                <td>{{ $practice->observaciones ?? 'Sin observaciones' }}</td>
-                            </tr>
-
-                        @empty
-
-                            <tr>
-                                <td colspan="5" class="text-center">
-                                    No hay prácticas empresariales registradas.
-                                </td>
-                            </tr>
-
-                        @endforelse
-
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        {{-- 7. INTERACCIÓN INTERDISCIPLINAR --}}
-        <div class="card shadow-sm mb-4">
-
-            <div class="card-header text-white" style="background-color: #781d2b;">
-                <h5 class="mb-0">Interacción interdisciplinar</h5>
-            </div>
-
-            <div class="card-body table-responsive">
-
-                <table class="table table-bordered table-striped align-middle">
-
-                    <thead class="table-light">
-                        <tr>
-                            <th>Información de la interacción</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        @forelse(($student->interdisciplinaryInteractions ?? collect()) as $interaction)
-
-                            <tr>
-                                <td>
+                            <div class="border rounded-3 p-3 mb-3">
+                                <span class="data-label">Tipo de interacción</span>
+                                <p class="data-value">
                                     {{ $interaction->tipo ?? 'Interacción registrada' }}
-                                </td>
-                            </tr>
+                                </p>
+                            </div>
 
                         @empty
 
-                            <tr>
-                                <td class="text-center">
-                                    No hay interacciones registradas.
-                                </td>
-                            </tr>
+                            <div class="empty-state">
+                                <i class="fa-solid fa-people-group d-block"></i>
+                                <p>No hay interacciones interdisciplinares registradas.</p>
+                            </div>
 
                         @endforelse
 
-                    </tbody>
-                </table>
+                    </div>
+                </div>
             </div>
+
+            {{-- 8. PERFIL DE INGRESO Y EGRESO --}}
+            <div class="tab-pane fade" id="admission">
+
+                <div class="card section-card shadow-sm mb-4">
+
+                    <div class="card-header d-flex align-items-center gap-3">
+                        <div class="section-icon">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <div>
+                            <h5 class="section-title mb-0">Perfil de ingreso y egreso</h5>
+                            <small class="text-secondary">Información de ingreso y seguimiento del estudiante</small>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+
+                        @if($student->admission)
+
+                            <h6 class="section-title text-sige mb-3">Información de ingreso</h6>
+
+                            <div class="row g-4">
+
+                                <div class="col-md-6 col-lg-4">
+                                    <span class="data-label">Colegio</span>
+                                    <p class="data-value">{{ $student->admission->school ?? 'No registrado' }}</p>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4">
+                                    <span class="data-label">Puntaje Saber 11</span>
+                                    <p class="data-value">{{ $student->admission->saber11_score ?? 'No registrado' }}</p>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4">
+                                    <span class="data-label">Puntaje de admisión</span>
+                                    <p class="data-value">{{ $student->admission->admission_score ?? 'No registrado' }}</p>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4">
+                                    <span class="data-label">Puesto de admisión</span>
+                                    <p class="data-value">{{ $student->admission->admission_rank ?? 'No registrado' }}</p>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4">
+                                    <span class="data-label">Ciudad de origen</span>
+                                    <p class="data-value">{{ $student->admission->origin_city ?? 'No registrada' }}</p>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4">
+                                    <span class="data-label">Departamento de origen</span>
+                                    <p class="data-value">{{ $student->admission->origin_department ?? 'No registrado' }}</p>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4">
+                                    <span class="data-label">Resultados OSO</span>
+                                    <p class="data-value">{{ $student->admission->oso_results ?? 'No registrados' }}</p>
+                                </div>
+
+                            </div>
+
+                            <hr class="my-4">
+
+                            <h6 class="section-title text-sige mb-3">Información de bienestar y salud</h6>
+
+                            <div class="row g-4">
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Salud mental</span>
+                                    <p class="data-value">{{ $student->admission->mental_health ?? 'No registrada' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Salud física</span>
+                                    <p class="data-value">{{ $student->admission->physical_health ?? 'No registrada' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Discapacidad</span>
+                                    <p class="data-value">{{ $student->admission->disability ?? 'No registrada' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Patologías</span>
+                                    <p class="data-value">{{ $student->admission->pathologies ?? 'No registradas' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Fecha de registro de patologías</span>
+                                    <p class="data-value">{{ $student->admission->pathologies_registration_date ?? 'No registrada' }}</p>
+                                </div>
+
+                            </div>
+
+                            <hr class="my-4">
+
+                            <h6 class="section-title text-sige mb-3">Información de egreso</h6>
+
+                            <div class="row g-4">
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Fecha Saber Pro</span>
+                                    <p class="data-value">{{ $student->admission->saberpro_date ?? 'No registrada' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Resultados Saber Pro</span>
+                                    <p class="data-value">{{ $student->admission->saberpro_results ?? 'No registrados' }}</p>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <span class="data-label">Pasatiempo formal</span>
+                                    <p class="data-value">{{ $student->admission->formal_hobby ?? 'No registrado' }}</p>
+                                </div>
+
+                            </div>
+
+                        @else
+
+                            <div class="empty-state">
+                                <i class="fa-solid fa-user-graduate d-block"></i>
+                                <p>No hay información del perfil de ingreso registrada.</p>
+                            </div>
+
+                        @endif
+
+                    </div>
+                </div>
+            </div>
+
+            {{-- 9. REPORTES --}}
+            <div class="tab-pane fade" id="reports">
+
+                <div class="card section-card shadow-sm mb-4">
+
+                    <div class="card-header d-flex align-items-center gap-3">
+                        <div class="section-icon">
+                            <i class="fa-solid fa-file-export"></i>
+                        </div>
+                        <div>
+                            <h5 class="section-title mb-0">Reportes del estudiante</h5>
+                            <small class="text-secondary">Opciones de descarga de información</small>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+
+                        <p class="text-secondary mb-4">
+                            Desde este módulo se podrán generar reportes con la información
+                            consolidada del estudiante.
+                        </p>
+
+                        <div class="d-flex flex-wrap gap-3">
+
+                            <button type="button" class="btn btn-outline-danger" disabled>
+                                <i class="fa-solid fa-file-pdf me-2"></i>
+                                Descargar PDF
+                            </button>
+
+                            <button type="button" class="btn btn-outline-success" disabled>
+                                <i class="fa-solid fa-file-excel me-2"></i>
+                                Descargar Excel
+                            </button>
+
+                        </div>
+
+                        <small class="text-secondary d-block mt-3">
+                            Las descargas estarán disponibles cuando se implemente la generación de reportes.
+                        </small>
+
+                    </div>
+                </div>
+            </div>
+
         </div>
 
-        {{-- 8. PERFIL DE INGRESO Y EGRESO --}}
-        <div class="card shadow-sm mb-4">
+    </main>
 
-            <div class="card-header text-white" style="background-color: #781d2b;">
-                <h5 class="mb-0">Perfil de ingreso y egreso</h5>
+    {{-- FOOTER SIGE --}}
+    <footer class="sige-footer">
+
+        <div class="container">
+
+            <div class="row g-4">
+
+                {{-- IDENTIDAD SIGE --}}
+                <div class="col-md-4">
+
+                    <div class="footer-brand mb-3">
+                        SI<span>GE</span>
+                    </div>
+
+                    <p class="footer-description">
+                        Sistema Integral de Gestión Estudiantil.
+                        Una herramienta para organizar, consultar y facilitar
+                        el seguimiento de la información estudiantil.
+                    </p>
+
+                </div>
+
+                {{-- SOBRE SIGE --}}
+                <div class="col-md-4">
+
+                    <h5>SOBRE SIGE</h5>
+
+                    <p>
+                        Sistema creado para organizar, consultar e integrar
+                        la información académica y administrativa de los
+                        estudiantes del Programa de Administración de
+                        Sistemas Informáticos.
+                    </p>
+
+                </div>
+
+                {{-- CONTACTO --}}
+                <div class="col-md-4">
+
+                    <h5>CONTACTO</h5>
+
+                    <p>
+                        <i class="fa-solid fa-graduation-cap footer-icon"></i>
+                        Programa de Administración de Sistemas Informáticos
+                    </p>
+
+                    <p>
+                        <i class="fa-solid fa-building-columns footer-icon"></i>
+                        Universidad Nacional de Colombia
+                    </p>
+
+                </div>
+
             </div>
 
-            <div class="card-body">
-                <p class="text-muted mb-0">
-                    Información pendiente de conectar con el módulo de perfil de ingreso.
-                </p>
-            </div>
+            <hr>
+
+            <p class="copyright">
+                © 2026 SIGE - Sistema Integral de Gestión Estudiantil.
+                Todos los derechos reservados.
+            </p>
 
         </div>
 
-        {{-- 9. REPORTES --}}
-        <div class="card shadow-sm mb-4">
+    </footer>
 
-            <div class="card-header text-white" style="background-color: #781d2b;">
-                <h5 class="mb-0">Reportes</h5>
-            </div>
-
-            <div class="card-body">
-
-                <p class="text-muted">
-                    Las opciones de descarga estarán disponibles cuando se implemente
-                    la generación de reportes.
-                </p>
-
-                <button type="button" class="btn btn-danger" disabled>
-                    <i class="fas fa-file-pdf"></i> Descargar PDF
-                </button>
-
-                <button type="button" class="btn btn-success" disabled>
-                    <i class="fas fa-file-excel"></i> Descargar Excel
-                </button>
-
-            </div>
-        </div>
-
-        {{-- VOLVER --}}
-        <div class="text-center mb-4">
-            <a href="{{ route('search') }}" class="btn btn-secondary">
-                Volver a consultar estudiantes
-            </a>
-        </div>
-
-    </div>
-
-    @include('partials.footer')
-
+    {{-- Bootstrap 5 JavaScript --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
-```
+

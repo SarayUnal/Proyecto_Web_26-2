@@ -9,6 +9,8 @@ use App\Models\InterdisciplinaryInteraction;
 use App\Models\Intervention;
 use App\Models\Request;
 use App\Models\Practice;
+use App\Models\Admission;
+use App\Models\Thesis;
 
 class Student extends Model
 {
@@ -72,5 +74,16 @@ public function requests()
 public function practices()
 {
     return $this->hasMany(Practice::class, 'student_id', 'id');
+}
+// Relación con el perfil de ingreso
+public function admission()
+{
+    return $this->hasOne(Admission::class, 'student_id', 'id');
+}
+
+// Relación con los trabajos de grado
+public function thesis()
+{
+    return $this->hasOne(Thesis::class, 'student_id', 'id');
 }
 }
