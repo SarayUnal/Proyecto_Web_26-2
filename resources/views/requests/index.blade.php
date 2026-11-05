@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SIGE | Solicitudes Comité Asesor</title>
+
+    <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+    @include('partials.header')
+
+    <div class="container py-5 interaction-page">
+
+        <!-- Título -->
+        <div class="mb-4">
+            <h1 class="page-title">Solicitudes Comité Asesor</h1>
+
+            <p class="subtitle">
+                Registro, consulta y seguimiento de las solicitudes realizadas ante el Comité Asesor
+                o el Consejo de Facultad.
+            </p>
+        </div>
+
+        <!-- Mensaje de éxito -->
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <!-- Botón para registrar -->
+        <div class="d-flex justify-content-end mb-4">
+            <a href="{{ route('requests.create') }}" class="btn btn-success custom-btn custom-btn-success">
+                + Registrar solicitud
+            </a>
+        </div>
+
+        <!-- Listado de solicitudes -->
+        <div class="card student-card">
+
+            <div class="card-header student-card-header">
+                <h4 class="mb-0">Solicitudes registradas</h4>
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Estudiante</th>
+                                <th>Tipo de solicitud</th>
+                                <th>Descripción</th>
+                                <th>Decisión</th>
+                                <th>Referencia a actas</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @forelse ($requests as $requestItem)
+
+                                <tr>
+                                    <td>{{ $requestItem->id }}</td>
+
+                                    <td>
+                                        @if ($requestItem->student)
+                                            {{ $requestItem->student->nombre }}
+                                            {{ $requestItem->student->primer_apellido }}
+                                            {{ $requestItem->student->segundo_apellido }}
+                                        @else
+                                            Sin estudiante
+                                        @endif
+                                    </td>
+
+                                    <td>{{ $requestItem->tipo }}</td>
+
+                                    <td>
+                                        {{ Str::limit($requestItem->descripcion, 60) }}
+                                    </td>
+
+                                    <td>
+                                        {{ $requestItem->decision ?? 'Pendiente' }}
+                                    </td>
+
+                                    <td>
+                                        {{ $requestItem->acta ?? 'Sin referencia' }}
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex gap-2">
+
+                                            <!-- Editar -->
+                                            <a href="{{ route('requests.edit', $requestItem->id) }}"
+                                                class="btn btn-sm btn-warning">
+                                                Editar
+                                            </a>
+
+                                            <!-- Eliminar -->
+                                            <form action="{{ route('requests.destroy', $requestItem->id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('¿Está seguro de eliminar esta solicitud?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    Eliminar
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+
+                            @empty
+
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        No hay solicitudes registradas.
+                                    </td>
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Botón volver -->
+        <div class="mt-4">
+            <a href="{{ url('/') }}" class="btn btn-primary custom-btn">
+                ← Volver al inicio
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    @include('partials.footer')
+
+</body>
+
+</html>

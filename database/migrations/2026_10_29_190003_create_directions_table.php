@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -7,9 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up()
+    public function up(): void
     {
-        Schema::create('teachers', function (Blueprint $table) {
+        Schema::create('directions', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('id_usuario')
@@ -17,16 +16,15 @@ return new class extends Migration
                 ->constrained('users')
                 ->cascadeOnDelete();
 
-            $table->string('first_name');
-            $table->string('last_name');
-            $table->string('second_name')->nullable();
+            $table->string('nombre');
+            $table->string('correo');
 
             $table->timestamps();
         });
     }
 
-    public function down()
+    public function down(): void
     {
-        Schema::dropIfExists('teachers');
+        Schema::dropIfExists('directions');
     }
 };

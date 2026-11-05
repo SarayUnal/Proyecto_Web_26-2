@@ -109,7 +109,7 @@
                                     <p>
                                         Permite consultar y gestionar las solicitudes realizadas por los estudiantes, incluyendo el tipo de solicitud, fecha, estado y respuesta o seguimiento correspondiente.
                                     </p>
-                                    <a href="{{ route('requests') }}" class="btn btn-info">
+                                    <a href="{{ route('requests.index') }}" class="btn btn-info">
                                         Ingresar
                                     </a>
                                 </div>
