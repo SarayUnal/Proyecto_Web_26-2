@@ -172,9 +172,10 @@
                                         y demás información personal.
                                     </p>
 
-                                    <a href="{{ route('students.index') }}" class="btn btn-info">
-                                        Ingresar
-                                    </a>
+<a href="{{ route('students.index') }}" class="btn btn-sige">
+    Ingresar
+    <i class="fa-solid fa-arrow-right ms-2"></i>
+</a>
                                 </div>
                             </div>
 
@@ -193,9 +194,10 @@
                                         períodos académicos y estado de cada asignatura.
                                     </p>
 
-                                    <a href="{{ route('academic_history') }}" class="btn btn-info">
-                                        Ingresar
-                                    </a>
+<a href="{{ route('academic_history') }}" class="btn btn-sige">
+    Ingresar
+    <i class="fa-solid fa-arrow-right ms-2"></i>
+</a>
                                 </div>
                             </div>
 
@@ -213,10 +215,12 @@
                                         en actividades o proyectos que involucren diferentes áreas,
                                         programas o disciplinas.
                                     </p>
-
-                                    <a href="{{ route('interdisciplinary-interactions.index') }}" class="btn btn-info">
+                                    <a href="{{ route('interdisciplinary-interactions.index') }}" class="btn btn-sige">
                                         Ingresar
+                                        <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </a>
+
+
                                 </div>
                             </div>
 
@@ -235,8 +239,9 @@
                                         a su trayectoria académica.
                                     </p>
 
-                                    <a href="{{ route('admission.index') }}" class="btn btn-info">
+                                    <a href="{{ route('admission.index') }}" class="btn btn-sige">
                                         Ingresar
+                                        <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </a>
                                 </div>
                             </div>
@@ -255,8 +260,9 @@
                                         incluyendo el estudiante, motivo, fecha, tutor y seguimiento.
                                     </p>
 
-                                    <a href="{{ route('interventions.index') }}" class="btn btn-info">
+                                    <a href="{{ route('interventions.index') }}" class="btn btn-sige">
                                         Ingresar
+                                        <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </a>
                                 </div>
                             </div>
@@ -276,8 +282,9 @@
                                         y respuesta correspondiente.
                                     </p>
 
-                                    <a href="{{ route('requests.index') }}" class="btn btn-info">
+                                    <a href="{{ route('requests.index') }}" class="btn btn-sige">
                                         Ingresar
+                                        <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </a>
                                 </div>
                             </div>
@@ -297,8 +304,9 @@
                                         y fechas relevantes.
                                     </p>
 
-                                    <a href="{{ route('thesis.index') }}" class="btn btn-info">
+                                    <a href="{{ route('thesis.index') }}" class="btn btn-sige">
                                         Ingresar
+                                        <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </a>
                                 </div>
                             </div>
@@ -318,8 +326,9 @@
                                         modalidad y seguimiento.
                                     </p>
 
-                                    <a href="{{ route('practice.index') }}" class="btn btn-info">
+                                    <a href="{{ route('practice.index') }}" class="btn btn-sige">
                                         Ingresar
+                                        <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </a>
                                 </div>
                             </div>
@@ -338,11 +347,10 @@
                                         incluyendo datos personales, académicos, solicitudes
                                         y participación.
                                     </p>
-
-                                    <a href="{{ route('search') }}" class="btn btn-info">
+                                    <a href="{{ route('search') }}" class="btn btn-sige">
                                         Ingresar
+                                        <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </a>
-                                </div>
                             </div>
 
                         </div>

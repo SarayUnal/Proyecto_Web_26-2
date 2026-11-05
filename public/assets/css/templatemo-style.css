@@ -1923,29 +1923,135 @@ ul.table-pagination li.active a {
 
 }
 
+
 /* ==========================================
-   ANIMACIONES INDIVIDUALES DE LOS MÓDULOS SIGE
+   INTERACTIVIDAD Y ANIMACIONES DE LOS MÓDULOS SIGE
+   Solo CSS - Sin JavaScript
 ========================================== */
 
-/* Configuración general */
+/* Configuración general de las tarjetas */
+.services .service-item {
+    min-height: 300px;
+    border: 1px solid var(--sige-border);
+    transition:
+        background-color 0.4s ease,
+        color 0.4s ease,
+        transform 0.4s ease,
+        box-shadow 0.4s ease;
+}
+
+/* Iconos Font Awesome */
 .services .service-item .icon {
+    width: 100%;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 30px;
     background-image: none !important;
     filter: none !important;
 }
 
 .services .service-item .icon i {
-    display: inline-block !important;
-    font-family: "Font Awesome 6 Free" !important;
-    font-weight: 900 !important;
-    font-size: 48px !important;
-    color: #781d2b !important;
-    transition: transform 0.5s ease, color 0.5s ease;
+    display: inline-block;
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 45px;
+    color: var(--sige-wine);
+    transition: color 0.4s ease, transform 0.4s ease;
 }
+
+/* TARJETAS BLANCAS */
+.services .row > .col-md-4:nth-child(odd) .service-item {
+    background-color: #ffffff;
+}
+
+.services .row > .col-md-4:nth-child(odd) .service-item h4,
+.services .row > .col-md-4:nth-child(odd) .service-item p {
+    color: var(--sige-black);
+}
+
+/* TARJETAS VINOTINTO */
+.services .row > .col-md-4:nth-child(even) .service-item {
+    background-color: var(--sige-wine);
+}
+
+.services .row > .col-md-4:nth-child(even) .service-item h4,
+.services .row > .col-md-4:nth-child(even) .service-item p {
+    color: #ffffff;
+}
+
+.services .row > .col-md-4:nth-child(even) .service-item .icon i {
+    color: #ffffff;
+}
+
+/* BOTONES */
+.services .service-item .btn {
+    background-color: var(--sige-wine);
+    color: #ffffff;
+    border: 1px solid var(--sige-wine);
+    transition: all 0.4s ease;
+}
+
+.services .row > .col-md-4:nth-child(even) .service-item .btn {
+    background-color: #ffffff;
+    color: var(--sige-wine);
+    border-color: #ffffff;
+}
+
+/* INTERCAMBIO DE COLORES AL PASAR EL CURSOR */
+
+/* Las tarjetas blancas se vuelven vinotinto */
+.services .row > .col-md-4:nth-child(odd) .service-item:hover {
+    background-color: var(--sige-wine);
+    transform: translateY(-7px);
+    box-shadow: 0 12px 25px rgba(116, 23, 43, 0.22);
+}
+
+.services .row > .col-md-4:nth-child(odd) .service-item:hover h4,
+.services .row > .col-md-4:nth-child(odd) .service-item:hover p {
+    color: #ffffff;
+}
+
+.services .row > .col-md-4:nth-child(odd) .service-item:hover .icon i {
+    color: #ffffff;
+}
+
+.services .row > .col-md-4:nth-child(odd) .service-item:hover .btn {
+    background-color: #ffffff;
+    color: var(--sige-wine);
+    border-color: #ffffff;
+}
+
+/* Las tarjetas vinotinto se vuelven blancas */
+.services .row > .col-md-4:nth-child(even) .service-item:hover {
+    background-color: #ffffff;
+    transform: translateY(-7px);
+    box-shadow: 0 12px 25px rgba(116, 23, 43, 0.16);
+}
+
+.services .row > .col-md-4:nth-child(even) .service-item:hover h4,
+.services .row > .col-md-4:nth-child(even) .service-item:hover p {
+    color: var(--sige-black);
+}
+
+.services .row > .col-md-4:nth-child(even) .service-item:hover .icon i {
+    color: var(--sige-wine);
+}
+
+.services .row > .col-md-4:nth-child(even) .service-item:hover .btn {
+    background-color: var(--sige-wine);
+    color: #ffffff;
+    border-color: var(--sige-wine);
+}
+
+/* ==========================================
+   ANIMACIONES INDIVIDUALES
+========================================== */
 
 /* 1. Información General: rebote */
 .services .row > .col-md-4:nth-child(1):hover .icon i {
     animation: usuario 0.7s ease;
-    color: #d14b69 !important;
 }
 
 @keyframes usuario {
@@ -1957,7 +2063,6 @@ ul.table-pagination li.active a {
 /* 2. Historial Académico: giro */
 .services .row > .col-md-4:nth-child(2):hover .icon i {
     animation: graduacion 0.8s ease;
-    color: #e6a23c !important;
 }
 
 @keyframes graduacion {
@@ -1969,7 +2074,6 @@ ul.table-pagination li.active a {
 /* 3. Interacción interdisciplinaria: movimiento lateral */
 .services .row > .col-md-4:nth-child(3):hover .icon i {
     animation: interaccion 0.6s ease;
-    color: #269b83 !important;
 }
 
 @keyframes interaccion {
@@ -1981,7 +2085,6 @@ ul.table-pagination li.active a {
 /* 4. Perfil de ingreso y egreso: ampliación */
 .services .row > .col-md-4:nth-child(4):hover .icon i {
     animation: perfil 0.6s ease;
-    color: #4388c7 !important;
 }
 
 @keyframes perfil {
@@ -1992,7 +2095,6 @@ ul.table-pagination li.active a {
 /* 5. Tutorías: inclinación */
 .services .row > .col-md-4:nth-child(5):hover .icon i {
     animation: tutoria 0.7s ease;
-    color: #8c63b8 !important;
 }
 
 @keyframes tutoria {
@@ -2001,10 +2103,9 @@ ul.table-pagination li.active a {
     75% { transform: rotate(20deg); }
 }
 
-/* 6. Solicitudes: movimiento de escritura */
+/* 6. Solicitudes: movimiento */
 .services .row > .col-md-4:nth-child(6):hover .icon i {
     animation: solicitud 0.7s ease;
-    color: #d47c35 !important;
 }
 
 @keyframes solicitud {
@@ -2014,10 +2115,9 @@ ul.table-pagination li.active a {
     75% { transform: translateY(-5px) rotate(-5deg); }
 }
 
-/* 7. Trabajo de grado: apertura de libro */
+/* 7. Trabajo de grado: giro 3D */
 .services .row > .col-md-4:nth-child(7):hover .icon i {
     animation: trabajo 0.7s ease;
-    color: #c04b5c !important;
 }
 
 @keyframes trabajo {
@@ -2028,7 +2128,6 @@ ul.table-pagination li.active a {
 /* 8. Práctica empresarial: elevación */
 .services .row > .col-md-4:nth-child(8):hover .icon i {
     animation: practica 0.7s ease;
-    color: #398b72 !important;
 }
 
 @keyframes practica {
@@ -2039,7 +2138,6 @@ ul.table-pagination li.active a {
 /* 9. Resumen: giro y pulso */
 .services .row > .resumen-column:hover .icon i {
     animation: resumen 0.9s ease;
-    color: #e2a83b !important;
 }
 
 @keyframes resumen {
@@ -2048,12 +2146,107 @@ ul.table-pagination li.active a {
     100% { transform: rotate(360deg) scale(1); }
 }
 
-/* Elevación de todas las tarjetas */
-.services .service-item {
-    transition: transform 0.35s ease, box-shadow 0.35s ease;
+/* TARJETA RESUMEN */
+.services .row > .resumen-column .service-item {
+    width: 50%;
+    margin: 0 auto;
+    background-color: var(--sige-wine);
 }
 
-.services .service-item:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 25px rgba(120, 29, 43, 0.20);
+.services .row > .resumen-column .service-item h4,
+.services .row > .resumen-column .service-item p {
+    color: #ffffff;
+}
+
+.services .row > .resumen-column .service-item .icon i {
+    color: #ffffff;
+}
+
+.services .row > .resumen-column .service-item:hover {
+    background-color: #ffffff;
+}
+
+.services .row > .resumen-column .service-item:hover h4,
+.services .row > .resumen-column .service-item:hover p {
+    color: var(--sige-black);
+}
+
+.services .row > .resumen-column .service-item:hover .icon i {
+    color: var(--sige-wine);
+}
+
+.services .row > .resumen-column .service-item .btn {
+    background-color: #ffffff;
+    color: var(--sige-wine);
+    border-color: #ffffff;
+}
+
+.services .row > .resumen-column .service-item:hover .btn {
+    background-color: var(--sige-wine);
+    color: #ffffff;
+    border-color: var(--sige-wine);
+}
+
+/* Adaptación a dispositivos pequeños */
+@media screen and (max-width: 845px) {
+    .services .row > .resumen-column .service-item {
+        width: 100%;
+    }
+
+    .services .service-item {
+        padding: 30px;
+    }
+}
+
+/* BOTONES DE INGRESO SIGE */
+.btn-sige {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 24px;
+    margin-top: 15px;
+    border: 2px solid #781d2b;
+    border-radius: 30px;
+    background-color: #781d2b;
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none !important;
+    letter-spacing: 0.4px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+/* TARJETAS ROJAS: BOTÓN BLANCO */
+.services .col-md-4:nth-child(even) .service-item .btn-sige,
+.resumen-column .service-item .btn-sige {
+    background-color: #ffffff;
+    color: #781d2b !important;
+    border-color: #ffffff;
+}
+
+/* TARJETAS BLANCAS: BOTÓN VINO TINTO */
+.services .col-md-4:nth-child(odd) .service-item .btn-sige:not(.resumen-column .btn-sige) {
+    background-color: #781d2b;
+    color: #ffffff !important;
+    border-color: #781d2b;
+}
+
+/* HOVER DEL BOTÓN */
+.btn-sige:hover {
+    background-color: #ffffff !important;
+    color: #781d2b !important;
+    border-color: #781d2b !important;
+    transform: translateY(-3px);
+    box-shadow: 0 7px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* ANIMACIÓN DE LA FLECHA */
+.btn-sige i {
+    transition: transform 0.3s ease;
+}
+
+.btn-sige:hover i {
+    transform: translateX(5px);
 }
