@@ -1,24 +1,143 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
-
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <meta name="author" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <title>SIGE | Sistema Integral de Gestión Estudiantil</title>
+
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700" rel="stylesheet">
 
-    <title>SIGE</title>
+    <!-- Bootstrap -->
+    <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
 
-    <!-- Bootstrap core CSS -->
-    <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Estilos originales -->
+    <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
 
-    <!-- Additional CSS Files -->
-    <link rel="stylesheet" href="assets/css/fontawesome.css">
-    <link rel="stylesheet" href="assets/css/templatemo-style.css">
-    <link rel="stylesheet" href="assets/css/owl.css">
+    <style>
+        /* Menú de gestión del sistema */
+        .system-management {
+            position: relative;
+            width: min(100%, 380px);
+            margin: 30px auto;
+        }
+
+        .system-management__toggle {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid #eadfe2;
+            border-radius: 14px;
+            background: #fff;
+            color: #34313a;
+            text-align: left;
+            text-transform: none;
+            box-shadow: 0 6px 20px rgba(67, 24, 35, 0.08);
+            transition: .2s ease;
+        }
+
+        .system-management__toggle:hover,
+        .system-management.show .system-management__toggle {
+            border-color: #c99da7;
+            background: #fff;
+            color: #781d2b;
+            box-shadow: 0 9px 24px rgba(67, 24, 35, 0.12);
+        }
+
+        .system-management__icon {
+            display: grid;
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            place-items: center;
+            border-radius: 12px;
+            background: #f7e9ec;
+            color: #781d2b;
+            font-size: 18px;
+        }
+
+        .system-management__copy {
+            display: grid;
+            gap: 3px;
+            flex: 1;
+        }
+
+        .system-management__copy strong {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .system-management__copy small {
+            color: #77727a;
+            font-size: 12px;
+        }
+
+        .system-management__menu {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #eee5e7;
+            border-radius: 14px;
+            box-shadow: 0 14px 32px rgba(40, 20, 25, 0.14);
+        }
+
+        .system-management__menu .dropdown-header {
+            padding: 8px 10px 12px;
+            color: #781d2b;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .system-management__menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 9px;
+            color: #34313a;
+            font-size: 14px;
+        }
+
+        .system-management__menu .dropdown-item:hover {
+            background: #f9f0f2;
+            color: #781d2b;
+        }
+
+        .system-management__menu .dropdown-item i {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            place-items: center;
+            border-radius: 9px;
+            background: #f7e9ec;
+            color: #781d2b;
+        }
+
+        /* Iconos de las tarjetas */
+        .service-item .icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: #781d2b;
+        }
+
+        .service-item .btn {
+            margin-top: 10px;
+        }
+
+        .service-item {
+            min-height: 300px;
+        }
+    </style>
 
 </head>
 
@@ -33,123 +152,196 @@
 
                 @include('partials.header')
 
-                <!-- Services -->
+                <!-- Módulos SIGE -->
                 <section class="services">
                     <div class="container-fluid">
                         <div class="row">
 
+                            <!-- Información General -->
                             <div class="col-md-4">
                                 <div class="service-item first-item">
-                                    <div class="icon"></div>
+                                    <div class="icon">
+                                        <i class="fas fa-user-graduate"></i>
+                                    </div>
+
                                     <h4>Información General</h4>
-                                    <p>
-                                        Contiene la información general y organizada de los datos del estudiante, como su nombre, apellido, fecha de nacimiento, dirección, entre otros.
-                                    </p>
-                                        <a href="{{ route('students.index') }}" class="btn btn-info">
-                                            Ingresar
-                                        </a>
-                                </div>
-                            </div>
 
-                              <div class="col-md-4">
-                                <div class="service-item third-item">
-                                    <div class="icon"></div>
-                                    <h4>Historial Académico</h4>
                                     <p>
-                                        Permite consultar el recorrido académico del estudiante, incluyendo las asignaturas cursadas, calificaciones, períodos académicos y estado de cada asignatura.
+                                        Contiene la información general y organizada de los datos
+                                        del estudiante, como su nombre, apellido, fecha de nacimiento
+                                        y demás información personal.
                                     </p>
-                                     <a href="{{ route('academic_history') }}" class="btn btn-info">
-                                            Ingresar
-                                        </a>
-                                </div>
-                            </div>
 
-                             <div class="col-md-4">
-                                <div class="service-item fivth-item">
-                                    <div class="icon"></div>
-                                    <h4>Interacción interdisciplinaria</h4>
-                                    <p>
-                                        Permite registrar y consultar la participación del estudiante en actividades o proyectos que involucren diferentes áreas, programas o disciplinas
-                                    </p>
-                                    <a href="{{ route('interdisciplinary-interactions.index') }}" class="btn btn-info">
-                                            Ingresar
+                                    <a href="{{ route('students.index') }}" class="btn btn-info">
+                                        Ingresar
                                     </a>
                                 </div>
                             </div>
+
+                            <!-- Historial Académico -->
+                            <div class="col-md-4">
+                                <div class="service-item third-item">
+                                    <div class="icon">
+                                        <i class="fas fa-graduation-cap"></i>
+                                    </div>
+
+                                    <h4>Historial Académico</h4>
+
+                                    <p>
+                                        Permite consultar el recorrido académico del estudiante,
+                                        incluyendo asignaturas cursadas, calificaciones,
+                                        períodos académicos y estado de cada asignatura.
+                                    </p>
+
+                                    <a href="{{ route('academic_history') }}" class="btn btn-info">
+                                        Ingresar
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Interacción interdisciplinaria -->
+                            <div class="col-md-4">
+                                <div class="service-item fivth-item">
+                                    <div class="icon">
+                                        <i class="fas fa-people-arrows"></i>
+                                    </div>
+
+                                    <h4>Interacción interdisciplinaria</h4>
+
+                                    <p>
+                                        Permite registrar y consultar la participación del estudiante
+                                        en actividades o proyectos que involucren diferentes áreas,
+                                        programas o disciplinas.
+                                    </p>
+
+                                    <a href="{{ route('interdisciplinary-interactions.index') }}" class="btn btn-info">
+                                        Ingresar
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Perfil de ingreso y egreso -->
                             <div class="col-md-4">
                                 <div class="service-item fourth-item">
-                                    <div class="icon"></div>
+                                    <div class="icon">
+                                        <i class="fas fa-id-card"></i>
+                                    </div>
+
                                     <h4>Perfil de Ingreso y Egreso</h4>
+
                                     <p>
-                                        consultar las características del estudiante al ingresar al programa y la información correspondiente a su situación y trayectoria al finalizar su proceso académico.
+                                        Permite consultar las características del estudiante al
+                                        ingresar al programa y la información correspondiente
+                                        a su trayectoria académica.
                                     </p>
+
                                     <a href="{{ route('admission.index') }}" class="btn btn-info">
-                                            Ingresar
+                                        Ingresar
                                     </a>
                                 </div>
                             </div>
 
+                            <!-- Tutorías -->
                             <div class="col-md-4">
                                 <div class="service-item second-item">
-                                    <div class="icon"></div>
+                                    <div class="icon">
+                                        <i class="fas fa-chalkboard-teacher"></i>
+                                    </div>
+
                                     <h4>Tutorías</h4>
+
                                     <p>
-                                       Registro y seguimiento de las tutorías realizadas, permitiendo consultar el estudiante, motivo, fecha, tutor y seguimiento.
+                                        Permite registrar y consultar las tutorías realizadas,
+                                        incluyendo el estudiante, motivo, fecha, tutor y seguimiento.
                                     </p>
+
                                     <a href="{{ route('interventions.index') }}" class="btn btn-info">
                                         Ingresar
                                     </a>
                                 </div>
                             </div>
 
+                            <!-- Solicitudes -->
                             <div class="col-md-4">
                                 <div class="service-item fourth-item">
-                                    <div class="icon"></div>
+                                    <div class="icon">
+                                        <i class="fas fa-file-alt"></i>
+                                    </div>
+
                                     <h4>Solicitudes</h4>
+
                                     <p>
-                                        Permite consultar y gestionar las solicitudes realizadas por los estudiantes, incluyendo el tipo de solicitud, fecha, estado y respuesta o seguimiento correspondiente.
+                                        Permite consultar y gestionar las solicitudes realizadas
+                                        por los estudiantes, incluyendo el tipo, fecha, estado
+                                        y respuesta correspondiente.
                                     </p>
+
                                     <a href="{{ route('requests.index') }}" class="btn btn-info">
                                         Ingresar
                                     </a>
                                 </div>
                             </div>
 
+                            <!-- Trabajo de grado -->
                             <div class="col-md-4">
                                 <div class="service-item fivth-item">
-                                    <div class="icon"></div>
+                                    <div class="icon">
+                                        <i class="fas fa-book-open"></i>
+                                    </div>
+
                                     <h4>Trabajo de Grado</h4>
+
                                     <p>
-                                        permite consultar y gestionar la información relacionada con el proyecto o modalidad de grado del estudiante, incluyendo su estado, tema, director y fechas relevantes.
+                                        Permite consultar la información relacionada con el proyecto
+                                        o modalidad de grado, incluyendo estado, tema, director
+                                        y fechas relevantes.
                                     </p>
+
                                     <a href="{{ route('thesis.index') }}" class="btn btn-info">
                                         Ingresar
                                     </a>
                                 </div>
                             </div>
 
-                             <div class="col-md-4">
+                            <!-- Práctica empresarial -->
+                            <div class="col-md-4">
                                 <div class="service-item fourth-item">
-                                    <div class="icon"></div>
-                                    <h4>Practica Empresarial</h4>
+                                    <div class="icon">
+                                        <i class="fas fa-building"></i>
+                                    </div>
+
+                                    <h4>Práctica Empresarial</h4>
+
                                     <p>
-                                        permite consultar y gestionar la información relacionada con la práctica realizada por el estudiante, incluyendo la empresa, período, estado, modalidad y seguimiento correspondiente.
+                                        Permite consultar la información relacionada con la práctica
+                                        realizada por el estudiante, incluyendo empresa, período,
+                                        modalidad y seguimiento.
                                     </p>
+
                                     <a href="{{ route('practice.index') }}" class="btn btn-info">
                                         Ingresar
                                     </a>
                                 </div>
                             </div>
+
+                            <!-- Resumen -->
                             <div class="col-md-4">
                                 <div class="service-item fifth-item">
-                                    <div class="icon"></div>
+                                    <div class="icon">
+                                        <i class="fas fa-chart-pie"></i>
+                                    </div>
+
                                     <h4>Resumen</h4>
+
                                     <p>
-                                        Proporciona una vista general de la información del estudiante, incluyendo datos personales, académicos, solicitudes y de participación.
+                                        Proporciona una vista general de la información del estudiante,
+                                        incluyendo datos personales, académicos, solicitudes
+                                        y participación.
                                     </p>
-        <a href="{{ route('search') }}" class="btn btn-info">
-            Ingresar
-        </a>
+
+                                    <a href="{{ route('search') }}" class="btn btn-info">
+                                        Ingresar
+                                    </a>
                                 </div>
                             </div>
 
@@ -157,24 +349,78 @@
                     </div>
                 </section>
 
+                <!-- Gestión del sistema -->
+                <div class="system-management dropdown">
 
+                    <button class="system-management__toggle dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
 
+                        <span class="system-management__icon">
+                            <i class="fas fa-sliders-h" aria-hidden="true"></i>
+                        </span>
+
+                        <span class="system-management__copy">
+                            <strong>Gestión del sistema</strong>
+                            <small>Administra usuarios, roles y áreas</small>
+                        </span>
+                    </button>
+
+                    <ul class="system-management__menu dropdown-menu">
+
+                        <li>
+                            <h6 class="dropdown-header">
+                                Módulos de administración
+                            </h6>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="{{ route('roles.index') }}">
+                                <i class="fas fa-user-tag"></i>
+                                <span>Roles</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="{{ route('users.index') }}">
+                                <i class="fas fa-users"></i>
+                                <span>Usuarios</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="{{ route('teachers.index') }}">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                                <span>Profesores</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item" href="{{ route('directions.index') }}">
+                                <i class="fas fa-building"></i>
+                                <span>Dirección</span>
+                            </a>
+                        </li>
+
+                    </ul>
+                </div>
+
+                <!-- Footer original -->
                 @include('partials.footer')
 
             </div>
         </div>
     </div>
 
-    <!-- Scripts -->
-    <script src="vendor/jquery/jquery.min.js"></script>
-    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
-    <script src="assets/js/browser.min.js"></script>
-    <script src="assets/js/breakpoints.min.js"></script>
-    <script src="assets/js/transition.js"></script>
-    <script src="assets/js/owl-carousel.js"></script>
-    <script src="assets/js/custom.js"></script>
+
+    <script src="{{ asset('assets/js/browser.min.js') }}"></script>
+    <script src="{{ asset('assets/js/breakpoints.min.js') }}"></script>
+    <script src="{{ asset('assets/js/transition.js') }}"></script>
+    <script src="{{ asset('assets/js/owl-carousel.js') }}"></script>
+    <script src="{{ asset('assets/js/custom.js') }}"></script>
 
 </body>
-
 </html>
+```
