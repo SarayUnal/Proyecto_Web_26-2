@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use App\Models\InterdisciplinaryInteraction;
 use App\Models\Intervention;
+use App\Models\Request;
+use App\Models\Practice;
 
 class Student extends Model
 {
@@ -56,10 +58,19 @@ class Student extends Model
             'interdisciplinary_interaction_id'
         );
     }
-
-    // Relación con las intervenciones
-    public function interventions()
-    {
-        return $this->hasMany(Intervention::class, 'id_estudiante');
-    }
+// Relación con las intervenciones
+public function interventions()
+{
+    return $this->hasMany(Intervention::class, 'student_id', 'id');
+}
+// Relación con las solicitudes
+public function requests()
+{
+    return $this->hasMany(Request::class, 'student_id', 'id');
+}
+// Relación con las prácticas
+public function practices()
+{
+    return $this->hasMany(Practice::class, 'student_id', 'id');
+}
 }
