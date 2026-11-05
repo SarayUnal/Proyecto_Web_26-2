@@ -23,13 +23,13 @@ Route::get('/historial-academico', function () {
     return view('academic_history');
 })->name('academic_history');
 
-Route::get('/resumen', function () {
-    return view('summary');
-})->name('summary');
+// Mostrar el resumen consolidado de un estudiante
+Route::get('/resumen/{id}', [StudentController::class, 'summary'])
+    ->name('summary');
 
-Route::get('/buscar-estudiante', function () {
-    return view('search');
-})->name('search');
+// Buscar estudiantes por documento
+Route::get('/buscar-estudiante', [StudentController::class, 'search'])
+    ->name('search');
 
 
 

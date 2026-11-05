@@ -1,45 +1,37 @@
-
+```php
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
-
     <meta charset="utf-8">
-
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>SIGE - Consultar estudiantes</title>
 
     <!-- Bootstrap -->
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:400,700">
 
     <!-- FontAwesome -->
-    <link rel="stylesheet"
-        href="{{ asset('assets/css/fontawesome.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
-
 </head>
 
 <body>
+
     @include('partials.header')
 
-
-    <!-- Contenido -->
     <main class="container py-4 interaction-page search-page">
 
         <!-- Título -->
         <div class="mb-4">
             <h2 class="page-title">Consultar estudiantes</h2>
+
             <p class="subtitle">
-                Busque un estudiante por número de documento o utilice los
-                filtros disponibles.
+                Busque un estudiante por número de documento o utilice los filtros disponibles.
             </p>
         </div>
-
 
         <!-- Buscador -->
         <div class="card mb-4 student-card">
@@ -49,44 +41,50 @@
             </div>
 
             <div class="card-body">
-                <div class="row g-3 align-items-end">
 
-                    <!-- Documento -->
-                    <div class="col-md-5">
+                <form action="{{ route('search') }}" method="GET">
 
-                        <label for="documento" class="form-label">
-                            Número de documento
-                        </label>
+                    <div class="row g-3 align-items-end">
 
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="documento"
-                            name="documento"
-                            placeholder="Ingrese el documento">
+                        <div class="col-md-5">
+
+                            <label for="documento" class="form-label">
+                                Número de documento
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="documento"
+                                name="documento"
+                                value="{{ request('documento') }}"
+                                placeholder="Ingrese el documento">
+
+                        </div>
+
+                        <div class="col-md-2">
+
+                            <button type="submit" class="btn btn-primary custom-btn w-100">
+                                <i class="fa fa-search"></i>
+                                Buscar
+                            </button>
+
+                        </div>
+
+                        <div class="col-md-2">
+
+                            <a href="{{ route('search') }}" class="btn btn-secondary w-100">
+                                Limpiar
+                            </a>
+
+                        </div>
 
                     </div>
 
-
-                    <!-- Botón buscar -->
-                    <div class="col-md-2">
-
-                        <button type="button"
-                            class="btn btn-primary custom-btn w-100">
-
-                            <i class="fa fa-search"></i>
-                            Buscar
-
-                        </button>
-
-                    </div>
-
-                </div>
+                </form>
 
             </div>
-
         </div>
-
 
         <!-- Filtros -->
         <div class="card mb-4 student-card">
@@ -96,104 +94,169 @@
             </div>
 
             <div class="card-body">
-                <div class="row g-3">
 
-                    <!-- Semestre -->
-                    <div class="col-md-4">
+                <form action="{{ route('search') }}" method="GET">
 
-                        <label for="semestre" class="form-label">
-                            Semestre
-                        </label>
+                    <div class="row g-3">
 
-                        <select
-                            class="form-select"
-                            id="semestre"
-                            name="semestre">
+                        <!-- Semestre -->
+                        <div class="col-md-4">
 
-                            <option value="">
-                                Todos los semestres
-                            </option>
+                            <label for="semestre" class="form-label">
+                                Semestre
+                            </label>
 
-                            <option value="1">1° semestre</option>
-                            <option value="2">2° semestre</option>
-                            <option value="3">3° semestre</option>
-                            <option value="4">4° semestre</option>
-                            <option value="5">5° semestre</option>
-                            <option value="6">6° semestre</option>
-                            <option value="7">7° semestre</option>
-                            <option value="8">8° semestre</option>
-                            <option value="9">9° semestre</option>
-                            <option value="10">10° semestre</option>
+                            <select class="form-select" id="semestre" name="semestre">
 
-                        </select>
+                                <option value="">Todos los semestres</option>
 
-                    </div>
+                                @for ($i = 1; $i <= 10; $i++)
 
+                                    <option value="{{ $i }}"
+                                        {{ request('semestre') == $i ? 'selected' : '' }}>
+                                        {{ $i }}° semestre
+                                    </option>
 
-                    <!-- Estado -->
-                    <div class="col-md-4">
+                                @endfor
 
-                        <label for="estado" class="form-label">
-                            Estado académico
-                        </label>
+                            </select>
 
-                        <select
-                            class="form-select"
-                            id="estado"
-                            name="estado">
+                        </div>
 
-                            <option value="">
-                                Todos los estados
-                            </option>
+                        <!-- Estado -->
+                        <div class="col-md-4">
 
-                            <option value="activo">
-                                Activo
-                            </option>
+                            <label for="estado" class="form-label">
+                                Estado académico
+                            </label>
 
-                            <option value="inactivo">
-                                Inactivo
-                            </option>
+                            <select class="form-select" id="estado" name="estado">
 
-                            <option value="egresado">
-                                Egresado
-                            </option>
+                                <option value="">Todos los estados</option>
 
-                            <option value="graduado">
-                                Graduado
-                            </option>
+                                @foreach (['activo', 'inactivo', 'egresado', 'graduado', 'cancelado'] as $estado)
 
-                            <option value="cancelado">
-                                Cancelado
-                            </option>
+                                    <option value="{{ $estado }}"
+                                        {{ request('estado') == $estado ? 'selected' : '' }}>
+                                        {{ ucfirst($estado) }}
+                                    </option>
 
-                        </select>
+                                @endforeach
+
+                            </select>
+
+                        </div>
+
+                        <!-- Botón filtrar -->
+                        <div class="col-md-4 d-flex align-items-end">
+
+                            <button type="submit" class="btn custom-btn custom-btn-success w-100">
+                                <i class="fa fa-filter"></i>
+                                Aplicar filtros
+                            </button>
+
+                        </div>
 
                     </div>
 
+                </form>
 
-                    <!-- Botón filtrar -->
-                    <div class="col-md-4 d-flex align-items-end">
+            </div>
+        </div>
 
-                        <button type="button"
-                            class="btn custom-btn custom-btn-success w-100">
+        <!-- Resultados -->
+        @if(request()->hasAny(['documento', 'semestre', 'estado']))
 
-                            <i class="fa fa-filter"></i>
-                            Aplicar filtros
+            <div class="card mb-4 student-card">
 
-                        </button>
+                <div class="card-header student-card-header">
+                    <h4 class="mb-0">Resultados de búsqueda</h4>
+                </div>
 
-                    </div>
+                <div class="card-body">
+
+                    @if($students->count() > 0)
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead class="table-light">
+
+                                    <tr>
+                                        <th>Documento</th>
+                                        <th>Nombre completo</th>
+                                        <th>Correo</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach($students as $student)
+
+                                        <tr>
+
+                                            <td>
+                                                {{ $student->documento }}
+                                            </td>
+
+                                            <td>
+                                                {{ $student->nombre }}
+                                                {{ $student->primer_apellido }}
+                                                {{ $student->segundo_apellido }}
+                                            </td>
+
+                                            <td>
+                                                {{ $student->correo }}
+                                            </td>
+
+                                            <td>
+                                                {{ ucfirst($student->estado ?? 'Sin estado') }}
+                                            </td>
+
+                                            <td>
+
+                                                <a href="{{ route('summary', $student->id) }}"
+                                                    class="btn btn-primary btn-sm">
+                                                    Ver resumen
+                                                </a>
+
+                                            </td>
+
+                                        </tr>
+
+                                    @endforeach
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    @else
+
+                        <p class="text-muted mb-0">
+                            No se encontraron estudiantes con los criterios ingresados.
+                        </p>
+
+                    @endif
 
                 </div>
 
             </div>
 
-        </div>
+        @endif
 
     </main>
 
     @include('partials.footer')
-</body>
 
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
 </html>
 ```

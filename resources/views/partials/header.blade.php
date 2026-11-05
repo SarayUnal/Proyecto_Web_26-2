@@ -20,13 +20,13 @@
             </a>
         </div>
 
-        <!-- Cerrar sesión -->
+        <!-- Cerrar sesión
         <div class="logout">
             <a href="#">
                 <i class="fa fa-sign-out" aria-hidden="true"></i>
                 Cerrar sesión
             </a>
-        </div>
+        </div>-->
 
     </div>
     @endif

@@ -179,4 +179,23 @@ class StudentController extends Controller
         return redirect()->route('students.index')
             ->with('success', 'Estudiante actualizado correctamente.');
     }
+
+    // Buscar estudiantes por documento
+public function search(Request $request)
+{
+    $students = Student::with('user')
+        ->when($request->filled('documento'), function ($query) use ($request) {
+            $query->where('documento', 'like', '%' . $request->documento . '%');
+        })
+        ->get();
+
+    return view('search', compact('students'));
+}
+// Mostrar el resumen consolidado de un estudiante
+public function summary(string $id)
+{
+    $student = Student::findOrFail($id);
+
+    return view('summary', compact('student'));
+}
 }

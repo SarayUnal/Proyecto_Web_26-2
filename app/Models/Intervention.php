@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Teacher;
+use App\Models\Student;
 
 class Intervention extends Model
 {
@@ -17,13 +19,15 @@ class Intervention extends Model
         'observacion_estudiante',
     ];
 
-public function teacher()
-{
-    return $this->belongsTo(Teacher::class, 'teacher_id', 'id');
-}
+    // Relación con el profesor
+    public function teacher()
+    {
+        return $this->belongsTo(Teacher::class, 'teacher_id', 'id');
+    }
 
-public function student()
-{
-    return $this->belongsTo(Student::class, 'student_id', 'id');
-}
+    // Relación con el estudiante
+    public function student()
+    {
+        return $this->belongsTo(Student::class, 'student_id', 'id');
+    }
 }
