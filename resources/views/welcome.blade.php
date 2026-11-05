@@ -147,9 +147,9 @@
                                     <p>
                                         Proporciona una vista general de la información del estudiante, incluyendo datos personales, académicos, solicitudes y de participación.
                                     </p>
-                                    <a href="{{ route('summary') }}" class="btn btn-info">
-                                        Ingresar
-                                    </a>
+        <a href="{{ route('search') }}" class="btn btn-info">
+            Ingresar
+        </a>
                                 </div>
                             </div>
 
