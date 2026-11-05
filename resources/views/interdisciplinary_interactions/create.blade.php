@@ -30,9 +30,23 @@
             </div>
         </div>
 
+        <!-- MENSAJE DE ÉXITO -->
         @if (session('success'))
             <div class="alert alert-success">
                 {{ session('success') }}
+            </div>
+        @endif
+
+        <!-- MENSAJES DE ERROR -->
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <strong>Verifica los siguientes campos:</strong>
+
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
@@ -56,37 +70,59 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Alcance</label>
 
-                            <select class="form-select" name="alcance">
+                            <select class="form-select" name="alcance" required>
                                 <option value="">Seleccione</option>
-                                <option value="Nacional">Nacional</option>
-                                <option value="Internacional">Internacional</option>
-                                <option value="SUMA">SUMA</option>
+                                <option value="Nacional" {{ old('alcance') == 'Nacional' ? 'selected' : '' }}>Nacional</option>
+                                <option value="Internacional" {{ old('alcance') == 'Internacional' ? 'selected' : '' }}>Internacional</option>
+                                <option value="SUMA" {{ old('alcance') == 'SUMA' ? 'selected' : '' }}>SUMA</option>
                             </select>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Institución / Entidad</label>
-                            <input type="text" class="form-control" name="institucion">
+
+                            <input type="text"
+                                   class="form-control"
+                                   name="institucion"
+                                   maxlength="255"
+                                   value="{{ old('institucion') }}">
                         </div>
 
                         <div class="col-12 mb-3">
                             <label class="form-label">Objeto</label>
-                            <textarea class="form-control" name="objeto" rows="3"></textarea>
+
+                            <textarea class="form-control"
+                                      name="objeto"
+                                      rows="3"
+                                      maxlength="2000">{{ old('objeto') }}</textarea>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Fecha de inicio</label>
-                            <input type="date" class="form-control" name="fecha_inicio">
+
+                            <input type="date"
+                                   class="form-control"
+                                   name="fecha_inicio"
+                                   value="{{ old('fecha_inicio') }}">
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Fecha de finalización</label>
-                            <input type="date" class="form-control" name="fecha_fin">
+
+                            <input type="date"
+                                   class="form-control"
+                                   name="fecha_fin"
+                                   value="{{ old('fecha_fin') }}">
                         </div>
 
                         <div class="col-12 mb-3">
                             <label class="form-label">Convenio / Convocatoria / Apoyo</label>
-                            <input type="text" class="form-control" name="convenio_apoyo">
+
+                            <input type="text"
+                                   class="form-control"
+                                   name="convenio_apoyo"
+                                   maxlength="255"
+                                   value="{{ old('convenio_apoyo') }}">
                         </div>
 
                     </div>
@@ -120,18 +156,24 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Tipo</label>
 
-                            <select class="form-select" name="tipo">
+                            <select class="form-select" name="tipo" required>
                                 <option value="">Seleccione</option>
-                                <option value="Grupo de Investigación">Grupo de Investigación</option>
-                                <option value="Semillero">Semillero</option>
-                                <option value="Proyecto de Investigación">Proyecto de Investigación</option>
-                                <option value="Proyecto de Extensión">Proyecto de Extensión</option>
+                                <option value="Grupo de Investigación" {{ old('tipo') == 'Grupo de Investigación' ? 'selected' : '' }}>Grupo de Investigación</option>
+                                <option value="Semillero" {{ old('tipo') == 'Semillero' ? 'selected' : '' }}>Semillero</option>
+                                <option value="Proyecto de Investigación" {{ old('tipo') == 'Proyecto de Investigación' ? 'selected' : '' }}>Proyecto de Investigación</option>
+                                <option value="Proyecto de Extensión" {{ old('tipo') == 'Proyecto de Extensión' ? 'selected' : '' }}>Proyecto de Extensión</option>
                             </select>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Nombre</label>
-                            <input type="text" class="form-control" name="nombre">
+
+                            <input type="text"
+                                   class="form-control"
+                                   name="nombre"
+                                   maxlength="255"
+                                   value="{{ old('nombre') }}"
+                                   required>
                         </div>
 
                         <div class="col-12 mb-3">
@@ -139,22 +181,38 @@
                                 Descripción / Actividades / Observaciones
                             </label>
 
-                            <textarea class="form-control" name="descripcion" rows="3"></textarea>
+                            <textarea class="form-control"
+                                      name="descripcion"
+                                      rows="3"
+                                      maxlength="2000">{{ old('descripcion') }}</textarea>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Fecha de inicio</label>
-                            <input type="date" class="form-control" name="fecha_inicio">
+
+                            <input type="date"
+                                   class="form-control"
+                                   name="fecha_inicio"
+                                   value="{{ old('fecha_inicio') }}">
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Fecha de finalización</label>
-                            <input type="date" class="form-control" name="fecha_fin">
+
+                            <input type="date"
+                                   class="form-control"
+                                   name="fecha_fin"
+                                   value="{{ old('fecha_fin') }}">
                         </div>
 
                         <div class="col-12 mb-3">
                             <label class="form-label">Docente relacionado</label>
-                            <input type="text" class="form-control" name="docente_relacionado">
+
+                            <input type="text"
+                                   class="form-control"
+                                   name="docente_relacionado"
+                                   maxlength="255"
+                                   value="{{ old('docente_relacionado') }}">
                         </div>
 
                     </div>
@@ -188,16 +246,22 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Tipo</label>
 
-                            <select class="form-select" name="tipo">
+                            <select class="form-select" name="tipo" required>
                                 <option value="">Seleccione</option>
-                                <option value="Grupo deportivo">Grupo deportivo</option>
-                                <option value="Grupo cultural">Grupo cultural</option>
+                                <option value="Grupo deportivo" {{ old('tipo') == 'Grupo deportivo' ? 'selected' : '' }}>Grupo deportivo</option>
+                                <option value="Grupo cultural" {{ old('tipo') == 'Grupo cultural' ? 'selected' : '' }}>Grupo cultural</option>
                             </select>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Nombre</label>
-                            <input type="text" class="form-control" name="nombre">
+
+                            <input type="text"
+                                   class="form-control"
+                                   name="nombre"
+                                   maxlength="255"
+                                   value="{{ old('nombre') }}"
+                                   required>
                         </div>
 
                         <div class="col-12 mb-3">
@@ -205,26 +269,37 @@
                                 Descripción / Actividades / Logros
                             </label>
 
-                            <textarea class="form-control" name="descripcion" rows="3"></textarea>
+                            <textarea class="form-control"
+                                      name="descripcion"
+                                      rows="3"
+                                      maxlength="2000">{{ old('descripcion') }}</textarea>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Fecha de inicio</label>
-                            <input type="date" class="form-control" name="fecha_inicio">
+
+                            <input type="date"
+                                   class="form-control"
+                                   name="fecha_inicio"
+                                   value="{{ old('fecha_inicio') }}">
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Fecha de finalización</label>
-                            <input type="date" class="form-control" name="fecha_fin">
+
+                            <input type="date"
+                                   class="form-control"
+                                   name="fecha_fin"
+                                   value="{{ old('fecha_fin') }}">
                         </div>
 
                         <div class="col-12 mb-3">
                             <label class="form-label">Participación</label>
 
-                            <select class="form-select" name="participacion">
+                            <select class="form-select" name="participacion" required>
                                 <option value="">Seleccione</option>
-                                <option value="Interno">Interno</option>
-                                <option value="Externo">Externo</option>
+                                <option value="Interno" {{ old('participacion') == 'Interno' ? 'selected' : '' }}>Interno</option>
+                                <option value="Externo" {{ old('participacion') == 'Externo' ? 'selected' : '' }}>Externo</option>
                             </select>
                         </div>
 
@@ -259,32 +334,51 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Modalidad</label>
 
-                            <select class="form-select" name="modalidad">
+                            <select class="form-select" name="modalidad" required>
                                 <option value="">Seleccione</option>
-                                <option value="Organizador">Organizador</option>
-                                <option value="Ponente">Ponente</option>
-                                <option value="Asistente">Asistente</option>
+                                <option value="Organizador" {{ old('modalidad') == 'Organizador' ? 'selected' : '' }}>Organizador</option>
+                                <option value="Ponente" {{ old('modalidad') == 'Ponente' ? 'selected' : '' }}>Ponente</option>
+                                <option value="Asistente" {{ old('modalidad') == 'Asistente' ? 'selected' : '' }}>Asistente</option>
                             </select>
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Nombre del evento</label>
-                            <input type="text" class="form-control" name="nombre">
+
+                            <input type="text"
+                                   class="form-control"
+                                   name="nombre"
+                                   maxlength="255"
+                                   value="{{ old('nombre') }}"
+                                   required>
                         </div>
 
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Ciudad</label>
-                            <input type="text" class="form-control" name="ciudad">
+
+                            <input type="text"
+                                   class="form-control"
+                                   name="ciudad"
+                                   maxlength="255"
+                                   value="{{ old('ciudad') }}">
                         </div>
 
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Fecha de inicio</label>
-                            <input type="date" class="form-control" name="fecha_inicio">
+
+                            <input type="date"
+                                   class="form-control"
+                                   name="fecha_inicio"
+                                   value="{{ old('fecha_inicio') }}">
                         </div>
 
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Fecha de finalización</label>
-                            <input type="date" class="form-control" name="fecha_fin">
+
+                            <input type="date"
+                                   class="form-control"
+                                   name="fecha_fin"
+                                   value="{{ old('fecha_fin') }}">
                         </div>
 
                     </div>
@@ -318,7 +412,11 @@
                             Descripción de la publicación o certificación
                         </label>
 
-                        <textarea class="form-control" name="descripcion" rows="4"></textarea>
+                        <textarea class="form-control"
+                                  name="descripcion"
+                                  rows="4"
+                                  maxlength="2000"
+                                  required>{{ old('descripcion') }}</textarea>
                     </div>
 
                     <button type="submit" class="btn btn-success custom-btn">
@@ -350,23 +448,31 @@
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Tipo</label>
 
-                            <select class="form-select" name="tipo">
+                            <select class="form-select" name="tipo" required>
                                 <option value="">Seleccione</option>
-                                <option value="Estudiante Auxiliar">Estudiante Auxiliar</option>
-                                <option value="Becario">Becario</option>
-                                <option value="Monitor">Monitor</option>
-                                <option value="Otro">Otro</option>
+                                <option value="Estudiante Auxiliar" {{ old('tipo') == 'Estudiante Auxiliar' ? 'selected' : '' }}>Estudiante Auxiliar</option>
+                                <option value="Becario" {{ old('tipo') == 'Becario' ? 'selected' : '' }}>Becario</option>
+                                <option value="Monitor" {{ old('tipo') == 'Monitor' ? 'selected' : '' }}>Monitor</option>
+                                <option value="Otro" {{ old('tipo') == 'Otro' ? 'selected' : '' }}>Otro</option>
                             </select>
                         </div>
 
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Fecha de inicio</label>
-                            <input type="date" class="form-control" name="fecha_inicio">
+
+                            <input type="date"
+                                   class="form-control"
+                                   name="fecha_inicio"
+                                   value="{{ old('fecha_inicio') }}">
                         </div>
 
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Fecha de finalización</label>
-                            <input type="date" class="form-control" name="fecha_fin">
+
+                            <input type="date"
+                                   class="form-control"
+                                   name="fecha_fin"
+                                   value="{{ old('fecha_fin') }}">
                         </div>
 
                     </div>
