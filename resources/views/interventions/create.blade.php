@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Registro de Intervenciones</title>
+    <title>SIGE | Registro de Intervenciones</title>
 
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -36,21 +36,41 @@
 
                 <div class="card-body">
 
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <strong>Verifica los siguientes campos:</strong>
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <div class="row">
 
+                        <!-- Fecha -->
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Fecha</label>
-                            <input type="date" class="form-control" name="fecha" required>
+                            <input
+                                type="date"
+                                name="fecha"
+                                class="form-control"
+                                value="{{ old('fecha') }}"
+                                required>
                         </div>
 
+                        <!-- Profesor -->
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Profesor</label>
 
-                            <select class="form-select" name="teacher_id" required>
+                            <select name="teacher_id" class="form-select" required>
                                 <option value="">Seleccione un profesor</option>
 
                                 @foreach($teachers as $teacher)
-                                    <option value="{{ $teacher->id }}">
+                                    <option
+                                        value="{{ $teacher->id }}"
+                                        {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}>
                                         {{ $teacher->first_name }}
                                         {{ $teacher->last_name }}
                                         {{ $teacher->second_name }}
@@ -58,43 +78,68 @@
                                 @endforeach
 
                             </select>
+
+                            @error('teacher_id')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
                         </div>
 
+                        <!-- Estudiante -->
                         <div class="col-md-12 mb-3">
                             <label class="form-label">Estudiante</label>
 
-                        <select name="student_id" class="form-select">
-                            @foreach($students as $student)
-                                <option value="{{ $student->id }}">
-                                    {{ $student->nombre }} {{ $student->apellidos }}
-                                </option>
-                            @endforeach
-                        </select>
+                            <select name="student_id" class="form-select" required>
+                                <option value="">Seleccione un estudiante</option>
+
+                                @foreach($students as $student)
+                                    <option
+                                        value="{{ $student->id }}"
+                                        {{ old('student_id') == $student->id ? 'selected' : '' }}>
+                                        {{ $student->nombre }}
+                                        {{ $student->primer_apellido }}
+                                        {{ $student->segundo_apellido }}
+                                    </option>
+                                @endforeach
+
+                            </select>
+
+                            @error('student_id')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
                         </div>
 
+                        <!-- Observaciones del profesor -->
                         <div class="col-md-12 mb-3">
                             <label class="form-label">Observaciones del profesor</label>
 
                             <textarea
-                                class="form-control"
                                 name="observacion_profesor"
+                                class="form-control"
                                 rows="5"
-                                required
-                                placeholder="Ingrese las observaciones de la intervención"></textarea>
+                                placeholder="Ingrese las observaciones de la intervención">{{ old('observacion_profesor') }}</textarea>
+
+                            @error('observacion_profesor')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
                         </div>
 
+                        <!-- Observaciones del estudiante -->
                         <div class="col-md-12 mb-3">
                             <label class="form-label">Observaciones del estudiante</label>
 
                             <textarea
-                                class="form-control"
                                 name="observacion_estudiante"
+                                class="form-control"
                                 rows="5"
-                                placeholder="El estudiante podrá ingresar sus observaciones"></textarea>
+                                placeholder="El estudiante podrá ingresar sus observaciones">{{ old('observacion_estudiante') }}</textarea>
 
                             <div class="form-text">
                                 Este campo es opcional.
                             </div>
+
+                            @error('observacion_estudiante')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
                         </div>
 
                     </div>
@@ -102,6 +147,7 @@
                 </div>
             </div>
 
+            <!-- Botones -->
             <div class="d-flex justify-content-between mt-4 interaction-actions">
 
                 <a href="{{ route('interventions.index') }}" class="btn btn-primary custom-btn">

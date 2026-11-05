@@ -3,13 +3,12 @@
 <html lang="es">
 
 <head>
-    <!-- Configuración básica de la página -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>SIGE | Registrar perfil de ingreso</title>
 
-    <!-- Estilos de Bootstrap y estilos del proyecto -->
+    <!-- Estilos -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
@@ -18,14 +17,13 @@
 
 <body class="bg-light text-dark">
 
-    <!-- Incluye el encabezado -->
     @include('partials.header')
 
     <main class="container-fluid px-3 px-lg-5 py-4">
 
-        <!-- Título de la página -->
+        <!-- Título -->
         <div class="bg-white rounded shadow-sm p-4 mb-4"
-             style="border-left: 8px solid #781d2b;">
+            style="border-left: 8px solid #781d2b;">
 
             <h1 class="h2 fw-bold mb-2" style="color: #781d2b;">
                 Registrar perfil de ingreso
@@ -37,7 +35,7 @@
 
         </div>
 
-        <!-- Contenedor del formulario -->
+        <!-- Formulario -->
         <div class="card border-0 shadow-sm">
 
             <div class="card-header text-white py-3" style="background-color: #50121c;">
@@ -46,24 +44,35 @@
 
             <div class="card-body p-4">
 
-                <!-- Formulario para guardar un perfil -->
+                <!-- Mensajes de validación -->
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        <strong>Verifica los siguientes campos:</strong>
+
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <form action="{{ route('admission.store') }}" method="POST">
 
-                    <!-- Protección del formulario -->
                     @csrf
 
-                    <!-- Seleccionar el estudiante -->
+                    <!-- Selección del estudiante -->
                     <div class="mb-4">
 
                         <label for="student_id" class="form-label fw-bold">
                             Estudiante
                         </label>
 
-                        <select name="student_id" id="student_id" class="form-select" required>
+                        <select name="student_id" id="student_id"
+                            class="form-select" required>
 
                             <option value="">Seleccione un estudiante</option>
 
-                            <!-- Recorre la lista de estudiantes -->
                             @foreach ($students as $student)
 
                                 <option value="{{ $student->id }}"
@@ -80,7 +89,6 @@
 
                         </select>
 
-                        <!-- Muestra un error si no se seleccionó un estudiante -->
                         @error('student_id')
                             <div class="text-danger">{{ $message }}</div>
                         @enderror
@@ -96,7 +104,7 @@
 
                     <div class="row g-3">
 
-                        <!-- Colegio: lo ingresa el estudiante -->
+                        <!-- Colegio -->
                         <div class="col-md-6">
 
                             <label for="school" class="form-label">
@@ -104,26 +112,34 @@
                             </label>
 
                             <input type="text" name="school" id="school"
-                                   class="form-control"
-                                   value="{{ old('school') }}">
+                                class="form-control" maxlength="255"
+                                value="{{ old('school') }}">
+
+                            @error('school')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
 
                         </div>
 
-                        <!-- Puntaje Saber 11: lo ingresa el estudiante -->
+                        <!-- Saber 11 -->
                         <div class="col-md-6">
 
                             <label for="saber11_score" class="form-label">
                                 Puntaje Saber 11
                             </label>
 
-                            <input type="number" step="0.01"
-                                   name="saber11_score" id="saber11_score"
-                                   class="form-control"
-                                   value="{{ old('saber11_score') }}">
+                            <input type="number" step="0.01" min="0"
+                                name="saber11_score" id="saber11_score"
+                                class="form-control"
+                                value="{{ old('saber11_score') }}">
+
+                            @error('saber11_score')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
 
                         </div>
 
-                        <!-- Puntaje de admisión: proviene de Admitidos.xlsx -->
+                        <!-- Puntaje de admisión -->
                         <div class="col-md-6">
 
                             <label for="admission_score" class="form-label">
@@ -131,12 +147,13 @@
                             </label>
 
                             <input type="text" id="admission_score"
-                                   class="form-control" value="Se carga desde Admitidos.xlsx"
-                                   readonly>
+                                class="form-control"
+                                value="Se carga desde Admitidos.xlsx"
+                                readonly>
 
                         </div>
 
-                        <!-- Puesto de admisión: proviene de Admitidos.xlsx -->
+                        <!-- Puesto de admisión -->
                         <div class="col-md-6">
 
                             <label for="admission_rank" class="form-label">
@@ -144,8 +161,9 @@
                             </label>
 
                             <input type="text" id="admission_rank"
-                                   class="form-control" value="Se carga desde Admitidos.xlsx"
-                                   readonly>
+                                class="form-control"
+                                value="Se carga desde Admitidos.xlsx"
+                                readonly>
 
                         </div>
 
@@ -160,7 +178,7 @@
 
                     <div class="row g-3">
 
-                        <!-- Ciudad: proviene de Admitidos.xlsx -->
+                        <!-- Ciudad -->
                         <div class="col-md-6">
 
                             <label for="origin_city" class="form-label">
@@ -168,12 +186,13 @@
                             </label>
 
                             <input type="text" id="origin_city"
-                                   class="form-control" value="Se carga desde Admitidos.xlsx"
-                                   readonly>
+                                class="form-control"
+                                value="Se carga desde Admitidos.xlsx"
+                                readonly>
 
                         </div>
 
-                        <!-- Departamento: proviene de Admitidos.xlsx -->
+                        <!-- Departamento -->
                         <div class="col-md-6">
 
                             <label for="origin_department" class="form-label">
@@ -181,8 +200,9 @@
                             </label>
 
                             <input type="text" id="origin_department"
-                                   class="form-control" value="Se carga desde Admitidos.xlsx"
-                                   readonly>
+                                class="form-control"
+                                value="Se carga desde Admitidos.xlsx"
+                                readonly>
 
                         </div>
 
@@ -197,7 +217,7 @@
 
                     <div class="row g-3">
 
-                        <!-- Resultados OSO: los registra la Dirección -->
+                        <!-- Resultados OSO -->
                         <div class="col-12">
 
                             <label for="oso_results" class="form-label">
@@ -205,11 +225,15 @@
                             </label>
 
                             <textarea name="oso_results" id="oso_results"
-                                      class="form-control" rows="3">{{ old('oso_results') }}</textarea>
+                                class="form-control" rows="3">{{ old('oso_results') }}</textarea>
+
+                            @error('oso_results')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
 
                         </div>
 
-                        <!-- Salud mental: la registra la Dirección -->
+                        <!-- Salud mental -->
                         <div class="col-md-6">
 
                             <label for="mental_health" class="form-label">
@@ -217,11 +241,15 @@
                             </label>
 
                             <textarea name="mental_health" id="mental_health"
-                                      class="form-control" rows="3">{{ old('mental_health') }}</textarea>
+                                class="form-control" rows="3">{{ old('mental_health') }}</textarea>
+
+                            @error('mental_health')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
 
                         </div>
 
-                        <!-- Salud física: la registra la Dirección -->
+                        <!-- Salud física -->
                         <div class="col-md-6">
 
                             <label for="physical_health" class="form-label">
@@ -229,11 +257,15 @@
                             </label>
 
                             <textarea name="physical_health" id="physical_health"
-                                      class="form-control" rows="3">{{ old('physical_health') }}</textarea>
+                                class="form-control" rows="3">{{ old('physical_health') }}</textarea>
+
+                            @error('physical_health')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
 
                         </div>
 
-                        <!-- Selección del tipo de discapacidad -->
+                        <!-- Discapacidad -->
                         <div class="col-md-6">
 
                             <label for="disability" class="form-label">
@@ -244,51 +276,47 @@
 
                                 <option value="">Seleccione una opción</option>
 
-                                <option value="Física"
-                                    {{ old('disability') == 'Física' ? 'selected' : '' }}>
+                                <option value="Física" {{ old('disability') == 'Física' ? 'selected' : '' }}>
                                     Física
                                 </option>
 
-                                <option value="Visual"
-                                    {{ old('disability') == 'Visual' ? 'selected' : '' }}>
+                                <option value="Visual" {{ old('disability') == 'Visual' ? 'selected' : '' }}>
                                     Visual
                                 </option>
 
-                                <option value="Auditiva"
-                                    {{ old('disability') == 'Auditiva' ? 'selected' : '' }}>
+                                <option value="Auditiva" {{ old('disability') == 'Auditiva' ? 'selected' : '' }}>
                                     Auditiva
                                 </option>
 
-                                <option value="Intelectual"
-                                    {{ old('disability') == 'Intelectual' ? 'selected' : '' }}>
+                                <option value="Intelectual" {{ old('disability') == 'Intelectual' ? 'selected' : '' }}>
                                     Intelectual
                                 </option>
 
-                                <option value="Psicosocial (mental)"
-                                    {{ old('disability') == 'Psicosocial (mental)' ? 'selected' : '' }}>
+                                <option value="Psicosocial (mental)" {{ old('disability') == 'Psicosocial (mental)' ? 'selected' : '' }}>
                                     Psicosocial (mental)
                                 </option>
 
-                                <option value="Sordoceguera"
-                                    {{ old('disability') == 'Sordoceguera' ? 'selected' : '' }}>
+                                <option value="Sordoceguera" {{ old('disability') == 'Sordoceguera' ? 'selected' : '' }}>
                                     Sordoceguera
                                 </option>
 
-                                <option value="Múltiple"
-                                    {{ old('disability') == 'Múltiple' ? 'selected' : '' }}>
+                                <option value="Múltiple" {{ old('disability') == 'Múltiple' ? 'selected' : '' }}>
                                     Múltiple
                                 </option>
 
-                                <option value="No aplica"
-                                    {{ old('disability') == 'No aplica' ? 'selected' : '' }}>
+                                <option value="No aplica" {{ old('disability') == 'No aplica' ? 'selected' : '' }}>
                                     No aplica
                                 </option>
 
                             </select>
 
+                            @error('disability')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
+
                         </div>
 
-                        <!-- Patologías: las ingresa el estudiante -->
+                        <!-- Patologías -->
                         <div class="col-md-6">
 
                             <label for="pathologies" class="form-label">
@@ -296,11 +324,15 @@
                             </label>
 
                             <textarea name="pathologies" id="pathologies"
-                                      class="form-control" rows="3">{{ old('pathologies') }}</textarea>
+                                class="form-control" rows="3">{{ old('pathologies') }}</textarea>
+
+                            @error('pathologies')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
 
                         </div>
 
-                        <!-- Fecha del registro de patologías -->
+                        <!-- Fecha de patologías -->
                         <div class="col-md-6">
 
                             <label for="pathologies_registration_date" class="form-label">
@@ -308,14 +340,18 @@
                             </label>
 
                             <input type="date"
-                                   name="pathologies_registration_date"
-                                   id="pathologies_registration_date"
-                                   class="form-control"
-                                   value="{{ old('pathologies_registration_date') }}">
+                                name="pathologies_registration_date"
+                                id="pathologies_registration_date"
+                                class="form-control"
+                                value="{{ old('pathologies_registration_date') }}">
+
+                            @error('pathologies_registration_date')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
 
                         </div>
 
-                        <!-- Hobby formal: lo ingresa el estudiante -->
+                        <!-- Hobby formal -->
                         <div class="col-md-6">
 
                             <label for="formal_hobby" class="form-label">
@@ -323,7 +359,11 @@
                             </label>
 
                             <textarea name="formal_hobby" id="formal_hobby"
-                                      class="form-control" rows="3">{{ old('formal_hobby') }}</textarea>
+                                class="form-control" rows="3">{{ old('formal_hobby') }}</textarea>
+
+                            @error('formal_hobby')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
 
                         </div>
 
@@ -331,7 +371,7 @@
 
                     <hr>
 
-                    <!-- Información de las pruebas Saber PRO -->
+                    <!-- Pruebas Saber PRO -->
                     <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
                         Pruebas Saber PRO
                     </h3>
@@ -345,9 +385,13 @@
                                 Fecha de presentación
                             </label>
 
-                            <input type="date" name="saberpro_date" id="saberpro_date"
-                                   class="form-control"
-                                   value="{{ old('saberpro_date') }}">
+                            <input type="date" name="saberpro_date"
+                                id="saberpro_date" class="form-control"
+                                value="{{ old('saberpro_date') }}">
+
+                            @error('saberpro_date')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
 
                         </div>
 
@@ -359,7 +403,11 @@
                             </label>
 
                             <textarea name="saberpro_results" id="saberpro_results"
-                                      class="form-control" rows="3">{{ old('saberpro_results') }}</textarea>
+                                class="form-control" rows="3">{{ old('saberpro_results') }}</textarea>
+
+                            @error('saberpro_results')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
 
                         </div>
 
@@ -367,18 +415,16 @@
 
                     <hr>
 
-                    <!-- Botones del formulario -->
+                    <!-- Botones -->
                     <div class="d-flex justify-content-end gap-2 mt-4">
 
-                        <!-- Regresa al listado sin guardar -->
                         <a href="{{ route('admission.index') }}"
-                           class="btn btn-outline-secondary">
+                            class="btn btn-outline-secondary">
                             Cancelar
                         </a>
 
-                        <!-- Envía la información para guardarla -->
                         <button type="submit" class="btn text-white"
-                                style="background-color: #781d2b;">
+                            style="background-color: #781d2b;">
                             Guardar perfil
                         </button>
 
@@ -391,10 +437,8 @@
 
     </main>
 
-    <!-- Incluye el pie de página -->
     @include('partials.footer')
 
-    <!-- Script de Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>

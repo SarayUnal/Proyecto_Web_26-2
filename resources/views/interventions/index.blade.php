@@ -25,12 +25,15 @@
             </p>
         </div>
 
+        <!-- Registrar intervención -->
         <div class="d-flex justify-content-end mb-4">
-            <a href="{{ route('interventions.create') }}" class="btn btn-success custom-btn custom-btn-success">
+            <a href="{{ route('interventions.create') }}"
+                class="btn btn-success custom-btn custom-btn-success">
                 Registrar intervención
             </a>
         </div>
 
+        <!-- Mensajes -->
         @if(session('success'))
             <div class="alert alert-success">
                 {{ session('success') }}
@@ -46,6 +49,7 @@
             <div class="card-body">
 
                 <div class="table-responsive">
+
                     <table class="table table-hover align-middle">
 
                         <thead>
@@ -64,13 +68,24 @@
                             @forelse($interventions as $intervention)
 
                                 <tr>
-                                    <td>{{ $intervention->fecha }}</td>
 
+                                    <!-- Fecha -->
                                     <td>
-                                        {{ $intervention->student->nombre ?? 'No asignado' }}
-                                        {{ $intervention->student->apellidos ?? '' }}
+                                        {{ $intervention->fecha }}
                                     </td>
 
+                                    <!-- Estudiante -->
+                                    <td>
+                                        @if($intervention->student)
+                                            {{ $intervention->student->nombre }}
+                                            {{ $intervention->student->primer_apellido }}
+                                            {{ $intervention->student->segundo_apellido }}
+                                        @else
+                                            Estudiante no asignado
+                                        @endif
+                                    </td>
+
+                                    <!-- Profesor -->
                                     <td>
                                         @if($intervention->teacher)
                                             {{ $intervention->teacher->first_name }}
@@ -81,23 +96,28 @@
                                         @endif
                                     </td>
 
+                                    <!-- Observaciones del profesor -->
                                     <td>
-                                        {{ $intervention->observacion_profesor }}
+                                        {{ $intervention->observacion_profesor ?: 'Sin observaciones' }}
                                     </td>
 
+                                    <!-- Observaciones del estudiante -->
                                     <td>
                                         {{ $intervention->observacion_estudiante ?: 'Sin observaciones' }}
                                     </td>
 
+                                    <!-- Acciones -->
                                     <td>
                                         <div class="d-flex gap-2">
+
 
                                             <a href="{{ route('interventions.edit', $intervention->id) }}"
                                                 class="btn btn-primary btn-sm">
                                                 Editar
                                             </a>
 
-                                            <form action="{{ route('interventions.destroy', $intervention->id) }}"
+                                            <form
+                                                action="{{ route('interventions.destroy', $intervention->id) }}"
                                                 method="POST"
                                                 onsubmit="return confirm('¿Está seguro de eliminar esta intervención?')">
 
@@ -112,6 +132,7 @@
 
                                         </div>
                                     </td>
+
                                 </tr>
 
                             @empty
@@ -127,6 +148,7 @@
                         </tbody>
 
                     </table>
+
                 </div>
 
             </div>

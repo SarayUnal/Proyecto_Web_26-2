@@ -27,24 +27,27 @@ class InterventionController extends Controller
     }
 
     // Guardar una intervención
-public function store(Request $request)
-{
-    $intervention = new Intervention();
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'student_id' => 'required|exists:students,id',
+            'teacher_id' => 'required|exists:teachers,id',
+            'fecha' => 'required|date',
+            'observacion_profesor' => 'nullable|string',
+            'observacion_estudiante' => 'nullable|string',
+        ]);
 
-    $intervention->student_id = $request->student_id;
-    $intervention->teacher_id = $request->teacher_id;
-    $intervention->fecha = $request->fecha;
-    $intervention->observacion_profesor = $request->observacion_profesor;
-$intervention->observacion_estudiante = $request->observacion_estudiante ?? '';
+        Intervention::create($validated);
 
-    $intervention->save();
+        return redirect()->route('interventions.index')
+            ->with('success', 'Intervención registrada correctamente.');
+    }
 
-    return redirect()->route('interventions.index');
-}
     // Mostrar una intervención específica
     public function show(string $id)
     {
-        $intervention = Intervention::with(['student', 'teacher'])->find($id);
+        $intervention = Intervention::with(['student', 'teacher'])
+            ->findOrFail($id);
 
         return view('interventions.show', compact('intervention'));
     }
@@ -52,7 +55,7 @@ $intervention->observacion_estudiante = $request->observacion_estudiante ?? '';
     // Mostrar formulario de edición
     public function edit(string $id)
     {
-        $intervention = Intervention::find($id);
+        $intervention = Intervention::findOrFail($id);
 
         $students = Student::all();
         $teachers = Teacher::all();
@@ -65,28 +68,32 @@ $intervention->observacion_estudiante = $request->observacion_estudiante ?? '';
     }
 
     // Actualizar una intervención
-   public function update(Request $request, string $id)
-{
-    $intervention = Intervention::find($id);
+    public function update(Request $request, string $id)
+    {
+        $intervention = Intervention::findOrFail($id);
 
-    $intervention->student_id = $request->student_id;
-    $intervention->teacher_id = $request->teacher_id;
-    $intervention->fecha = $request->fecha;
-    $intervention->observacion_profesor = $request->observacion_profesor ?? '';
-    $intervention->observacion_estudiante = $request->observacion_estudiante ?? '';
+        $validated = $request->validate([
+            'student_id' => 'required|exists:students,id',
+            'teacher_id' => 'required|exists:teachers,id',
+            'fecha' => 'required|date',
+            'observacion_profesor' => 'nullable|string',
+            'observacion_estudiante' => 'nullable|string',
+        ]);
 
-    $intervention->save();
+        $intervention->update($validated);
 
-    return redirect()->route('interventions.index');
-}
+        return redirect()->route('interventions.index')
+            ->with('success', 'Intervención actualizada correctamente.');
+    }
 
     // Eliminar una intervención
     public function destroy(string $id)
     {
-        $intervention = Intervention::find($id);
+        $intervention = Intervention::findOrFail($id);
 
         $intervention->delete();
 
-        return redirect()->route('interventions.index');
+        return redirect()->route('interventions.index')
+            ->with('success', 'Intervención eliminada correctamente.');
     }
 }
