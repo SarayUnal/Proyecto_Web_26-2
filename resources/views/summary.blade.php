@@ -33,6 +33,28 @@
             background-color: var(--sige) !important;
         }
 
+        .sige-page-header {
+            display: flex;
+            justify-content: center;
+            margin: 0 auto 20px;
+            text-align: center;
+        }
+
+        .sige-page-header .logo a {
+            color: var(--sige);
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            line-height: 1.1;
+            text-decoration: none;
+        }
+
+        .sige-page-header .header-subtitle {
+            margin: 4px 0 0;
+            color: #77727a;
+            font-size: 12px;
+        }
+
         .btn-sige {
             background-color: var(--sige);
             border-color: var(--sige);
@@ -47,37 +69,55 @@
 
         /* ENCABEZADO PRINCIPAL */
         .page-heading {
-            background: linear-gradient(120deg, #58121e, #781d2b, #a34454);
-            padding: 30px 32px;
-            border-radius: 16px;
-            color: white;
-            box-shadow: 0 6px 20px rgba(120, 29, 43, 0.17);
+            background: white;
+            padding: 16px 20px;
+            border: 1px solid #eee7e9;
+            border-left: 4px solid var(--sige);
+            border-radius: 12px;
+            color: #343a40;
+            box-shadow: 0 3px 12px rgba(40, 20, 25, 0.06);
         }
 
         .page-heading h2 {
-            font-size: 27px;
-            font-weight: 800;
-            letter-spacing: .3px;
-            margin-bottom: 7px;
+            font-size: 21px;
+            font-weight: 750;
+            letter-spacing: .1px;
+            margin-bottom: 4px;
+            color: var(--sige);
         }
 
         .page-heading p {
-            color: rgba(255,255,255,.8);
+            color: #77727a;
             margin: 0;
-            font-size: 14px;
+            font-size: 12px;
         }
 
         .heading-icon {
-            width: 58px;
-            height: 58px;
-            min-width: 58px;
-            background: rgba(255,255,255,.15);
-            border: 1px solid rgba(255,255,255,.25);
-            border-radius: 15px;
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            background: var(--sige-light);
+            border: 1px solid #f0dce0;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 25px;
+            color: var(--sige);
+            font-size: 19px;
+        }
+
+        .page-heading .btn-outline-sige {
+            border-color: #e4cbd0;
+            border-radius: 8px;
+            color: var(--sige);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .page-heading .btn-outline-sige:hover {
+            background: var(--sige-light);
+            border-color: #d8b5bd;
+            color: var(--sige-dark);
         }
 
         /* INFORMACIÓN DEL ESTUDIANTE */
@@ -272,11 +312,11 @@
 
         @media (max-width: 768px) {
             .page-heading {
-                padding: 22px;
+                padding: 14px 16px;
             }
 
             .page-heading h2 {
-                font-size: 21px;
+                font-size: 19px;
             }
 
             .student-banner {
@@ -324,7 +364,7 @@
 
             </div>
 
-            <a href="{{ route('search') }}" class="btn btn-light">
+            <a href="{{ route('search') }}" class="btn btn-outline-sige">
                 <i class="fa-solid fa-arrow-left me-2"></i>
                 Volver a consultar
             </a>
@@ -1273,4 +1313,3 @@
 
 </body>
 </html>
-
