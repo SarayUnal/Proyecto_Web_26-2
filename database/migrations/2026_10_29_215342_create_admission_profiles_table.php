@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignId('student_id')
                 ->unique()
                 ->constrained('students')
-                ->cascadeOnDelete();
+                ->restrictOnDelete();
 
             // Información académica de ingreso
             $table->string('school')->nullable();
