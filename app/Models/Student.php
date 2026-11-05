@@ -18,7 +18,7 @@ class Student extends Model
         'nombre',
         'primer_apellido',
         'segundo_apellido',
-        'edad',
+        'fecha_nacimiento',
         'sexo',
         'genero',
         'acceso',
@@ -31,13 +31,13 @@ class Student extends Model
         'estado',
     ];
 
-    // Un estudiante pertenece a un usuario
+    // Relación con el usuario
     public function user()
     {
         return $this->belongsTo(User::class, 'id_usuario', 'id');
     }
 
-    // Un estudiante puede tener varias interacciones interdisciplinares
+    // Relación con las interacciones interdisciplinarias
     public function interdisciplinaryInteractions()
     {
         return $this->hasMany(
@@ -46,7 +46,7 @@ class Student extends Model
         );
     }
 
-    // Un estudiante puede participar en varias experiencias
+    // Relación con las experiencias
     public function experiences()
     {
         return $this->belongsToMany(
@@ -57,7 +57,7 @@ class Student extends Model
         );
     }
 
-    // Un estudiante puede tener varias intervenciones
+    // Relación con las intervenciones
     public function interventions()
     {
         return $this->hasMany(Intervention::class, 'id_estudiante');

@@ -23,7 +23,7 @@ class Teacher extends Model
     // Un profesor pertenece a un usuario
     public function user()
     {
-        return $this->belongsTo(User::class, 'id_user', 'id');
+        return $this->belongsTo(User::class, 'id_usuario', 'id');
     }
 
     // Un profesor puede tener varias intervenciones

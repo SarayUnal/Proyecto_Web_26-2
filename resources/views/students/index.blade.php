@@ -43,7 +43,6 @@
 
         <!-- Mensaje de confirmación -->
         @if (session('success'))
-
             <div class="alert alert-success alert-dismissible fade show" role="alert">
 
                 {{ session('success') }}
@@ -53,7 +52,6 @@
                 </button>
 
             </div>
-
         @endif
 
         <!-- Mostrar los estudiantes registrados -->
@@ -112,22 +110,39 @@
 
                                             <tr>
                                                 <th scope="row">Segundo apellido</th>
-                                                <td>{{ $student->segundo_apellido }}</td>
+                                                <td>{{ $student->segundo_apellido ?? 'No registrado' }}</td>
                                             </tr>
 
                                             <tr>
                                                 <th scope="row">Fecha de nacimiento</th>
-                                                <td>{{ $student->fecha_nacimiento }}</td>
+                                                <td>
+                                                    @if ($student->fecha_nacimiento)
+                                                        {{ \Carbon\Carbon::parse($student->fecha_nacimiento)->format('d/m/Y') }}
+                                                    @else
+                                                        No registrada
+                                                    @endif
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <th scope="row">Edad</th>
+                                                <td>
+                                                    @if ($student->fecha_nacimiento)
+                                                        {{ \Carbon\Carbon::parse($student->fecha_nacimiento)->age }} años
+                                                    @else
+                                                        No registrada
+                                                    @endif
+                                                </td>
                                             </tr>
 
                                             <tr>
                                                 <th scope="row">Sexo legal</th>
-                                                <td>{{ $student->sexo }}</td>
+                                                <td>{{ $student->sexo ?? 'No registrado' }}</td>
                                             </tr>
 
                                             <tr>
                                                 <th scope="row">Género</th>
-                                                <td>{{ $student->genero }}</td>
+                                                <td>{{ $student->genero ?? 'No registrado' }}</td>
                                             </tr>
 
                                         </tbody>
@@ -137,7 +152,6 @@
                                 </div>
                             </section>
                         </div>
-
 
                         <!-- INFORMACIÓN INSTITUCIONAL -->
                         <div class="col-12 col-xl-6">
@@ -156,32 +170,38 @@
 
                                             <tr>
                                                 <th scope="row" class="w-50">Login</th>
-                                                <td>{{ $student->login }}</td>
+                                                <td>{{ $student->user->login ?? 'No registrado' }}</td>
                                             </tr>
 
                                             <tr>
                                                 <th scope="row">Correo</th>
-                                                <td>{{ $student->correo }}</td>
+                                                <td>{{ $student->user->email ?? 'No registrado' }}</td>
                                             </tr>
 
                                             <tr>
                                                 <th scope="row">Estado</th>
-                                                <td>{{ $student->estado }}</td>
+                                                <td>
+                                                    @if ($student->estado == 'Activo')
+                                                        <span class="badge bg-success">Activo</span>
+                                                    @else
+                                                        <span class="badge bg-secondary">Inactivo</span>
+                                                    @endif
+                                                </td>
                                             </tr>
 
                                             <tr>
                                                 <th scope="row">Estrato</th>
-                                                <td>{{ $student->estrato }}</td>
+                                                <td>{{ $student->estrato ?? 'No registrado' }}</td>
                                             </tr>
 
                                             <tr>
                                                 <th scope="row">PBM</th>
-                                                <td>{{ $student->PBM }}</td>
+                                                <td>{{ $student->PBM ?? 'No registrado' }}</td>
                                             </tr>
 
                                             <tr>
                                                 <th scope="row">Cantidad de matrículas</th>
-                                                <td>{{ $student->matriculas }}</td>
+                                                <td>{{ $student->matriculas ?? 'No registrada' }}</td>
                                             </tr>
 
                                         </tbody>
@@ -191,7 +211,6 @@
                                 </div>
                             </section>
                         </div>
-
 
                         <!-- INFORMACIÓN DE ADMISIÓN -->
                         <div class="col-12">
@@ -223,9 +242,9 @@
 
                                             <tr>
 
-                                                <td>{{ $student->acceso }}</td>
+                                                <td>{{ $student->acceso ?? 'No registrado' }}</td>
 
-                                                <td>{{ $student->subacceso }}</td>
+                                                <td>{{ $student->subacceso ?? 'No registrado' }}</td>
 
                                                 <td>
                                                     @if ($student->tipo_colegio == 'OFI')
@@ -233,11 +252,13 @@
                                                     @elseif ($student->tipo_colegio == 'PRV')
                                                         PRV (Privado)
                                                     @else
-                                                        {{ $student->tipo_colegio }}
+                                                        {{ $student->tipo_colegio ?? 'No registrado' }}
                                                     @endif
                                                 </td>
 
-                                                <td>{{ $student->ano_terminacion_colegio }}</td>
+                                                <td>
+                                                    {{ $student->ano_terminacion_colegio ?? 'No registrado' }}
+                                                </td>
 
                                                 <td>
                                                     <a href="{{ route('admission.index') }}"

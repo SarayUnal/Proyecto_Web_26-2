@@ -18,6 +18,11 @@
 
     @include('partials.header')
 
+    @php
+        $esDireccion = auth()->user()->role
+            && auth()->user()->role->nombre === 'Dirección';
+    @endphp
+
     <main class="container-fluid px-3 px-lg-5 py-4">
 
         <!-- Título -->
@@ -47,7 +52,6 @@
 
                 <!-- Mostrar errores -->
                 @if ($errors->any())
-
                     <div class="alert alert-danger">
                         <strong>Revisa los siguientes campos:</strong>
 
@@ -57,7 +61,6 @@
                             @endforeach
                         </ul>
                     </div>
-
                 @endif
 
                 <!-- Formulario para modificar -->
@@ -79,37 +82,6 @@
 
                                 <div class="card-body">
 
-                                    <!-- Usuario asociado -->
-                                    <div class="mb-3">
-                                        <label for="id_usuario" class="form-label">
-                                            Usuario asociado:
-                                        </label>
-
-                                        <select name="id_usuario" id="id_usuario"
-                                                class="form-select" required>
-
-                                            <option value="">Selecciona un usuario</option>
-
-                                            @foreach ($users as $user)
-                                                <option value="{{ $user->id }}"
-                                                    {{ old('id_usuario', $student->id_usuario) == $user->id ? 'selected' : '' }}>
-
-                                                    Usuario #{{ $user->id }}
-
-                                                    @if ($user->descripcion)
-                                                        - {{ $user->descripcion }}
-                                                    @endif
-
-                                                </option>
-                                            @endforeach
-
-                                        </select>
-
-                                        @error('id_usuario')
-                                            <div class="text-danger small">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-
                                     <!-- Documento -->
                                     <div class="mb-3">
                                         <label for="documento" class="form-label">
@@ -118,6 +90,7 @@
 
                                         <input type="text" name="documento" id="documento"
                                                class="form-control"
+                                               maxlength="30"
                                                value="{{ old('documento', $student->documento) }}"
                                                required>
 
@@ -132,6 +105,7 @@
 
                                         <input type="text" name="nombre" id="nombre"
                                                class="form-control"
+                                               maxlength="255"
                                                value="{{ old('nombre', $student->nombre) }}"
                                                required>
 
@@ -148,6 +122,7 @@
 
                                         <input type="text" name="primer_apellido"
                                                id="primer_apellido" class="form-control"
+                                               maxlength="255"
                                                value="{{ old('primer_apellido', $student->primer_apellido) }}"
                                                required>
 
@@ -164,7 +139,12 @@
 
                                         <input type="text" name="segundo_apellido"
                                                id="segundo_apellido" class="form-control"
+                                               maxlength="255"
                                                value="{{ old('segundo_apellido', $student->segundo_apellido) }}">
+
+                                        @error('segundo_apellido')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Fecha de nacimiento -->
@@ -175,7 +155,13 @@
 
                                         <input type="date" name="fecha_nacimiento"
                                                id="fecha_nacimiento" class="form-control"
-                                               value="{{ old('fecha_nacimiento', $student->fecha_nacimiento) }}">
+                                               max="{{ date('Y-m-d') }}"
+                                               value="{{ old('fecha_nacimiento', $student->fecha_nacimiento ? \Carbon\Carbon::parse($student->fecha_nacimiento)->format('Y-m-d') : '') }}"
+                                               required>
+
+                                        @error('fecha_nacimiento')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Sexo -->
@@ -184,7 +170,13 @@
 
                                         <input type="text" name="sexo" id="sexo"
                                                class="form-control"
-                                               value="{{ old('sexo', $student->sexo) }}">
+                                               maxlength="255"
+                                               value="{{ old('sexo', $student->sexo) }}"
+                                               required>
+
+                                        @error('sexo')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Género -->
@@ -193,13 +185,17 @@
 
                                         <input type="text" name="genero" id="genero"
                                                class="form-control"
+                                               maxlength="255"
                                                value="{{ old('genero', $student->genero) }}">
+
+                                        @error('genero')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                 </div>
                             </section>
                         </div>
-
 
                         <!-- INFORMACIÓN INSTITUCIONAL Y DE ADMISIÓN -->
                         <div class="col-12 col-lg-6">
@@ -219,7 +215,8 @@
 
                                         <input type="email" name="correo" id="correo"
                                                class="form-control"
-                                               value="{{ old('correo', $student->correo) }}"
+                                               maxlength="255"
+                                               value="{{ old('correo', $student->user->email) }}"
                                                required>
 
                                         @error('correo')
@@ -233,7 +230,8 @@
 
                                         <input type="text" name="login" id="login"
                                                class="form-control"
-                                               value="{{ old('login', $student->login) }}"
+                                               maxlength="255"
+                                               value="{{ old('login', $student->user->login) }}"
                                                required>
 
                                         @error('login')
@@ -241,30 +239,37 @@
                                         @enderror
                                     </div>
 
-                                    <!-- Estado -->
-                                    <div class="mb-3">
-                                        <label for="estado" class="form-label">Estado:</label>
+                                    <!-- Estado: solo Dirección -->
+                                    @if ($esDireccion)
+                                        <div class="mb-3">
+                                            <label for="estado" class="form-label">Estado:</label>
 
-                                        <select name="estado" id="estado" class="form-select" required>
+                                            <select name="estado" id="estado" class="form-select" required>
 
-                                            <option value="">Seleccione una opción</option>
+                                                <option value="Activo"
+                                                    {{ old('estado', $student->estado) == 'Activo' ? 'selected' : '' }}>
+                                                    Activo
+                                                </option>
 
-                                            <option value="Activo"
-                                                {{ old('estado', $student->estado) == 'Activo' ? 'selected' : '' }}>
-                                                Activo
-                                            </option>
+                                                <option value="Inactivo"
+                                                    {{ old('estado', $student->estado) == 'Inactivo' ? 'selected' : '' }}>
+                                                    Inactivo
+                                                </option>
 
-                                            <option value="Inactivo"
-                                                {{ old('estado', $student->estado) == 'Inactivo' ? 'selected' : '' }}>
-                                                Inactivo
-                                            </option>
+                                            </select>
 
-                                        </select>
+                                            @error('estado')
+                                                <div class="text-danger small">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    @else
+                                        <div class="mb-3">
+                                            <label class="form-label">Estado:</label>
 
-                                        @error('estado')
-                                            <div class="text-danger small">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+                                            <input type="text" class="form-control"
+                                                   value="{{ $student->estado }}" disabled>
+                                        </div>
+                                    @endif
 
                                     <!-- Estrato -->
                                     <div class="mb-3">
@@ -272,7 +277,12 @@
 
                                         <input type="number" name="estrato" id="estrato"
                                                class="form-control"
+                                               min="1" max="6" step="1"
                                                value="{{ old('estrato', $student->estrato) }}">
+
+                                        @error('estrato')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- PBM -->
@@ -280,8 +290,13 @@
                                         <label for="PBM" class="form-label">PBM:</label>
 
                                         <input type="number" name="PBM" id="PBM"
-                                               class="form-control" step="0.01"
+                                               class="form-control"
+                                               min="0" step="0.01"
                                                value="{{ old('PBM', $student->PBM) }}">
+
+                                        @error('PBM')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Matrículas -->
@@ -291,13 +306,17 @@
                                         </label>
 
                                         <input type="number" name="matriculas" id="matriculas"
-                                               class="form-control" min="0"
+                                               class="form-control"
+                                               min="0" step="1"
                                                value="{{ old('matriculas', $student->matriculas) }}">
+
+                                        @error('matriculas')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                 </div>
                             </section>
-
 
                             <!-- Información de admisión -->
                             <section class="card">
@@ -312,13 +331,18 @@
                                     <div class="mb-3">
                                         <label for="acceso" class="form-label">Acceso:</label>
 
-                                        <select name="acceso" id="acceso" class="form-select">
+                                        <select name="acceso" id="acceso" class="form-select" required>
 
                                             <option value="">Seleccione una opción</option>
 
-                                            <option value="Examen de Admisión/Traslado"
-                                                {{ old('acceso', $student->acceso) == 'Examen de Admisión/Traslado' ? 'selected' : '' }}>
-                                                Examen de Admisión/Traslado
+                                            <option value="Examen de Admisión"
+                                                {{ old('acceso', $student->acceso) == 'Examen de Admisión' ? 'selected' : '' }}>
+                                                Examen de Admisión
+                                            </option>
+
+                                            <option value="Traslado"
+                                                {{ old('acceso', $student->acceso) == 'Traslado' ? 'selected' : '' }}>
+                                                Traslado
                                             </option>
 
                                             <option value="Otro"
@@ -327,6 +351,10 @@
                                             </option>
 
                                         </select>
+
+                                        @error('acceso')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Subacceso -->
@@ -393,6 +421,10 @@
                                             </option>
 
                                         </select>
+
+                                        @error('subacceso')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Tipo de colegio -->
@@ -412,11 +444,15 @@
                                             </option>
 
                                             <option value="PRV"
-                                                {{ old('tipo_colegio', $student->tipo_colegio) == 'PRV' ? 'selected' : '' }}> <!-- Esto sirve para que, cuando abras el formulario de edición, aparezca seleccionada la opción que el estudiante tiene guardada. -->
+                                                {{ old('tipo_colegio', $student->tipo_colegio) == 'PRV' ? 'selected' : '' }}>
                                                 PRV (Privado)
                                             </option>
 
                                         </select>
+
+                                        @error('tipo_colegio')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Año de terminación -->
@@ -427,7 +463,12 @@
 
                                         <input type="number" name="ano_terminacion_colegio"
                                                id="ano_terminacion_colegio" class="form-control"
+                                               min="1900" max="{{ date('Y') }}" step="1"
                                                value="{{ old('ano_terminacion_colegio', $student->ano_terminacion_colegio) }}">
+
+                                        @error('ano_terminacion_colegio')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                 </div>
