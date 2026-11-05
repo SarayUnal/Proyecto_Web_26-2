@@ -41,7 +41,6 @@
             </div>
 
             <div class="card-body">
-
                 <div class="row g-3">
 
                     <div class="col-md-6">
@@ -70,18 +69,15 @@
 
                     <div class="col-md-6">
                         <label class="form-label">Semestre</label>
-                        <input type="text" class="form-control" readonly
-                            value="No disponible">
+                        <input type="text" class="form-control" readonly value="No disponible">
                     </div>
 
                     <div class="col-md-6">
                         <label class="form-label">Porcentaje de avance</label>
-                        <input type="text" class="form-control" readonly
-                            value="No disponible">
+                        <input type="text" class="form-control" readonly value="No disponible">
                     </div>
 
                 </div>
-
             </div>
         </div>
 
@@ -93,7 +89,6 @@
             </div>
 
             <div class="card-body">
-
                 <div class="row g-3">
 
                     <div class="col-md-4">
@@ -124,7 +119,6 @@
                     </div>
 
                 </div>
-
             </div>
         </div>
 
@@ -156,8 +150,13 @@
                                 <td>{{ $intervention->fecha }}</td>
 
                                 <td>
-                                    {{ $intervention->teacher->nombre ?? 'Sin profesor' }}
-                                    {{ $intervention->teacher->apellido ?? '' }}
+                                    @if($intervention->teacher)
+                                        {{ $intervention->teacher->first_name }}
+                                        {{ $intervention->teacher->last_name }}
+                                        {{ $intervention->teacher->second_name }}
+                                    @else
+                                        Sin profesor asignado
+                                    @endif
                                 </td>
 
                                 <td>
@@ -181,7 +180,6 @@
 
                     </tbody>
                 </table>
-
             </div>
         </div>
 
@@ -237,7 +235,6 @@
 
                     </tbody>
                 </table>
-
             </div>
         </div>
 
@@ -285,19 +282,20 @@
                                 <td>{{ $practice->empresa ?? 'No registrada' }}</td>
 
                                 <td>
-                                    {{ $practice->teacher->nombre ?? 'Sin profesor' }}
-                                    {{ $practice->teacher->apellido ?? '' }}
+                                    @if($practice->teacher)
+                                        {{ $practice->teacher->first_name }}
+                                        {{ $practice->teacher->last_name }}
+                                        {{ $practice->teacher->second_name }}
+                                    @else
+                                        Sin profesor asignado
+                                    @endif
                                 </td>
 
                                 <td>{{ $practice->periodo ?? 'No registrado' }}</td>
 
-                                <td>
-                                    {{ $practice->jefe_inmediato ?? 'No registrado' }}
-                                </td>
+                                <td>{{ $practice->jefe_inmediato ?? 'No registrado' }}</td>
 
-                                <td>
-                                    {{ $practice->observaciones ?? 'Sin observaciones' }}
-                                </td>
+                                <td>{{ $practice->observaciones ?? 'Sin observaciones' }}</td>
                             </tr>
 
                         @empty
@@ -312,7 +310,6 @@
 
                     </tbody>
                 </table>
-
             </div>
         </div>
 
@@ -355,7 +352,6 @@
 
                     </tbody>
                 </table>
-
             </div>
         </div>
 
@@ -399,7 +395,7 @@
             </div>
         </div>
 
-        {{-- BOTÓN VOLVER --}}
+        {{-- VOLVER --}}
         <div class="text-center mb-4">
             <a href="{{ route('search') }}" class="btn btn-secondary">
                 Volver a consultar estudiantes
@@ -414,4 +410,4 @@
 
 </body>
 </html>
-
+```
