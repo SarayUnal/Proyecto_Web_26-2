@@ -157,9 +157,10 @@
         <!-- Volver -->
         <div class="mt-4">
 
-            <a href="{{ url('/') }}" class="btn btn-outline-dark">
-                Volver al inicio
-            </a>
+<a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+    <i class="fas fa-home me-2"></i>
+    Volver al inicio
+</a>
 
         </div>
 

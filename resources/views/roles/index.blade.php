@@ -94,6 +94,10 @@
                                 </div>
                             </div>
                         </div>
+                        <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+    <i class="fas fa-home me-2"></i>
+    Volver al inicio
+</a>
                     </div>
                 </section>
 
