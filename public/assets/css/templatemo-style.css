@@ -1920,4 +1920,140 @@ ul.table-pagination li.active a {
     #footer .footer-column:last-child {
         border-bottom: 0;
     }
+
+}
+
+/* ==========================================
+   ANIMACIONES INDIVIDUALES DE LOS MÓDULOS SIGE
+========================================== */
+
+/* Configuración general */
+.services .service-item .icon {
+    background-image: none !important;
+    filter: none !important;
+}
+
+.services .service-item .icon i {
+    display: inline-block !important;
+    font-family: "Font Awesome 6 Free" !important;
+    font-weight: 900 !important;
+    font-size: 48px !important;
+    color: #781d2b !important;
+    transition: transform 0.5s ease, color 0.5s ease;
+}
+
+/* 1. Información General: rebote */
+.services .row > .col-md-4:nth-child(1):hover .icon i {
+    animation: usuario 0.7s ease;
+    color: #d14b69 !important;
+}
+
+@keyframes usuario {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-18px); }
+    60% { transform: translateY(-5px); }
+}
+
+/* 2. Historial Académico: giro */
+.services .row > .col-md-4:nth-child(2):hover .icon i {
+    animation: graduacion 0.8s ease;
+    color: #e6a23c !important;
+}
+
+@keyframes graduacion {
+    0% { transform: rotate(0); }
+    50% { transform: rotate(180deg) scale(1.2); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 3. Interacción interdisciplinaria: movimiento lateral */
+.services .row > .col-md-4:nth-child(3):hover .icon i {
+    animation: interaccion 0.6s ease;
+    color: #269b83 !important;
+}
+
+@keyframes interaccion {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}
+
+/* 4. Perfil de ingreso y egreso: ampliación */
+.services .row > .col-md-4:nth-child(4):hover .icon i {
+    animation: perfil 0.6s ease;
+    color: #4388c7 !important;
+}
+
+@keyframes perfil {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+}
+
+/* 5. Tutorías: inclinación */
+.services .row > .col-md-4:nth-child(5):hover .icon i {
+    animation: tutoria 0.7s ease;
+    color: #8c63b8 !important;
+}
+
+@keyframes tutoria {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-20deg); }
+    75% { transform: rotate(20deg); }
+}
+
+/* 6. Solicitudes: movimiento de escritura */
+.services .row > .col-md-4:nth-child(6):hover .icon i {
+    animation: solicitud 0.7s ease;
+    color: #d47c35 !important;
+}
+
+@keyframes solicitud {
+    0%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-8px) rotate(-8deg); }
+    50% { transform: translateY(0) rotate(8deg); }
+    75% { transform: translateY(-5px) rotate(-5deg); }
+}
+
+/* 7. Trabajo de grado: apertura de libro */
+.services .row > .col-md-4:nth-child(7):hover .icon i {
+    animation: trabajo 0.7s ease;
+    color: #c04b5c !important;
+}
+
+@keyframes trabajo {
+    0%, 100% { transform: scale(1) rotateY(0); }
+    50% { transform: scale(1.2) rotateY(180deg); }
+}
+
+/* 8. Práctica empresarial: elevación */
+.services .row > .col-md-4:nth-child(8):hover .icon i {
+    animation: practica 0.7s ease;
+    color: #398b72 !important;
+}
+
+@keyframes practica {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px) scale(1.15); }
+}
+
+/* 9. Resumen: giro y pulso */
+.services .row > .resumen-column:hover .icon i {
+    animation: resumen 0.9s ease;
+    color: #e2a83b !important;
+}
+
+@keyframes resumen {
+    0% { transform: rotate(0) scale(1); }
+    50% { transform: rotate(180deg) scale(1.3); }
+    100% { transform: rotate(360deg) scale(1); }
+}
+
+/* Elevación de todas las tarjetas */
+.services .service-item {
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.services .service-item:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 25px rgba(120, 29, 43, 0.20);
 }
