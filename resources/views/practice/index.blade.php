@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Prácticas Empresariales</title>
+    <title>SIGE | Prácticas Empresariales</title>
 
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -18,9 +18,12 @@
 
     <div class="container py-5 interaction-page">
 
+        <!-- Título y botón de registro -->
         <div class="d-flex justify-content-between align-items-center mb-4">
+
             <div>
                 <h1 class="page-title">Prácticas Empresariales</h1>
+
                 <p class="subtitle">
                     Consulta y seguimiento de las prácticas empresariales de los estudiantes.
                 </p>
@@ -30,8 +33,17 @@
                class="btn btn-success custom-btn custom-btn-success">
                 Registrar práctica
             </a>
+
         </div>
 
+        <!-- Mensaje de éxito -->
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <!-- Tabla de prácticas -->
         <div class="card student-card">
 
             <div class="card-header student-card-header">
@@ -60,24 +72,47 @@
                             @forelse($practices as $practice)
 
                                 <tr>
+
+                                    <!-- Estudiante -->
                                     <td>
-                                        {{ $practice->student->nombre ?? '' }}
-                                        {{ $practice->student->apellidos ?? '' }}
+                                        @if ($practice->student)
+                                            {{ $practice->student->nombre }}
+                                            {{ $practice->student->primer_apellido }}
+                                            {{ $practice->student->segundo_apellido }}
+                                        @else
+                                            Sin estudiante asignado
+                                        @endif
                                     </td>
 
-                                    <td>{{ $practice->empresa }}</td>
-
+                                    <!-- Empresa -->
                                     <td>
-                                        {{ $practice->teacher->first_name ?? '' }}
-                                        {{ $practice->teacher->second_name ?? '' }}
-                                        {{ $practice->teacher->last_name ?? '' }}
+                                        {{ $practice->empresa }}
                                     </td>
 
-                                    <td>{{ $practice->periodo }}</td>
-
-                                    <td>{{ $practice->jefe_inmediato }}</td>
-
+                                    <!-- Profesor asesor -->
                                     <td>
+                                        @if ($practice->teacher)
+                                            {{ $practice->teacher->first_name }}
+                                            {{ $practice->teacher->second_name }}
+                                            {{ $practice->teacher->last_name }}
+                                        @else
+                                            Sin profesor asignado
+                                        @endif
+                                    </td>
+
+                                    <!-- Período -->
+                                    <td>
+                                        {{ $practice->periodo }}
+                                    </td>
+
+                                    <!-- Jefe inmediato -->
+                                    <td>
+                                        {{ $practice->jefe_inmediato ?? 'No registrado' }}
+                                    </td>
+
+                                    <!-- Acciones -->
+                                    <td>
+
                                         <a href="{{ route('practice.edit', $practice->id) }}"
                                            class="btn btn-primary btn-sm">
                                             Editar
@@ -85,7 +120,8 @@
 
                                         <form action="{{ route('practice.destroy', $practice->id) }}"
                                               method="POST"
-                                              class="d-inline">
+                                              class="d-inline"
+                                              onsubmit="return confirm('¿Está seguro de que desea eliminar esta práctica?')">
 
                                             @csrf
                                             @method('DELETE')
@@ -95,7 +131,9 @@
                                             </button>
 
                                         </form>
+
                                     </td>
+
                                 </tr>
 
                             @empty

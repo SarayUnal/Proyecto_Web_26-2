@@ -25,187 +25,334 @@
         </p>
 
         <form action="{{ route('thesis.update', $thesis->id) }}" method="POST">
+
             @csrf
             @method('PUT')
 
+            <!-- Mensajes de error -->
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <strong>Verifica los siguientes campos:</strong>
+
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <!-- Información general -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5>Información General</h5>
+            <div class="card mb-4 student-card">
+
+                <div class="card-header student-card-header">
+                    <h5 class="mb-0">Información General</h5>
                 </div>
 
                 <div class="card-body">
 
+                    <!-- Estudiante -->
                     <div class="mb-3">
                         <label class="form-label">Estudiante</label>
 
-                        <select name="student_id" class="form-select">
+                        <select name="student_id" class="form-select" required>
+
+                            <option value="">Seleccione un estudiante</option>
+
                             @foreach($students as $student)
-                                <option value="{{ $student->id }}"
-                                    {{ $thesis->student_id == $student->id ? 'selected' : '' }}>
-                                    {{ $student->nombre }} {{ $student->apellidos }}
+                                <option
+                                    value="{{ $student->id }}"
+                                    {{ old('student_id', $thesis->student_id) == $student->id ? 'selected' : '' }}>
+
+                                    {{ $student->nombre }}
+                                    {{ $student->primer_apellido }}
+                                    {{ $student->segundo_apellido }}
+
                                 </option>
                             @endforeach
+
                         </select>
+
+                        @error('student_id')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
+                    <!-- Modalidad -->
                     <div class="mb-3">
                         <label class="form-label">Modalidad</label>
 
-                        <select name="modalidad" class="form-select">
+                        <select name="modalidad" class="form-select" required>
+
+                            <option value="">Seleccione una modalidad</option>
+
                             <option value="trabajo_investigativo_monografico"
-                                {{ $thesis->modalidad == 'trabajo_investigativo_monografico' ? 'selected' : '' }}>
+                                {{ old('modalidad', $thesis->modalidad) == 'trabajo_investigativo_monografico' ? 'selected' : '' }}>
                                 Trabajo investigativo / Trabajo monográfico
                             </option>
 
                             <option value="trabajo_investigativo_proyecto_final"
-                                {{ $thesis->modalidad == 'trabajo_investigativo_proyecto_final' ? 'selected' : '' }}>
+                                {{ old('modalidad', $thesis->modalidad) == 'trabajo_investigativo_proyecto_final' ? 'selected' : '' }}>
                                 Trabajo investigativo / Proyecto final
                             </option>
 
                             <option value="opcion_grado_posgrado"
-                                {{ $thesis->modalidad == 'opcion_grado_posgrado' ? 'selected' : '' }}>
-                                Opción de grado / Asignaturas posgrado
+                                {{ old('modalidad', $thesis->modalidad) == 'opcion_grado_posgrado' ? 'selected' : '' }}>
+                                Opción de grado / Asignaturas de posgrado
                             </option>
+
+                            <option value="practica_empresarial"
+                                {{ old('modalidad', $thesis->modalidad) == 'practica_empresarial' ? 'selected' : '' }}>
+                                Práctica empresarial
+                            </option>
+
                         </select>
+
+                        @error('modalidad')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
+                    <!-- Estado -->
                     <div class="mb-3">
                         <label class="form-label">Estado</label>
 
                         <select name="estado" class="form-select">
-                            <option value="propuesta" {{ $thesis->estado == 'propuesta' ? 'selected' : '' }}>
+
+                            <option value="">Seleccione un estado</option>
+
+                            <option value="propuesta"
+                                {{ old('estado', $thesis->estado) == 'propuesta' ? 'selected' : '' }}>
                                 Propuesta
                             </option>
 
-                            <option value="aprobado" {{ $thesis->estado == 'aprobado' ? 'selected' : '' }}>
+                            <option value="aprobado"
+                                {{ old('estado', $thesis->estado) == 'aprobado' ? 'selected' : '' }}>
                                 Aprobado
                             </option>
 
-                            <option value="en_desarrollo" {{ $thesis->estado == 'en_desarrollo' ? 'selected' : '' }}>
+                            <option value="en_desarrollo"
+                                {{ old('estado', $thesis->estado) == 'en_desarrollo' ? 'selected' : '' }}>
                                 En desarrollo
                             </option>
 
-                            <option value="finalizado" {{ $thesis->estado == 'finalizado' ? 'selected' : '' }}>
+                            <option value="finalizado"
+                                {{ old('estado', $thesis->estado) == 'finalizado' ? 'selected' : '' }}>
                                 Finalizado
                             </option>
 
-                            <option value="sustentado" {{ $thesis->estado == 'sustentado' ? 'selected' : '' }}>
+                            <option value="sustentado"
+                                {{ old('estado', $thesis->estado) == 'sustentado' ? 'selected' : '' }}>
                                 Sustentado
                             </option>
+
                         </select>
+
+                        @error('estado')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
+                    <!-- Título -->
                     <div class="mb-3">
                         <label class="form-label">Título</label>
-                        <input type="text" name="titulo" class="form-control"
-                               value="{{ $thesis->titulo }}">
+
+                        <input
+                            type="text"
+                            name="titulo"
+                            class="form-control"
+                            value="{{ old('titulo', $thesis->titulo) }}"
+                            placeholder="Ingrese el título del trabajo de grado">
+
+                        @error('titulo')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
+                    <!-- Fecha de aprobación -->
                     <div class="mb-3">
-                        <label class="form-label">Fecha de aprobación</label>
-                        <input type="date" name="fecha_aprobacion" class="form-control"
-                               value="{{ $thesis->fecha_aprobacion }}">
+                        <label class="form-label">Fecha de aprobación de la propuesta</label>
+
+                        <input
+                            type="date"
+                            name="fecha_aprobacion"
+                            class="form-control"
+                            value="{{ old('fecha_aprobacion', $thesis->fecha_aprobacion ? \Carbon\Carbon::parse($thesis->fecha_aprobacion)->format('Y-m-d') : '') }}">
+
+                        @error('fecha_aprobacion')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
                 </div>
             </div>
 
-            <!-- Trabajo investigativo -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5>Trabajo Investigativo / Proyecto Final</h5>
+            <!-- Seguimiento del trabajo -->
+            <div class="card mb-4 student-card">
+
+                <div class="card-header student-card-header">
+                    <h5 class="mb-0">Seguimiento del Trabajo de Grado</h5>
                 </div>
 
                 <div class="card-body">
 
+                    <!-- Director -->
                     <div class="mb-3">
                         <label class="form-label">Director</label>
 
                         <select name="director_id" class="form-select">
+
+                            <option value="">Seleccione un director</option>
+
                             @foreach($teachers as $teacher)
-                                <option value="{{ $teacher->id }}"
-                                    {{ $thesis->director_id == $teacher->id ? 'selected' : '' }}>
+                                <option
+                                    value="{{ $teacher->id }}"
+                                    {{ old('director_id', $thesis->director_id) == $teacher->id ? 'selected' : '' }}>
+
                                     {{ $teacher->first_name }}
-                                    {{ $teacher->second_name }}
                                     {{ $teacher->last_name }}
+                                    {{ $teacher->second_name }}
+
                                 </option>
                             @endforeach
+
                         </select>
+
+                        @error('director_id')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
+                    <!-- Codirector -->
                     <div class="mb-3">
                         <label class="form-label">Codirector (opcional)</label>
 
                         <select name="co_director_id" class="form-select">
+
                             <option value="">Sin codirector</option>
 
                             @foreach($teachers as $teacher)
-                                <option value="{{ $teacher->id }}"
-                                    {{ $thesis->co_director_id == $teacher->id ? 'selected' : '' }}>
+                                <option
+                                    value="{{ $teacher->id }}"
+                                    {{ old('co_director_id', $thesis->co_director_id) == $teacher->id ? 'selected' : '' }}>
+
                                     {{ $teacher->first_name }}
-                                    {{ $teacher->second_name }}
                                     {{ $teacher->last_name }}
+                                    {{ $teacher->second_name }}
+
                                 </option>
                             @endforeach
+
                         </select>
+
+                        @error('co_director_id')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
+                    <!-- Periodo -->
                     <div class="mb-3">
                         <label class="form-label">Periodo cursado</label>
-                        <input type="text" name="periodo" class="form-control"
-                               value="{{ $thesis->periodo }}"
-                               placeholder="Ejemplo: 2026-1">
+
+                        <input
+                            type="text"
+                            name="periodo"
+                            class="form-control"
+                            value="{{ old('periodo', $thesis->periodo) }}"
+                            placeholder="Ejemplo: 2026-1">
+
+                        @error('periodo')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
+                    <!-- Repositorio -->
                     <div class="mb-3">
-                        <label class="form-label">Repositorio</label>
-                        <input type="url" name="repositorio" class="form-control"
-                               value="{{ $thesis->repositorio }}"
-                               placeholder="Enlace del repositorio">
+                        <label class="form-label">Enlace al repositorio</label>
+
+                        <input
+                            type="url"
+                            name="repositorio"
+                            class="form-control"
+                            value="{{ old('repositorio', $thesis->repositorio) }}"
+                            placeholder="https://...">
+
+                        @error('repositorio')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
                 </div>
             </div>
 
             <!-- Opción de grado -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5>Opción de Grado / Asignaturas de Posgrado</h5>
+            <div class="card mb-4 student-card">
+
+                <div class="card-header student-card-header">
+                    <h5 class="mb-0">Opción de Grado / Asignaturas de Posgrado</h5>
                 </div>
 
                 <div class="card-body">
 
+                    <!-- Posgrado -->
                     <div class="mb-3">
                         <label class="form-label">Posgrado</label>
-                        <input type="text" name="posgrado" class="form-control"
-                               value="{{ $thesis->posgrado }}">
+
+                        <input
+                            type="text"
+                            name="posgrado"
+                            class="form-control"
+                            value="{{ old('posgrado', $thesis->posgrado) }}"
+                            placeholder="Nombre del posgrado">
+
+                        @error('posgrado')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
+                    <!-- Periodo de admisión -->
                     <div class="mb-3">
-                        <label class="form-label">Periodo de admisión</label>
-                        <input type="text" name="periodo_admision" class="form-control"
-                               value="{{ $thesis->periodo_admision }}"
-                               placeholder="Ejemplo: 2026-1">
+                        <label class="form-label">Periodo al que fue admitido</label>
+
+                        <input
+                            type="text"
+                            name="periodo_admision"
+                            class="form-control"
+                            value="{{ old('periodo_admision', $thesis->periodo_admision) }}"
+                            placeholder="Ejemplo: 2026-1">
+
+                        @error('periodo_admision')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
+                    <!-- Créditos cursados -->
                     <div class="mb-3">
-                        <label class="form-label">Créditos cursados</label>
-                        <input type="number" name="creditos_cursados" class="form-control"
-                               value="{{ $thesis->creditos_cursados }}">
+                        <label class="form-label">Cantidad de créditos cursados</label>
+
+                        <input
+                            type="number"
+                            name="creditos_cursados"
+                            class="form-control"
+                            min="0"
+                            value="{{ old('creditos_cursados', $thesis->creditos_cursados) }}">
+
+                        @error('creditos_cursados')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
 
                 </div>
             </div>
 
             <!-- Botones -->
-            <div class="d-flex justify-content-between">
+            <div class="d-flex justify-content-between interaction-actions">
 
-                <a href="{{ route('thesis.index') }}" class="btn btn-secondary">
+                <a href="{{ route('thesis.index') }}" class="btn btn-secondary custom-btn">
                     Volver
                 </a>
 
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary custom-btn">
                     Guardar cambios
                 </button>
 

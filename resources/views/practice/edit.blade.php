@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Modificar práctica empresarial</title>
+    <title>SIGE | Modificar práctica empresarial</title>
 
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -18,17 +18,34 @@
 
     <div class="container py-5 interaction-page">
 
+        <!-- Título -->
         <div class="mb-4">
             <h1 class="page-title">Modificar práctica empresarial</h1>
+
             <p class="subtitle">
                 Actualización de la información de la práctica empresarial.
             </p>
         </div>
 
+        <!-- Errores de validación -->
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <strong>Revisa los siguientes campos:</strong>
+
+                <ul class="mb-0 mt-2">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('practice.update', $practice->id) }}" method="POST">
+
             @csrf
             @method('PUT')
 
+            <!-- Información de la práctica -->
             <div class="card mb-4 student-card">
 
                 <div class="card-header student-card-header">
@@ -38,58 +55,111 @@
                 <div class="card-body">
                     <div class="row">
 
+                        <!-- Estudiante -->
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Estudiante</label>
+                            <label for="student_id" class="form-label">Estudiante</label>
 
-                            <select name="student_id" class="form-select">
+                            <select name="student_id" id="student_id" class="form-select" required>
+
                                 @foreach($students as $student)
                                     <option value="{{ $student->id }}"
-                                        {{ $practice->student_id == $student->id ? 'selected' : '' }}>
-                                        {{ $student->nombre }} {{ $student->apellidos }}
+                                        {{ old('student_id', $practice->student_id) == $student->id ? 'selected' : '' }}>
+
+                                        {{ $student->nombre }}
+                                        {{ $student->primer_apellido }}
+                                        {{ $student->segundo_apellido }}
+
                                     </option>
                                 @endforeach
+
                             </select>
+
+                            @error('student_id')
+                                <div class="text-danger small">{{ $message }}</div>
+                            @enderror
                         </div>
 
+                        <!-- Empresa -->
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Empresa</label>
+                            <label for="empresa" class="form-label">Empresa</label>
 
                             <input type="text"
                                    name="empresa"
+                                   id="empresa"
                                    class="form-control"
-                                   value="{{ $practice->empresa }}">
+                                   maxlength="255"
+                                   value="{{ old('empresa', $practice->empresa) }}"
+                                   required>
+
+                            @error('empresa')
+                                <div class="text-danger small">{{ $message }}</div>
+                            @enderror
                         </div>
 
+                        <!-- Profesor asesor -->
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Profesor asesor</label>
+                            <label for="teacher_id" class="form-label">Profesor asesor</label>
 
-                            <select name="teacher_id" class="form-select">
+                            <select name="teacher_id" id="teacher_id" class="form-select" required>
+
                                 @foreach($teachers as $teacher)
                                     <option value="{{ $teacher->id }}"
-                                        {{ $practice->teacher_id == $teacher->id ? 'selected' : '' }}>
+                                        {{ old('teacher_id', $practice->teacher_id) == $teacher->id ? 'selected' : '' }}>
+
                                         {{ $teacher->first_name }}
                                         {{ $teacher->second_name }}
                                         {{ $teacher->last_name }}
+
                                     </option>
                                 @endforeach
+
                             </select>
+
+                            @error('teacher_id')
+                                <div class="text-danger small">{{ $message }}</div>
+                            @enderror
                         </div>
 
+                        <!-- Período -->
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Período</label>
+                            <label for="periodo" class="form-label">Período</label>
 
-                            <select name="periodo" class="form-select">
-                                <option value="2026-1" {{ $practice->periodo == '2026-1' ? 'selected' : '' }}>2026-1</option>
-                                <option value="2026-2" {{ $practice->periodo == '2026-2' ? 'selected' : '' }}>2026-2</option>
-                                <option value="2027-1" {{ $practice->periodo == '2027-1' ? 'selected' : '' }}>2027-1</option>
-                                <option value="2027-2" {{ $practice->periodo == '2027-2' ? 'selected' : '' }}>2027-2</option>
+                            <select name="periodo" id="periodo" class="form-select" required>
+
+                                <option value="">Seleccione el período</option>
+
+                                <option value="2026-1"
+                                    {{ old('periodo', $practice->periodo) == '2026-1' ? 'selected' : '' }}>
+                                    2026-1
+                                </option>
+
+                                <option value="2026-2"
+                                    {{ old('periodo', $practice->periodo) == '2026-2' ? 'selected' : '' }}>
+                                    2026-2
+                                </option>
+
+                                <option value="2027-1"
+                                    {{ old('periodo', $practice->periodo) == '2027-1' ? 'selected' : '' }}>
+                                    2027-1
+                                </option>
+
+                                <option value="2027-2"
+                                    {{ old('periodo', $practice->periodo) == '2027-2' ? 'selected' : '' }}>
+                                    2027-2
+                                </option>
+
                             </select>
+
+                            @error('periodo')
+                                <div class="text-danger small">{{ $message }}</div>
+                            @enderror
                         </div>
 
                     </div>
                 </div>
             </div>
 
+            <!-- Desarrollo de la práctica -->
             <div class="card mb-4 student-card">
 
                 <div class="card-header student-card-header">
@@ -99,35 +169,57 @@
                 <div class="card-body">
                     <div class="row">
 
+                        <!-- Jefe inmediato -->
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Jefe inmediato</label>
+                            <label for="jefe_inmediato" class="form-label">
+                                Jefe inmediato
+                            </label>
 
                             <input type="text"
                                    name="jefe_inmediato"
+                                   id="jefe_inmediato"
                                    class="form-control"
-                                   value="{{ $practice->jefe_inmediato }}">
+                                   maxlength="255"
+                                   value="{{ old('jefe_inmediato', $practice->jefe_inmediato) }}">
+
+                            @error('jefe_inmediato')
+                                <div class="text-danger small">{{ $message }}</div>
+                            @enderror
                         </div>
 
+                        <!-- Actividades -->
                         <div class="col-md-12 mb-3">
-                            <label class="form-label">Actividades</label>
+                            <label for="actividades" class="form-label">Actividades</label>
 
                             <textarea name="actividades"
+                                      id="actividades"
                                       class="form-control"
-                                      rows="6">{{ $practice->actividades }}</textarea>
+                                      rows="6">{{ old('actividades', $practice->actividades) }}</textarea>
+
+                            @error('actividades')
+                                <div class="text-danger small">{{ $message }}</div>
+                            @enderror
                         </div>
 
+                        <!-- Observaciones -->
                         <div class="col-md-12 mb-3">
-                            <label class="form-label">Observaciones</label>
+                            <label for="observaciones" class="form-label">Observaciones</label>
 
                             <textarea name="observaciones"
+                                      id="observaciones"
                                       class="form-control"
-                                      rows="5">{{ $practice->observaciones }}</textarea>
+                                      rows="5">{{ old('observaciones', $practice->observaciones) }}</textarea>
+
+                            @error('observaciones')
+                                <div class="text-danger small">{{ $message }}</div>
+                            @enderror
                         </div>
 
                     </div>
                 </div>
             </div>
 
+            <!-- Botones -->
             <div class="d-flex justify-content-between mt-4 interaction-actions">
 
                 <a href="{{ route('practice.index') }}" class="btn btn-primary custom-btn">

@@ -9,10 +9,14 @@ use Illuminate\Http\Request;
 
 class ThesisController extends Controller
 {
-    // Mostrar todos los trabajos de grado
+    // Mostrar los trabajos de grado
     public function index()
     {
-        $theses = Thesis::with(['student', 'director', 'coDirector'])->get();
+        $theses = Thesis::with([
+            'student',
+            'director',
+            'coDirector'
+        ])->get();
 
         return view('thesis.index', compact('theses'));
     }
@@ -23,36 +27,44 @@ class ThesisController extends Controller
         $students = Student::all();
         $teachers = Teacher::all();
 
-        return view('thesis.create', compact('students', 'teachers'));
+        return view('thesis.create', compact(
+            'students',
+            'teachers'
+        ));
     }
 
     // Guardar un trabajo de grado
     public function store(Request $request)
     {
-        $thesis = new Thesis();
+        $validated = $request->validate([
+            'student_id' => 'required|exists:students,id',
+            'director_id' => 'nullable|exists:teachers,id',
+            'co_director_id' => 'nullable|exists:teachers,id',
+            'modalidad' => 'required|string|max:255',
+            'titulo' => 'nullable|string|max:255',
+            'fecha_aprobacion' => 'nullable|date',
+            'estado' => 'nullable|string|max:255',
+            'periodo' => 'nullable|string|max:255',
+            'repositorio' => 'nullable|url|max:2000',
+            'posgrado' => 'nullable|string|max:255',
+            'periodo_admision' => 'nullable|string|max:255',
+            'creditos_cursados' => 'nullable|integer|min:0',
+        ]);
 
-        $thesis->student_id = $request->student_id;
-        $thesis->director_id = $request->director_id;
-        $thesis->co_director_id = $request->co_director_id;
-        $thesis->modalidad = $request->modalidad;
-        $thesis->titulo = $request->titulo;
-        $thesis->fecha_aprobacion = $request->fecha_aprobacion;
-        $thesis->estado = $request->estado;
-        $thesis->periodo = $request->periodo;
-        $thesis->repositorio = $request->repositorio;
-        $thesis->posgrado = $request->posgrado;
-        $thesis->periodo_admision = $request->periodo_admision;
-        $thesis->creditos_cursados = $request->creditos_cursados;
+        Thesis::create($validated);
 
-        $thesis->save();
-
-        return redirect()->route('thesis.index');
+        return redirect()->route('thesis.index')
+            ->with('success', 'Trabajo de grado registrado correctamente.');
     }
 
     // Mostrar un trabajo de grado específico
     public function show(string $id)
     {
-        $thesis = Thesis::with(['student', 'director', 'coDirector'])->find($id);
+        $thesis = Thesis::with([
+            'student',
+            'director',
+            'coDirector'
+        ])->findOrFail($id);
 
         return view('thesis.show', compact('thesis'));
     }
@@ -60,7 +72,7 @@ class ThesisController extends Controller
     // Mostrar formulario de edición
     public function edit(string $id)
     {
-        $thesis = Thesis::find($id);
+        $thesis = Thesis::findOrFail($id);
 
         $students = Student::all();
         $teachers = Teacher::all();
@@ -73,35 +85,39 @@ class ThesisController extends Controller
     }
 
     // Actualizar un trabajo de grado
-public function update(Request $request, string $id)
-{
-    $thesis = Thesis::find($id);
+    public function update(Request $request, string $id)
+    {
+        $thesis = Thesis::findOrFail($id);
 
-    $thesis->student_id = $request->student_id;
-    $thesis->director_id = $request->director_id;
-    $thesis->co_director_id = $request->co_director_id;
-    $thesis->modalidad = $request->modalidad;
-    $thesis->titulo = $request->titulo;
-    $thesis->fecha_aprobacion = $request->fecha_aprobacion;
-    $thesis->estado = $request->estado;
-    $thesis->periodo = $request->periodo;
-    $thesis->repositorio = $request->repositorio;
-    $thesis->posgrado = $request->posgrado;
-    $thesis->periodo_admision = $request->periodo_admision;
-    $thesis->creditos_cursados = $request->creditos_cursados;
+        $validated = $request->validate([
+            'student_id' => 'required|exists:students,id',
+            'director_id' => 'nullable|exists:teachers,id',
+            'co_director_id' => 'nullable|exists:teachers,id',
+            'modalidad' => 'required|string|max:255',
+            'titulo' => 'nullable|string|max:255',
+            'fecha_aprobacion' => 'nullable|date',
+            'estado' => 'nullable|string|max:255',
+            'periodo' => 'nullable|string|max:255',
+            'repositorio' => 'nullable|url|max:2000',
+            'posgrado' => 'nullable|string|max:255',
+            'periodo_admision' => 'nullable|string|max:255',
+            'creditos_cursados' => 'nullable|integer|min:0',
+        ]);
 
-    $thesis->save();
+        $thesis->update($validated);
 
-    return redirect()->route('thesis.index');
-}
+        return redirect()->route('thesis.index')
+            ->with('success', 'Trabajo de grado actualizado correctamente.');
+    }
 
     // Eliminar un trabajo de grado
     public function destroy(string $id)
     {
-        $thesis = Thesis::find($id);
+        $thesis = Thesis::findOrFail($id);
 
         $thesis->delete();
 
-        return redirect()->route('thesis.index');
+        return redirect()->route('thesis.index')
+            ->with('success', 'Trabajo de grado eliminado correctamente.');
     }
 }

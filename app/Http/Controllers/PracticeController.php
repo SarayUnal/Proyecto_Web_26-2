@@ -29,25 +29,26 @@ class PracticeController extends Controller
     // Guardar una práctica
     public function store(Request $request)
     {
-        $practice = new Practice();
+        $validated = $request->validate([
+            'student_id' => 'required|exists:students,id',
+            'teacher_id' => 'required|exists:teachers,id',
+            'periodo' => 'required|string|max:50',
+            'empresa' => 'required|string|max:255',
+            'jefe_inmediato' => 'nullable|string|max:255',
+            'actividades' => 'nullable|string',
+            'observaciones' => 'nullable|string',
+        ]);
 
-        $practice->student_id = $request->student_id;
-        $practice->teacher_id = $request->teacher_id;
-        $practice->periodo = $request->periodo;
-        $practice->empresa = $request->empresa;
-        $practice->jefe_inmediato = $request->jefe_inmediato;
-        $practice->actividades = $request->actividades;
-        $practice->observaciones = $request->observaciones;
+        Practice::create($validated);
 
-        $practice->save();
-
-        return redirect()->route('practice.index');
+        return redirect()->route('practice.index')
+            ->with('success', 'Práctica empresarial registrada correctamente.');
     }
 
     // Mostrar una práctica específica
     public function show(string $id)
     {
-        $practice = Practice::with(['student', 'teacher'])->find($id);
+        $practice = Practice::with(['student', 'teacher'])->findOrFail($id);
 
         return view('practice.show', compact('practice'));
     }
@@ -55,7 +56,8 @@ class PracticeController extends Controller
     // Mostrar formulario de edición
     public function edit(string $id)
     {
-        $practice = Practice::find($id);
+        $practice = Practice::findOrFail($id);
+
         $students = Student::all();
         $teachers = Teacher::all();
 
@@ -65,28 +67,32 @@ class PracticeController extends Controller
     // Actualizar una práctica
     public function update(Request $request, string $id)
     {
-        $practice = Practice::find($id);
+        $practice = Practice::findOrFail($id);
 
-        $practice->student_id = $request->student_id;
-        $practice->teacher_id = $request->teacher_id;
-        $practice->periodo = $request->periodo;
-        $practice->empresa = $request->empresa;
-        $practice->jefe_inmediato = $request->jefe_inmediato;
-        $practice->actividades = $request->actividades;
-        $practice->observaciones = $request->observaciones;
+        $validated = $request->validate([
+            'student_id' => 'required|exists:students,id',
+            'teacher_id' => 'required|exists:teachers,id',
+            'periodo' => 'required|string|max:50',
+            'empresa' => 'required|string|max:255',
+            'jefe_inmediato' => 'nullable|string|max:255',
+            'actividades' => 'nullable|string',
+            'observaciones' => 'nullable|string',
+        ]);
 
-        $practice->save();
+        $practice->update($validated);
 
-        return redirect()->route('practice.index');
+        return redirect()->route('practice.index')
+            ->with('success', 'Práctica empresarial actualizada correctamente.');
     }
 
     // Eliminar una práctica
     public function destroy(string $id)
     {
-        $practice = Practice::find($id);
+        $practice = Practice::findOrFail($id);
 
         $practice->delete();
 
-        return redirect()->route('practice.index');
+        return redirect()->route('practice.index')
+            ->with('success', 'Práctica empresarial eliminada correctamente.');
     }
 }

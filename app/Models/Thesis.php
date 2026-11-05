@@ -9,6 +9,8 @@ class Thesis extends Model
 {
     use HasFactory;
 
+    protected $table = 'theses';
+
     protected $fillable = [
         'student_id',
         'director_id',

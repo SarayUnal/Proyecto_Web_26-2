@@ -24,15 +24,31 @@
             Consulta y seguimiento de la información relacionada con los trabajos de grado de los estudiantes.
         </p>
 
+        <!-- Mensajes -->
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        <!-- Registrar trabajo -->
         <div class="d-flex justify-content-end mb-4">
-            <a href="{{ route('thesis.create') }}" class="btn btn-primary">
+            <a href="{{ route('thesis.create') }}" class="btn btn-success custom-btn custom-btn-success">
                 Registrar trabajo de grado
             </a>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h5>Trabajos de grado registrados</h5>
+        <!-- Listado -->
+        <div class="card student-card">
+
+            <div class="card-header student-card-header">
+                <h5 class="mb-0">Trabajos de grado registrados</h5>
             </div>
 
             <div class="card-body">
@@ -47,6 +63,7 @@
                                 <th>Modalidad</th>
                                 <th>Título</th>
                                 <th>Director</th>
+                                <th>Codirector</th>
                                 <th>Estado</th>
                                 <th>Periodo</th>
                                 <th>Acciones</th>
@@ -58,44 +75,79 @@
                             @forelse($theses as $thesis)
 
                                 <tr>
+
+                                    <!-- Estudiante -->
                                     <td>
-                                        {{ $thesis->student->nombre ?? '' }}
-                                        {{ $thesis->student->apellidos ?? '' }}
+                                        @if($thesis->student)
+
+                                            {{ $thesis->student->nombre }}
+                                            {{ $thesis->student->primer_apellido }}
+                                            {{ $thesis->student->segundo_apellido }}
+
+                                        @else
+                                            Estudiante no asignado
+                                        @endif
                                     </td>
 
+                                    <!-- Modalidad -->
                                     <td>
                                         {{ str_replace('_', ' ', $thesis->modalidad) }}
                                     </td>
 
+                                    <!-- Título -->
                                     <td>
                                         {{ $thesis->titulo ?? 'Sin título registrado' }}
                                     </td>
 
+                                    <!-- Director -->
                                     <td>
-                                        {{ $thesis->director->first_name ?? '' }}
-                                        {{ $thesis->director->last_name ?? '' }}
+                                        @if($thesis->director)
+
+                                            {{ $thesis->director->first_name }}
+                                            {{ $thesis->director->last_name }}
+                                            {{ $thesis->director->second_name }}
+
+                                        @else
+                                            Sin director asignado
+                                        @endif
                                     </td>
 
+                                    <!-- Codirector -->
                                     <td>
-                                        {{ $thesis->estado ?? 'Sin estado' }}
+                                        @if($thesis->coDirector)
+
+                                            {{ $thesis->coDirector->first_name }}
+                                            {{ $thesis->coDirector->last_name }}
+                                            {{ $thesis->coDirector->second_name }}
+
+                                        @else
+                                            Sin codirector
+                                        @endif
                                     </td>
 
+                                    <!-- Estado -->
+                                    <td>
+                                        {{ str_replace('_', ' ', $thesis->estado ?? 'Sin estado') }}
+                                    </td>
+
+                                    <!-- Periodo -->
                                     <td>
                                         {{ $thesis->periodo ?? 'Sin periodo' }}
                                     </td>
 
+                                    <!-- Acciones -->
                                     <td>
                                         <div class="d-flex gap-2">
 
-                                         
-
                                             <a href="{{ route('thesis.edit', $thesis->id) }}"
-                                               class="btn btn-sm btn-warning">
+                                                class="btn btn-sm btn-warning">
                                                 Editar
                                             </a>
 
-                                            <form action="{{ route('thesis.destroy', $thesis->id) }}"
-                                                  method="POST">
+                                            <form
+                                                action="{{ route('thesis.destroy', $thesis->id) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('¿Está seguro de eliminar este trabajo de grado?')">
 
                                                 @csrf
                                                 @method('DELETE')
@@ -108,12 +160,13 @@
 
                                         </div>
                                     </td>
+
                                 </tr>
 
                             @empty
 
                                 <tr>
-                                    <td colspan="7" class="text-center">
+                                    <td colspan="8" class="text-center">
                                         No hay trabajos de grado registrados.
                                     </td>
                                 </tr>
