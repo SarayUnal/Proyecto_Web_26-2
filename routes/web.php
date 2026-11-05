@@ -12,6 +12,7 @@ use App\Http\Controllers\InterventionController;
 use App\Http\Controllers\ThesisController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\RequestController;
+use App\Http\Controllers\SupportController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -44,3 +45,11 @@ Route::resource('thesis', ThesisController::class)
     ->parameters(['thesis' => 'id']);
 Route::resource('practice', PracticeController::class);
 Route::resource('requests', RequestController::class);
+
+
+// Registrar un soporte y asociarlo a una solicitud específica.
+Route::post('/requests/{requestId}/supports', [SupportController::class, 'store'])
+    ->name('requests.supports.store');
+// Eliminar la relación entre un soporte y una solicitud específica.
+Route::delete('/requests/{requestId}/supports/{supportId}', [SupportController::class, 'destroy'])
+    ->name('requests.supports.destroy');

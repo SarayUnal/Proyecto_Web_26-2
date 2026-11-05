@@ -33,4 +33,9 @@ class Request extends Model
     {
         return $this->belongsTo(Direction::class, 'direction_id');
     }
+
+    public function supports()
+{
+    return $this->belongsToMany(Support::class, 'request_support');
+}
 }
