@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
@@ -44,6 +43,16 @@ class StudentController extends Controller
             'matriculas' => 'nullable|integer|min:0',
             'tipo_colegio' => 'nullable|in:OFI,PRV',
             'ano_terminacion_colegio' => 'nullable|integer|min:1900|max:' . date('Y'),
+        ], [
+            'documento.required' => 'El documento es obligatorio.',
+            'documento.unique' => 'Este número de documento ya se encuentra registrado.',
+            'documento.max' => 'El documento no puede tener más de 30 caracteres.',
+            'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
+            'nombre.required' => 'El nombre es obligatorio.',
+            'primer_apellido.required' => 'El primer apellido es obligatorio.',
+            'sexo.required' => 'El sexo es obligatorio.',
+            'acceso.required' => 'El tipo de acceso es obligatorio.',
+            'acceso.in' => 'El tipo de acceso seleccionado no es válido.',
         ]);
 
         // Buscar el rol Estudiante
@@ -139,6 +148,18 @@ class StudentController extends Controller
                 'string',
                 Rule::unique('users', 'login')->ignore($student->id_usuario),
             ],
+        ], [
+            'documento.required' => 'El documento es obligatorio.',
+            'documento.unique' => 'Este número de documento ya se encuentra registrado.',
+            'documento.max' => 'El documento no puede tener más de 30 caracteres.',
+            'nombre.required' => 'El nombre es obligatorio.',
+            'primer_apellido.required' => 'El primer apellido es obligatorio.',
+            'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
+            'correo.required' => 'El correo electrónico es obligatorio.',
+            'correo.email' => 'Ingresa un correo electrónico válido.',
+            'correo.unique' => 'Este correo electrónico ya está registrado.',
+            'login.required' => 'El usuario es obligatorio.',
+            'login.unique' => 'Este nombre de usuario ya está registrado.',
         ]);
 
         // Actualizar información del estudiante
@@ -169,6 +190,9 @@ class StudentController extends Controller
         if ($esDireccion) {
             $request->validate([
                 'estado' => 'required|in:Activo,Inactivo',
+            ], [
+                'estado.required' => 'El estado es obligatorio.',
+                'estado.in' => 'El estado seleccionado no es válido.',
             ]);
 
             $student->update([
@@ -181,31 +205,32 @@ class StudentController extends Controller
     }
 
     // Buscar estudiantes por documento
-public function search(Request $request)
-{
-    $students = Student::with('user')
-        ->when($request->filled('documento'), function ($query) use ($request) {
-            $query->where('documento', 'like', '%' . $request->documento . '%');
-        })
-        ->get();
+    public function search(Request $request)
+    {
+        $students = Student::with('user')
+            ->when($request->filled('documento'), function ($query) use ($request) {
+                $query->where('documento', 'like', '%' . $request->documento . '%');
+            })
+            ->get();
 
-    return view('search', compact('students'));
-}
-// Mostrar el resumen consolidado de un estudiante
-public function summary(string $id)
-{
-    $student = Student::with([
-        'user',
-        'interventions.teacher',
-        'requests',
-        'practices.teacher',
-        'interdisciplinaryInteractions',
-        'experiences',
-        'admission',
-        'thesis.director',
-        'thesis.coDirector'
-    ])->findOrFail($id);
+        return view('search', compact('students'));
+    }
 
-    return view('summary', compact('student'));
-}
+    // Mostrar el resumen consolidado de un estudiante
+    public function summary(string $id)
+    {
+        $student = Student::with([
+            'user',
+            'interventions.teacher',
+            'requests',
+            'practices.teacher',
+            'interdisciplinaryInteractions',
+            'experiences',
+            'admission',
+            'thesis.director',
+            'thesis.coDirector'
+        ])->findOrFail($id);
+
+        return view('summary', compact('student'));
+    }
 }
