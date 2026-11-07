@@ -86,7 +86,7 @@
                                         </label>
 
                                         <input type="text" name="documento" id="documento"
-                                               class="form-control" maxlength="30"
+                                               class="form-control" minlength="5" maxlength="30"
                                                value="{{ old('documento') }}" required>
 
                                         @error('documento')
@@ -101,7 +101,7 @@
                                         </label>
 
                                         <input type="text" name="nombre" id="nombre"
-                                               class="form-control" maxlength="255"
+                                               class="form-control" minlength="2" maxlength="255"
                                                value="{{ old('nombre') }}" required>
 
                                         @error('nombre')
@@ -117,7 +117,7 @@
 
                                         <input type="text" name="primer_apellido"
                                                id="primer_apellido" class="form-control"
-                                               maxlength="255"
+                                               minlength="2" maxlength="255"
                                                value="{{ old('primer_apellido') }}" required>
 
                                         @error('primer_apellido')
@@ -164,7 +164,7 @@
                                         </label>
 
                                         <input type="text" name="sexo" id="sexo"
-                                               class="form-control" maxlength="255"
+                                               class="form-control" minlength="2" maxlength="255"
                                                value="{{ old('sexo') }}" required>
 
                                         @error('sexo')

@@ -47,15 +47,24 @@ class StudentController extends Controller
             'documento.required' => 'El documento es obligatorio.',
             'documento.unique' => 'Este número de documento ya se encuentra registrado.',
             'documento.max' => 'El documento no puede tener más de 30 caracteres.',
-            'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
             'nombre.required' => 'El nombre es obligatorio.',
             'primer_apellido.required' => 'El primer apellido es obligatorio.',
+            'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
+            'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
             'sexo.required' => 'El sexo es obligatorio.',
             'acceso.required' => 'El tipo de acceso es obligatorio.',
             'acceso.in' => 'El tipo de acceso seleccionado no es válido.',
+            'estrato.integer' => 'El estrato debe ser un número entero.',
+            'estrato.min' => 'El estrato no puede ser menor que 1.',
+            'estrato.max' => 'El estrato no puede ser mayor que 6.',
+            'PBM.numeric' => 'El PBM debe ser un valor numérico.',
+            'PBM.min' => 'El PBM no puede ser negativo.',
+            'matriculas.integer' => 'La cantidad de matrículas debe ser un número entero.',
+            'matriculas.min' => 'La cantidad de matrículas no puede ser negativa.',
+            'tipo_colegio.in' => 'El tipo de colegio seleccionado no es válido.',
         ]);
 
-        // Buscar el rol Estudiante
+        // Buscar el rol Estudiante para asignarlo al usuario
         $rol = Role::where('nombre', 'Estudiante')->firstOrFail();
 
         // Buscar si ya existe un usuario con ese documento
@@ -115,9 +124,6 @@ class StudentController extends Controller
     // Actualizar estudiante
     public function update(Request $request, Student $student)
     {
-        $esDireccion = auth()->user()->role &&
-            auth()->user()->role->nombre === 'Dirección';
-
         $request->validate([
             'documento' => [
                 'required',
@@ -138,14 +144,17 @@ class StudentController extends Controller
             'matriculas' => 'nullable|integer|min:0',
             'tipo_colegio' => 'nullable|in:OFI,PRV',
             'ano_terminacion_colegio' => 'nullable|integer|min:1900|max:' . date('Y'),
+            'estado' => 'required|in:Activo,Inactivo',
             'correo' => [
                 'required',
                 'email',
+                'max:255',
                 Rule::unique('users', 'email')->ignore($student->id_usuario),
             ],
             'login' => [
                 'required',
                 'string',
+                'max:255',
                 Rule::unique('users', 'login')->ignore($student->id_usuario),
             ],
         ], [
@@ -154,11 +163,27 @@ class StudentController extends Controller
             'documento.max' => 'El documento no puede tener más de 30 caracteres.',
             'nombre.required' => 'El nombre es obligatorio.',
             'primer_apellido.required' => 'El primer apellido es obligatorio.',
+            'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
             'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
+            'sexo.required' => 'El sexo es obligatorio.',
+            'acceso.required' => 'El tipo de acceso es obligatorio.',
+            'acceso.in' => 'El tipo de acceso seleccionado no es válido.',
+            'estrato.integer' => 'El estrato debe ser un número entero.',
+            'estrato.min' => 'El estrato no puede ser menor que 1.',
+            'estrato.max' => 'El estrato no puede ser mayor que 6.',
+            'PBM.numeric' => 'El PBM debe ser un valor numérico.',
+            'PBM.min' => 'El PBM no puede ser negativo.',
+            'matriculas.integer' => 'La cantidad de matrículas debe ser un número entero.',
+            'matriculas.min' => 'La cantidad de matrículas no puede ser negativa.',
+            'tipo_colegio.in' => 'El tipo de colegio seleccionado no es válido.',
+            'estado.required' => 'El estado del estudiante es obligatorio.',
+            'estado.in' => 'El estado seleccionado no es válido.',
             'correo.required' => 'El correo electrónico es obligatorio.',
             'correo.email' => 'Ingresa un correo electrónico válido.',
+            'correo.max' => 'El correo electrónico no puede superar los 255 caracteres.',
             'correo.unique' => 'Este correo electrónico ya está registrado.',
             'login.required' => 'El usuario es obligatorio.',
+            'login.max' => 'El usuario no puede superar los 255 caracteres.',
             'login.unique' => 'Este nombre de usuario ya está registrado.',
         ]);
 
@@ -178,27 +203,14 @@ class StudentController extends Controller
             'matriculas' => $request->matriculas,
             'tipo_colegio' => $request->tipo_colegio,
             'ano_terminacion_colegio' => $request->ano_terminacion_colegio,
+            'estado' => $request->estado,
         ]);
 
-        // Actualizar información del usuario
+        // Actualizar información del usuario relacionado
         $student->user->update([
             'email' => $request->correo,
             'login' => $request->login,
         ]);
-
-        // Solo Dirección puede cambiar el estado
-        if ($esDireccion) {
-            $request->validate([
-                'estado' => 'required|in:Activo,Inactivo',
-            ], [
-                'estado.required' => 'El estado es obligatorio.',
-                'estado.in' => 'El estado seleccionado no es válido.',
-            ]);
-
-            $student->update([
-                'estado' => $request->estado,
-            ]);
-        }
 
         return redirect()->route('students.index')
             ->with('success', 'Estudiante actualizado correctamente.');

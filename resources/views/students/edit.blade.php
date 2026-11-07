@@ -18,11 +18,6 @@
 
     @include('partials.header')
 
-    @php
-        $esDireccion = auth()->user()->role
-            && auth()->user()->role->nombre === 'Dirección';
-    @endphp
-
     <main class="container-fluid px-3 px-lg-5 py-4">
 
         <!-- Título -->
@@ -90,7 +85,7 @@
 
                                         <input type="text" name="documento" id="documento"
                                                class="form-control"
-                                               maxlength="30"
+                                               minlength="5" maxlength="30"
                                                value="{{ old('documento', $student->documento) }}"
                                                required>
 
@@ -105,7 +100,7 @@
 
                                         <input type="text" name="nombre" id="nombre"
                                                class="form-control"
-                                               maxlength="255"
+                                               minlength="2" maxlength="255"
                                                value="{{ old('nombre', $student->nombre) }}"
                                                required>
 
@@ -122,7 +117,7 @@
 
                                         <input type="text" name="primer_apellido"
                                                id="primer_apellido" class="form-control"
-                                               maxlength="255"
+                                               minlength="2" maxlength="255"
                                                value="{{ old('primer_apellido', $student->primer_apellido) }}"
                                                required>
 
@@ -139,7 +134,7 @@
 
                                         <input type="text" name="segundo_apellido"
                                                id="segundo_apellido" class="form-control"
-                                               maxlength="255"
+                                               minlength="2" maxlength="255"
                                                value="{{ old('segundo_apellido', $student->segundo_apellido) }}">
 
                                         @error('segundo_apellido')
@@ -170,7 +165,7 @@
 
                                         <input type="text" name="sexo" id="sexo"
                                                class="form-control"
-                                               maxlength="255"
+                                               minlength="2" maxlength="255"
                                                value="{{ old('sexo', $student->sexo) }}"
                                                required>
 
@@ -185,7 +180,7 @@
 
                                         <input type="text" name="genero" id="genero"
                                                class="form-control"
-                                               maxlength="255"
+                                               minlength="2" maxlength="255"
                                                value="{{ old('genero', $student->genero) }}">
 
                                         @error('genero')
@@ -230,7 +225,7 @@
 
                                         <input type="text" name="login" id="login"
                                                class="form-control"
-                                               maxlength="255"
+                                               minlength="2" maxlength="255"
                                                value="{{ old('login', $student->user->login) }}"
                                                required>
 
@@ -239,37 +234,28 @@
                                         @enderror
                                     </div>
 
-                                    <!-- Estado: solo Dirección -->
-                                    @if ($esDireccion)
-                                        <div class="mb-3">
-                                            <label for="estado" class="form-label">Estado:</label>
+                                    <!-- Estado -->
+                                    <div class="mb-3">
+                                        <label for="estado" class="form-label">Estado:</label>
 
-                                            <select name="estado" id="estado" class="form-select" required>
+                                        <select name="estado" id="estado" class="form-select" required>
 
-                                                <option value="Activo"
-                                                    {{ old('estado', $student->estado) == 'Activo' ? 'selected' : '' }}>
-                                                    Activo
-                                                </option>
+                                            <option value="Activo"
+                                                {{ old('estado', $student->estado) == 'Activo' ? 'selected' : '' }}>
+                                                Activo
+                                            </option>
 
-                                                <option value="Inactivo"
-                                                    {{ old('estado', $student->estado) == 'Inactivo' ? 'selected' : '' }}>
-                                                    Inactivo
-                                                </option>
+                                            <option value="Inactivo"
+                                                {{ old('estado', $student->estado) == 'Inactivo' ? 'selected' : '' }}>
+                                                Inactivo
+                                            </option>
 
-                                            </select>
+                                        </select>
 
-                                            @error('estado')
-                                                <div class="text-danger small">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    @else
-                                        <div class="mb-3">
-                                            <label class="form-label">Estado:</label>
-
-                                            <input type="text" class="form-control"
-                                                   value="{{ $student->estado }}" disabled>
-                                        </div>
-                                    @endif
+                                        @error('estado')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
                                     <!-- Estrato -->
                                     <div class="mb-3">
