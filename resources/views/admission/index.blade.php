@@ -39,14 +39,21 @@
                 </div>
 
                 <!-- Registrar perfil -->
-                <a href="{{ route('admission.create') }}"
-                    class="btn text-white"
-                    style="background-color: #781d2b;">
+                <div class="d-flex flex-column align-items-end gap-2">
+                    <a href="{{ route('admission.create') }}"
+                        class="btn text-white"
+                        style="background-color: #781d2b;">
 
-                    <i class="fa fa-plus"></i>
-                    Registrar perfil
+                        <i class="fa fa-plus"></i>
+                        Registrar perfil
 
-                </a>
+                    </a>
+
+                    <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+                        <i class="fas fa-home me-2"></i>
+                        Volver al inicio
+                    </a>
+                </div>
 
             </div>
         </div>
@@ -160,10 +167,6 @@
                         </tbody>
 
                     </table>
-<a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
-    <i class="fas fa-home me-2"></i>
-    Volver al inicio
-</a>
                 </div>
 
             </div>

@@ -39,9 +39,16 @@
 
         <!-- Registrar trabajo -->
         <div class="d-flex justify-content-end mb-4">
-            <a href="{{ route('thesis.create') }}" class="btn btn-success custom-btn custom-btn-success">
-                Registrar trabajo de grado
-            </a>
+            <div class="d-flex flex-column align-items-end gap-2">
+                <a href="{{ route('thesis.create') }}" class="btn btn-success custom-btn custom-btn-success">
+                    Registrar trabajo de grado
+                </a>
+
+                <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+                    <i class="fas fa-home me-2"></i>
+                    Volver al inicio
+                </a>
+            </div>
         </div>
 
         <!-- Listado -->
@@ -181,10 +188,6 @@
 
             </div>
         </div>
-<a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
-    <i class="fas fa-home me-2"></i>
-    Volver al inicio
-</a>
     </div>
 
     @include('partials.footer')

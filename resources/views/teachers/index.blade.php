@@ -34,11 +34,18 @@
                 </p>
             </div>
 
-            <a href="{{ route('teachers.create') }}"
-               class="btn text-white"
-               style="background-color: #781d2b; border-color: #781d2b;">
-                Agregar profesor
-            </a>
+            <div class="d-flex flex-column align-items-end gap-2">
+                <a href="{{ route('teachers.create') }}"
+                   class="btn text-white"
+                   style="background-color: #781d2b; border-color: #781d2b;">
+                    Agregar profesor
+                </a>
+
+                <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+                    <i class="fas fa-home me-2"></i>
+                    Volver al inicio
+                </a>
+            </div>
 
         </div>
 
@@ -151,16 +158,6 @@
                 </tbody>
 
             </table>
-
-        </div>
-
-        <!-- Volver -->
-        <div class="mt-4">
-
-<a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
-    <i class="fas fa-home me-2"></i>
-    Volver al inicio
-</a>
 
         </div>
 

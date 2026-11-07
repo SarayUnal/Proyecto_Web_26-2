@@ -38,9 +38,16 @@
 
         <!-- Botón para registrar -->
         <div class="d-flex justify-content-end mb-4">
-            <a href="{{ route('requests.create') }}" class="btn btn-success custom-btn custom-btn-success">
-                + Registrar solicitud
-            </a>
+            <div class="d-flex flex-column align-items-end gap-2">
+                <a href="{{ route('requests.create') }}" class="btn btn-success custom-btn custom-btn-success">
+                    + Registrar solicitud
+                </a>
+
+                <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+                    <i class="fas fa-home me-2"></i>
+                    Volver al inicio
+                </a>
+            </div>
         </div>
 
         <!-- Listado de solicitudes -->
@@ -144,11 +151,6 @@
 
             </div>
         </div>
-
-<a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
-    <i class="fas fa-home me-2"></i>
-    Volver al inicio
-</a>
 
     </div>
 

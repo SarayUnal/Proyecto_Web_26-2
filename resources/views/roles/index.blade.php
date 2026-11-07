@@ -27,9 +27,15 @@
                                     <h2 class="font-weight-bold mb-2" style="color: #781d2b;">Roles del sistema</h2>
                                     <p class="mb-0">Administra los roles registrados en la plataforma.</p>
                                   </div>
-                                  <a class="btn text-white mt-3 mt-md-0"
-                                     style="background-color: #781d2b; border-color: #781d2b;"
-                                     href="{{ route('roles.create') }}">+ Nuevo rol</a>
+                                  <div class="d-flex flex-column align-items-end gap-2 mt-3 mt-md-0">
+                                    <a class="btn text-white"
+                                       style="background-color: #781d2b; border-color: #781d2b;"
+                                       href="{{ route('roles.create') }}">+ Nuevo rol</a>
+                                    <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+                                        <i class="fas fa-home me-2"></i>
+                                        Volver al inicio
+                                    </a>
+                                  </div>
                                 </div>
                             </div>
                         </div>
@@ -94,10 +100,6 @@
                                 </div>
                             </div>
                         </div>
-                        <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
-    <i class="fas fa-home me-2"></i>
-    Volver al inicio
-</a>
                     </div>
                 </section>
 

@@ -34,10 +34,17 @@
                 </p>
             </div>
 
-            <a href="{{ route('students.create') }}" class="btn text-white"
-               style="background-color: #781d2b; border-color: #781d2b;">
-                Registrar estudiante
-            </a>
+            <div class="d-flex flex-column align-items-end gap-2">
+                <a href="{{ route('students.create') }}" class="btn text-white"
+                   style="background-color: #781d2b; border-color: #781d2b;">
+                    Registrar estudiante
+                </a>
+
+                <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+                    <i class="fas fa-home me-2"></i>
+                    Volver al inicio
+                </a>
+            </div>
 
         </div>
 
@@ -316,11 +323,6 @@
             </div>
 
         @endforelse
-
-        <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
-    <i class="fas fa-home me-2"></i>
-    Volver al inicio
-</a>
 
     </main>
 

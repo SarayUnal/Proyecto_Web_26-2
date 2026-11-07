@@ -27,10 +27,17 @@
 
         <!-- Registrar intervención -->
         <div class="d-flex justify-content-end mb-4">
-            <a href="{{ route('interventions.create') }}"
-                class="btn btn-success custom-btn custom-btn-success">
-                Registrar intervención
-            </a>
+            <div class="d-flex flex-column align-items-end gap-2">
+                <a href="{{ route('interventions.create') }}"
+                    class="btn btn-success custom-btn custom-btn-success">
+                    Registrar intervención
+                </a>
+
+                <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+                    <i class="fas fa-home me-2"></i>
+                    Volver al inicio
+                </a>
+            </div>
         </div>
 
         <!-- Mensajes -->
@@ -153,10 +160,6 @@
 
             </div>
         </div>
-<a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
-    <i class="fas fa-home me-2"></i>
-    Volver al inicio
-</a>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

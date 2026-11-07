@@ -26,7 +26,12 @@
                     Registra y consulta las diferentes actividades, proyectos,
                     eventos y experiencias interdisciplinarias del estudiante.
                 </p>
+                <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4 mt-2">
+                    <i class="fas fa-home me-2"></i>
+                    Volver al inicio
+                </a>
             </div>
+
         </div>
 
         <!-- MENSAJES -->
@@ -110,6 +115,7 @@
                         Agregar
                     </button>
                 </form>
+
 
                 <!-- REGISTROS GUARDADOS -->
                 @forelse ($interactions->where('tipo_seccion', 'internships') as $interaction)

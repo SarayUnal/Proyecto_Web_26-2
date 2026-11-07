@@ -40,11 +40,18 @@
                                         </p>
                                     </div>
 
-                                    <a class="btn btn-lg text-white mt-3 mt-md-0"
-                                       style="background-color: #781d2b; border-color: #781d2b;"
-                                       href="{{ route('users.create') }}">
-                                        + Registrar usuario
-                                    </a>
+                                    <div class="d-flex flex-column align-items-end gap-2 mt-3 mt-md-0">
+                                        <a class="btn btn-lg text-white"
+                                           style="background-color: #781d2b; border-color: #781d2b;"
+                                           href="{{ route('users.create') }}">
+                                            + Registrar usuario
+                                        </a>
+
+                                        <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+                                            <i class="fas fa-home me-2"></i>
+                                            Volver al inicio
+                                        </a>
+                                    </div>
 
                                 </div>
                             </div>
@@ -148,10 +155,6 @@
                                 </div>
                             </div>
                         </div>
-<a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
-    <i class="fas fa-home me-2"></i>
-    Volver al inicio
-</a>
                     </div>
                 </section>
 
