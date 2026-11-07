@@ -84,13 +84,15 @@
                         <div class="col-md-6 mb-3">
                             <label for="empresa" class="form-label">Empresa</label>
 
-                            <input type="text"
-                                   name="empresa"
-                                   id="empresa"
-                                   class="form-control"
-                                   maxlength="255"
-                                   value="{{ old('empresa') }}"
-                                   required>
+                            <input
+                                type="text"
+                                name="empresa"
+                                id="empresa"
+                                class="form-control"
+                                minlength="3"
+                                maxlength="255"
+                                value="{{ old('empresa') }}"
+                                required>
 
                             @error('empresa')
                                 <div class="text-danger small">{{ $message }}</div>
@@ -127,27 +129,16 @@
                         <div class="col-md-6 mb-3">
                             <label for="periodo" class="form-label">Período</label>
 
-                            <select name="periodo" id="periodo" class="form-select" required>
-
-                                <option value="">Seleccione el período</option>
-
-                                <option value="2026-1" {{ old('periodo') == '2026-1' ? 'selected' : '' }}>
-                                    2026-1
-                                </option>
-
-                                <option value="2026-2" {{ old('periodo') == '2026-2' ? 'selected' : '' }}>
-                                    2026-2
-                                </option>
-
-                                <option value="2027-1" {{ old('periodo') == '2027-1' ? 'selected' : '' }}>
-                                    2027-1
-                                </option>
-
-                                <option value="2027-2" {{ old('periodo') == '2027-2' ? 'selected' : '' }}>
-                                    2027-2
-                                </option>
-
-                            </select>
+                            <input
+                                type="text"
+                                name="periodo"
+                                id="periodo"
+                                class="form-control"
+                                placeholder="Ejemplo: 2026-1"
+                                minlength="6"
+                                maxlength="6"
+                                value="{{ old('periodo') }}"
+                                required>
 
                             @error('periodo')
                                 <div class="text-danger small">{{ $message }}</div>
@@ -174,12 +165,14 @@
                                 Jefe inmediato
                             </label>
 
-                            <input type="text"
-                                   name="jefe_inmediato"
-                                   id="jefe_inmediato"
-                                   class="form-control"
-                                   maxlength="255"
-                                   value="{{ old('jefe_inmediato') }}">
+                            <input
+                                type="text"
+                                name="jefe_inmediato"
+                                id="jefe_inmediato"
+                                class="form-control"
+                                minlength="3"
+                                maxlength="255"
+                                value="{{ old('jefe_inmediato') }}">
 
                             @error('jefe_inmediato')
                                 <div class="text-danger small">{{ $message }}</div>
@@ -190,10 +183,12 @@
                         <div class="col-md-12 mb-3">
                             <label for="actividades" class="form-label">Actividades</label>
 
-                            <textarea name="actividades"
-                                      id="actividades"
-                                      class="form-control"
-                                      rows="6">{{ old('actividades') }}</textarea>
+                            <textarea
+                                name="actividades"
+                                id="actividades"
+                                class="form-control"
+                                rows="6"
+                                maxlength="2000">{{ old('actividades') }}</textarea>
 
                             @error('actividades')
                                 <div class="text-danger small">{{ $message }}</div>
@@ -204,10 +199,12 @@
                         <div class="col-md-12 mb-3">
                             <label for="observaciones" class="form-label">Observaciones</label>
 
-                            <textarea name="observaciones"
-                                      id="observaciones"
-                                      class="form-control"
-                                      rows="5">{{ old('observaciones') }}</textarea>
+                            <textarea
+                                name="observaciones"
+                                id="observaciones"
+                                class="form-control"
+                                rows="5"
+                                maxlength="2000">{{ old('observaciones') }}</textarea>
 
                             @error('observaciones')
                                 <div class="text-danger small">{{ $message }}</div>
