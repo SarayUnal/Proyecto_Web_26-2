@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="Edición de usuarios de SIGE">
+
     <title>SIGE | Editar usuario</title>
 
     <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700" rel="stylesheet">
@@ -15,6 +17,7 @@
 </head>
 
 <body class="is-preload">
+
     <div id="wrapper">
         <div id="main">
             <div class="inner">
@@ -27,9 +30,15 @@
 
                             <div class="col-12 d-flex justify-content-between align-items-center flex-wrap mb-4 p-4 bg-white rounded shadow-sm"
                                 style="border-left: 8px solid #781d2b;">
+
                                 <div>
-                                    <h2 class="font-weight-bold mb-2" style="color: #781d2b;">Editar usuario</h2>
-                                    <p class="text-secondary mb-0">Actualiza el rol y las credenciales del usuario.</p>
+                                    <h2 class="font-weight-bold mb-2" style="color: #781d2b;">
+                                        Editar usuario
+                                    </h2>
+
+                                    <p class="text-secondary mb-0">
+                                        Actualiza el rol y las credenciales del usuario.
+                                    </p>
                                 </div>
 
                                 <a class="btn text-white mt-3 mt-md-0"
@@ -37,20 +46,27 @@
                                    href="{{ route('users.index') }}">
                                     Volver a usuarios
                                 </a>
+
                             </div>
 
                             <div class="col-12">
                                 <div class="bg-white shadow-sm rounded p-4 p-md-5 text-left">
 
                                     <form action="{{ route('users.update', $user->id) }}" method="POST">
+
                                         @csrf
                                         @method('PUT')
 
                                         <!-- Rol -->
                                         <div class="form-group row align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label font-weight-bold" for="id_rol">Rol</label>
+
+                                            <label class="col-12 col-md-3 col-form-label font-weight-bold"
+                                                   for="id_rol">
+                                                Rol
+                                            </label>
 
                                             <div class="col-12 col-md-9">
+
                                                 <select
                                                     class="form-control @error('id_rol') is-invalid @enderror"
                                                     name="id_rol"
@@ -69,34 +85,47 @@
                                                 @error('id_rol')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
+
                                             </div>
                                         </div>
 
-                                        <!-- LOGIN -->
+                                        <!-- Login -->
                                         <div class="form-group row align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label font-weight-bold" for="login">LOGIN</label>
+
+                                            <label class="col-12 col-md-3 col-form-label font-weight-bold"
+                                                   for="login">
+                                                LOGIN
+                                            </label>
 
                                             <div class="col-12 col-md-9">
+
                                                 <input
                                                     class="form-control @error('login') is-invalid @enderror"
                                                     type="text"
                                                     name="login"
                                                     id="login"
                                                     value="{{ old('login', $user->login) }}"
+                                                    minlength="2"
                                                     maxlength="255"
                                                     required>
 
                                                 @error('login')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
+
                                             </div>
                                         </div>
 
                                         <!-- Correo -->
                                         <div class="form-group row align-items-center">
-                                            <label class="col-12 col-md-3 col-form-label font-weight-bold" for="email">Correo institucional</label>
+
+                                            <label class="col-12 col-md-3 col-form-label font-weight-bold"
+                                                   for="email">
+                                                Correo institucional
+                                            </label>
 
                                             <div class="col-12 col-md-9">
+
                                                 <input
                                                     class="form-control @error('email') is-invalid @enderror"
                                                     type="email"
@@ -109,25 +138,32 @@
                                                 @error('email')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
+
                                             </div>
                                         </div>
 
                                         <!-- Botones -->
                                         <div class="row">
+
                                             <div class="col-12 col-md-9 offset-md-3">
-                                                <button class="btn text-white"
+
+                                                <button
+                                                    class="btn text-white"
                                                     style="background-color: #781d2b; border-color: #781d2b;"
                                                     type="submit">
                                                     Actualizar usuario
                                                 </button>
 
-                                                <a class="btn btn-outline-dark" href="{{ route('users.index') }}">
+                                                <a class="btn btn-outline-dark"
+                                                   href="{{ route('users.index') }}">
                                                     Cancelar
                                                 </a>
+
                                             </div>
                                         </div>
 
                                     </form>
+
                                 </div>
                             </div>
 
@@ -148,5 +184,6 @@
     <script src="{{ asset('assets/js/transition.js') }}"></script>
     <script src="{{ asset('assets/js/owl-carousel.js') }}"></script>
     <script src="{{ asset('assets/js/custom.js') }}"></script>
+
 </body>
 </html>
