@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -43,7 +44,7 @@
                         <div class="col-md-6 mb-3">
                             <label for="student_id" class="form-label">Estudiante</label>
 
-                            <select name="student_id" id="student_id" class="form-select">
+                            <select name="student_id" id="student_id" class="form-select" required>
                                 <option value="">Seleccione un estudiante</option>
 
                                 @foreach ($students as $student)
@@ -65,7 +66,7 @@
                         <div class="col-md-6 mb-3">
                             <label for="tipo" class="form-label">Tipo de solicitud</label>
 
-                            <select name="tipo" id="tipo" class="form-select">
+                            <select name="tipo" id="tipo" class="form-select" required>
                                 <option value="">Seleccione el tipo de solicitud</option>
 
                                 <option value="Carga mínima" {{ old('tipo') == 'Carga mínima' ? 'selected' : '' }}>
@@ -115,7 +116,8 @@
                             <label for="descripcion" class="form-label">Descripción de la solicitud</label>
 
                             <textarea name="descripcion" id="descripcion" class="form-control" rows="5"
-                                placeholder="Describa detalladamente la solicitud">{{ old('descripcion') }}</textarea>
+                                placeholder="Describa detalladamente la solicitud"
+                                minlength="10" maxlength="2000" required>{{ old('descripcion') }}</textarea>
 
                             @error('descripcion')
                                 <div class="text-danger">{{ $message }}</div>
@@ -128,7 +130,8 @@
 
                             <input type="text" name="soportes" id="soportes" class="form-control"
                                 value="{{ old('soportes') }}"
-                                placeholder="Describa los soportes relacionados con la solicitud">
+                                placeholder="Describa los soportes relacionados con la solicitud"
+                                maxlength="1000">
 
                             <div class="form-text">
                                 Por ahora puede escribir una descripción o referencia de los soportes.
@@ -161,7 +164,8 @@
                             </label>
 
                             <textarea name="decision" id="decision" class="form-control" rows="4"
-                                placeholder="Registre las recomendaciones o decisiones">{{ old('decision') }}</textarea>
+                                placeholder="Registre las recomendaciones o decisiones"
+                                maxlength="2000">{{ old('decision') }}</textarea>
 
                             @error('decision')
                                 <div class="text-danger">{{ $message }}</div>
@@ -174,7 +178,8 @@
 
                             <input type="text" name="acta" id="acta" class="form-control"
                                 value="{{ old('acta') }}"
-                                placeholder="Ejemplo: Acta No. 005 de 2026">
+                                placeholder="Ejemplo: Acta No. 005 de 2026"
+                                maxlength="255">
 
                             @error('acta')
                                 <div class="text-danger">{{ $message }}</div>
@@ -186,7 +191,8 @@
                             <label for="observaciones" class="form-label">Observaciones</label>
 
                             <textarea name="observaciones" id="observaciones" class="form-control" rows="3"
-                                placeholder="Ingrese las observaciones">{{ old('observaciones') }}</textarea>
+                                placeholder="Ingrese las observaciones"
+                                maxlength="2000">{{ old('observaciones') }}</textarea>
 
                             @error('observaciones')
                                 <div class="text-danger">{{ $message }}</div>
