@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -28,8 +29,9 @@
 
                         <div class="row">
 
+                            <!-- Encabezado -->
                             <div class="col-12 d-flex justify-content-between align-items-center flex-wrap mb-4 p-4 bg-white rounded shadow-sm"
-                                 style="border-left: 8px solid #781d2b;">
+                                style="border-left: 8px solid #781d2b;">
 
                                 <div>
                                     <h2 class="font-weight-bold mb-2" style="color: #781d2b;">
@@ -42,16 +44,30 @@
                                 </div>
 
                                 <a class="btn text-white mt-3 mt-md-0"
-                                   style="background-color: #781d2b; border-color: #781d2b;"
-                                   href="{{ route('directions.index') }}">
+                                    style="background-color: #781d2b; border-color: #781d2b;"
+                                    href="{{ route('directions.index') }}">
                                     Volver a direcciones
                                 </a>
 
                             </div>
 
+                            <!-- Formulario -->
                             <div class="col-12">
 
                                 <div class="bg-white shadow-sm rounded p-4 p-md-5 text-left">
+
+                                    <!-- Errores generales -->
+                                    @if ($errors->any())
+                                        <div class="alert alert-danger">
+                                            <strong>Verifica los siguientes campos:</strong>
+
+                                            <ul class="mb-0">
+                                                @foreach ($errors->all() as $error)
+                                                    <li>{{ $error }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
 
                                     <form action="{{ route('directions.update', $direction->id) }}" method="POST">
 
@@ -62,8 +78,8 @@
                                         <div class="form-group row align-items-center">
 
                                             <label class="col-12 col-md-3 col-form-label font-weight-bold"
-                                                   for="id_usuario">
-                                                Usuario
+                                                for="id_usuario">
+                                                Usuario <span class="text-danger">*</span>
                                             </label>
 
                                             <div class="col-12 col-md-9">
@@ -72,8 +88,7 @@
                                                     class="form-control @error('id_usuario') is-invalid @enderror"
                                                     name="id_usuario"
                                                     id="id_usuario"
-                                                    required
-                                                >
+                                                    required>
 
                                                     <option value="">Seleccione un usuario</option>
 
@@ -103,8 +118,8 @@
                                         <div class="form-group row align-items-center">
 
                                             <label class="col-12 col-md-3 col-form-label font-weight-bold"
-                                                   for="nombre">
-                                                Nombre
+                                                for="nombre">
+                                                Nombre <span class="text-danger">*</span>
                                             </label>
 
                                             <div class="col-12 col-md-9">
@@ -115,8 +130,9 @@
                                                     name="nombre"
                                                     id="nombre"
                                                     value="{{ old('nombre', $direction->nombre) }}"
-                                                    required
-                                                >
+                                                    minlength="3"
+                                                    maxlength="255"
+                                                    required>
 
                                                 @error('nombre')
                                                     <div class="invalid-feedback">
@@ -131,8 +147,8 @@
                                         <div class="form-group row align-items-center">
 
                                             <label class="col-12 col-md-3 col-form-label font-weight-bold"
-                                                   for="correo">
-                                                Correo
+                                                for="correo">
+                                                Correo <span class="text-danger">*</span>
                                             </label>
 
                                             <div class="col-12 col-md-9">
@@ -143,8 +159,8 @@
                                                     name="correo"
                                                     id="correo"
                                                     value="{{ old('correo', $direction->correo) }}"
-                                                    required
-                                                >
+                                                    maxlength="255"
+                                                    required>
 
                                                 @error('correo')
                                                     <div class="invalid-feedback">
@@ -168,7 +184,7 @@
                                                 </button>
 
                                                 <a class="btn btn-outline-dark"
-                                                   href="{{ route('directions.index') }}">
+                                                    href="{{ route('directions.index') }}">
                                                     Cancelar
                                                 </a>
 

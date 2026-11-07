@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="Registro de direcciones de SIGE">
+
     <title>SIGE | Registrar dirección</title>
 
     <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700" rel="stylesheet">
@@ -15,6 +17,7 @@
 </head>
 
 <body class="is-preload">
+
     <div id="wrapper">
         <div id="main">
             <div class="inner">
@@ -41,8 +44,8 @@
                                 </div>
 
                                 <a class="btn text-white mt-3 mt-md-0"
-                                   style="background-color: #781d2b; border-color: #781d2b;"
-                                   href="{{ route('directions.index') }}">
+                                    style="background-color: #781d2b; border-color: #781d2b;"
+                                    href="{{ route('directions.index') }}">
                                     Volver a direcciones
                                 </a>
 
@@ -52,7 +55,21 @@
                             <div class="col-12">
                                 <div class="bg-white shadow-sm rounded p-4 p-md-5 text-left">
 
+                                    <!-- Errores generales -->
+                                    @if ($errors->any())
+                                        <div class="alert alert-danger">
+                                            <strong>Verifica los siguientes campos:</strong>
+
+                                            <ul class="mb-0">
+                                                @foreach ($errors->all() as $error)
+                                                    <li>{{ $error }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+
                                     <form action="{{ route('directions.store') }}" method="POST">
+
                                         @csrf
 
                                         <!-- Usuario -->
@@ -60,7 +77,7 @@
 
                                             <label class="col-12 col-md-3 col-form-label font-weight-bold"
                                                 for="id_usuario">
-                                                Usuario
+                                                Usuario <span class="text-danger">*</span>
                                             </label>
 
                                             <div class="col-12 col-md-9">
@@ -96,7 +113,7 @@
 
                                             <label class="col-12 col-md-3 col-form-label font-weight-bold"
                                                 for="nombre">
-                                                Nombre
+                                                Nombre <span class="text-danger">*</span>
                                             </label>
 
                                             <div class="col-12 col-md-9">
@@ -107,6 +124,8 @@
                                                     name="nombre"
                                                     id="nombre"
                                                     value="{{ old('nombre') }}"
+                                                    minlength="3"
+                                                    maxlength="255"
                                                     required>
 
                                                 @error('nombre')
@@ -123,7 +142,7 @@
 
                                             <label class="col-12 col-md-3 col-form-label font-weight-bold"
                                                 for="correo">
-                                                Correo
+                                                Correo <span class="text-danger">*</span>
                                             </label>
 
                                             <div class="col-12 col-md-9">
@@ -134,6 +153,7 @@
                                                     name="correo"
                                                     id="correo"
                                                     value="{{ old('correo') }}"
+                                                    maxlength="255"
                                                     required>
 
                                                 @error('correo')
@@ -157,7 +177,7 @@
                                                 </button>
 
                                                 <a class="btn btn-outline-dark"
-                                                   href="{{ route('directions.index') }}">
+                                                    href="{{ route('directions.index') }}">
                                                     Cancelar
                                                 </a>
 
