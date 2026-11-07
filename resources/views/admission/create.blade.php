@@ -65,7 +65,7 @@
                     <div class="mb-4">
 
                         <label for="student_id" class="form-label fw-bold">
-                            Estudiante
+                            Estudiante <span class="text-danger">*</span>
                         </label>
 
                         <select name="student_id" id="student_id"
@@ -74,7 +74,6 @@
                             <option value="">Seleccione un estudiante</option>
 
                             @foreach ($students as $student)
-
                                 <option value="{{ $student->id }}"
                                     {{ old('student_id') == $student->id ? 'selected' : '' }}>
 
@@ -84,7 +83,6 @@
                                     - Documento: {{ $student->documento }}
 
                                 </option>
-
                             @endforeach
 
                         </select>
@@ -112,7 +110,8 @@
                             </label>
 
                             <input type="text" name="school" id="school"
-                                class="form-control" maxlength="255"
+                                class="form-control"
+                                maxlength="255"
                                 value="{{ old('school') }}">
 
                             @error('school')
@@ -128,8 +127,12 @@
                                 Puntaje Saber 11
                             </label>
 
-                            <input type="number" step="0.01" min="0"
-                                name="saber11_score" id="saber11_score"
+                            <input type="number"
+                                step="0.01"
+                                min="0"
+                                max="500"
+                                name="saber11_score"
+                                id="saber11_score"
                                 class="form-control"
                                 value="{{ old('saber11_score') }}">
 
@@ -343,6 +346,7 @@
                                 name="pathologies_registration_date"
                                 id="pathologies_registration_date"
                                 class="form-control"
+                                max="{{ now()->format('Y-m-d') }}"
                                 value="{{ old('pathologies_registration_date') }}">
 
                             @error('pathologies_registration_date')
@@ -385,8 +389,11 @@
                                 Fecha de presentación
                             </label>
 
-                            <input type="date" name="saberpro_date"
-                                id="saberpro_date" class="form-control"
+                            <input type="date"
+                                name="saberpro_date"
+                                id="saberpro_date"
+                                class="form-control"
+                                max="{{ now()->format('Y-m-d') }}"
                                 value="{{ old('saberpro_date') }}">
 
                             @error('saberpro_date')
