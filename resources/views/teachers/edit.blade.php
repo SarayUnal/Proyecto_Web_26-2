@@ -65,6 +65,8 @@
                                 id="first_name"
                                 class="form-control @error('first_name') is-invalid @enderror"
                                 value="{{ old('first_name', $teacher->first_name) }}"
+                                minlength="2"
+                                maxlength="255"
                                 required>
 
                             @error('first_name')
@@ -88,6 +90,8 @@
                                 id="last_name"
                                 class="form-control @error('last_name') is-invalid @enderror"
                                 value="{{ old('last_name', $teacher->last_name) }}"
+                                minlength="2"
+                                maxlength="255"
                                 required>
 
                             @error('last_name')
@@ -110,7 +114,9 @@
                                 name="second_name"
                                 id="second_name"
                                 class="form-control @error('second_name') is-invalid @enderror"
-                                value="{{ old('second_name', $teacher->second_name) }}">
+                                value="{{ old('second_name', $teacher->second_name) }}"
+                                minlength="2"
+                                maxlength="255">
 
                             @error('second_name')
                                 <div class="invalid-feedback">
@@ -133,6 +139,7 @@
                                 id="email"
                                 class="form-control @error('email') is-invalid @enderror"
                                 value="{{ old('email', $teacher->user->email ?? '') }}"
+                                maxlength="255"
                                 required>
 
                             @error('email')
