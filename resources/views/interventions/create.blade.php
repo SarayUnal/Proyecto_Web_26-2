@@ -39,6 +39,7 @@
                     @if ($errors->any())
                         <div class="alert alert-danger">
                             <strong>Verifica los siguientes campos:</strong>
+
                             <ul class="mb-0">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
@@ -51,29 +52,43 @@
 
                         <!-- Fecha -->
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Fecha</label>
+                            <label class="form-label" for="fecha">Fecha</label>
+
                             <input
                                 type="date"
                                 name="fecha"
+                                id="fecha"
                                 class="form-control"
                                 value="{{ old('fecha') }}"
+                                max="{{ date('Y-m-d') }}"
                                 required>
+
+                            @error('fecha')
+                                <div class="text-danger">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <!-- Profesor -->
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Profesor</label>
+                            <label class="form-label" for="teacher_id">Profesor</label>
 
-                            <select name="teacher_id" class="form-select" required>
+                            <select
+                                name="teacher_id"
+                                id="teacher_id"
+                                class="form-select"
+                                required>
+
                                 <option value="">Seleccione un profesor</option>
 
-                                @foreach($teachers as $teacher)
+                                @foreach ($teachers as $teacher)
                                     <option
                                         value="{{ $teacher->id }}"
                                         {{ old('teacher_id') == $teacher->id ? 'selected' : '' }}>
+
                                         {{ $teacher->first_name }}
                                         {{ $teacher->last_name }}
                                         {{ $teacher->second_name }}
+
                                     </option>
                                 @endforeach
 
@@ -86,18 +101,25 @@
 
                         <!-- Estudiante -->
                         <div class="col-md-12 mb-3">
-                            <label class="form-label">Estudiante</label>
+                            <label class="form-label" for="student_id">Estudiante</label>
 
-                            <select name="student_id" class="form-select" required>
+                            <select
+                                name="student_id"
+                                id="student_id"
+                                class="form-select"
+                                required>
+
                                 <option value="">Seleccione un estudiante</option>
 
-                                @foreach($students as $student)
+                                @foreach ($students as $student)
                                     <option
                                         value="{{ $student->id }}"
                                         {{ old('student_id') == $student->id ? 'selected' : '' }}>
+
                                         {{ $student->nombre }}
                                         {{ $student->primer_apellido }}
                                         {{ $student->segundo_apellido }}
+
                                     </option>
                                 @endforeach
 
@@ -110,12 +132,16 @@
 
                         <!-- Observaciones del profesor -->
                         <div class="col-md-12 mb-3">
-                            <label class="form-label">Observaciones del profesor</label>
+                            <label class="form-label" for="observacion_profesor">
+                                Observaciones del profesor
+                            </label>
 
                             <textarea
                                 name="observacion_profesor"
+                                id="observacion_profesor"
                                 class="form-control"
                                 rows="5"
+                                maxlength="2000"
                                 placeholder="Ingrese las observaciones de la intervención">{{ old('observacion_profesor') }}</textarea>
 
                             @error('observacion_profesor')
@@ -125,12 +151,16 @@
 
                         <!-- Observaciones del estudiante -->
                         <div class="col-md-12 mb-3">
-                            <label class="form-label">Observaciones del estudiante</label>
+                            <label class="form-label" for="observacion_estudiante">
+                                Observaciones del estudiante
+                            </label>
 
                             <textarea
                                 name="observacion_estudiante"
+                                id="observacion_estudiante"
                                 class="form-control"
                                 rows="5"
+                                maxlength="2000"
                                 placeholder="El estudiante podrá ingresar sus observaciones">{{ old('observacion_estudiante') }}</textarea>
 
                             <div class="form-text">
