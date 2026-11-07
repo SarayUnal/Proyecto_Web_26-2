@@ -50,7 +50,6 @@
             </div>
         @endif
 
-
         <!-- PASANTÍAS / CONVENIO SUMA -->
         <div class="card mb-4 student-card">
 
@@ -136,7 +135,6 @@
             </div>
         </div>
 
-
         <!-- INVESTIGACIÓN / EXTENSIÓN -->
         <div class="card mb-4 student-card">
 
@@ -172,6 +170,7 @@
                                    class="form-control"
                                    name="nombre"
                                    maxlength="255"
+                                   minlength="3"
                                    value="{{ old('nombre') }}"
                                    required>
                         </div>
@@ -226,7 +225,6 @@
             </div>
         </div>
 
-
         <!-- DEPORTE / CULTURA -->
         <div class="card mb-4 student-card">
 
@@ -260,6 +258,7 @@
                                    class="form-control"
                                    name="nombre"
                                    maxlength="255"
+                                   minlength="3"
                                    value="{{ old('nombre') }}"
                                    required>
                         </div>
@@ -314,7 +313,6 @@
             </div>
         </div>
 
-
         <!-- EVENTOS -->
         <div class="card mb-4 student-card">
 
@@ -349,6 +347,7 @@
                                    class="form-control"
                                    name="nombre"
                                    maxlength="255"
+                                   minlength="3"
                                    value="{{ old('nombre') }}"
                                    required>
                         </div>
@@ -392,7 +391,6 @@
             </div>
         </div>
 
-
         <!-- PUBLICACIONES / CERTIFICACIONES -->
         <div class="card mb-4 student-card">
 
@@ -415,6 +413,7 @@
                         <textarea class="form-control"
                                   name="descripcion"
                                   rows="4"
+                                  minlength="3"
                                   maxlength="2000"
                                   required>{{ old('descripcion') }}</textarea>
                     </div>
@@ -427,7 +426,6 @@
 
             </div>
         </div>
-
 
         <!-- VINCULACIONES -->
         <div class="card mb-4 student-card">
@@ -485,7 +483,6 @@
 
             </div>
         </div>
-
 
         <!-- BOTONES -->
         <div class="d-flex justify-content-between mt-4 interaction-actions">

@@ -173,6 +173,7 @@
                                        class="form-control"
                                        name="nombre"
                                        maxlength="255"
+                                       minlength="3"
                                        value="{{ old('nombre', $interaction->nombre) }}"
                                        required>
                             </div>
@@ -205,6 +206,7 @@
                             </div>
 
                             @if ($interaction->tipo_seccion == 'research')
+
                                 <div class="col-12 mb-3">
                                     <label class="form-label">Docente relacionado</label>
 
@@ -214,7 +216,9 @@
                                            maxlength="255"
                                            value="{{ old('docente_relacionado', $interaction->docente_relacionado) }}">
                                 </div>
+
                             @else
+
                                 <div class="col-12 mb-3">
                                     <label class="form-label">Participación</label>
 
@@ -224,6 +228,7 @@
                                         <option value="Externo" {{ old('participacion', $interaction->participacion) == 'Externo' ? 'selected' : '' }}>Externo</option>
                                     </select>
                                 </div>
+
                             @endif
 
                         <!-- EVENTOS -->
@@ -247,6 +252,7 @@
                                        class="form-control"
                                        name="nombre"
                                        maxlength="255"
+                                       minlength="3"
                                        value="{{ old('nombre', $interaction->nombre) }}"
                                        required>
                             </div>
@@ -290,6 +296,7 @@
                                 <textarea class="form-control"
                                           name="descripcion"
                                           rows="4"
+                                          minlength="3"
                                           maxlength="2000"
                                           required>{{ old('descripcion', $interaction->descripcion) }}</textarea>
                             </div>
