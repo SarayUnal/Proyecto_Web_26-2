@@ -123,6 +123,35 @@ Luego acceder desde el navegador a:
 
 [http://127.0.0.1:8000](http://127.0.0.1:8000)
 
+## Orden recomendado de configuración y uso
+
+Después de instalar y ejecutar el proyecto, se recomienda seguir este orden para registrar la información y utilizar correctamente los módulos de SIGE.
+
+### 1. Crear los roles
+
+Ingresar al módulo de gestión de roles y registrar los roles utilizados por el sistema:
+
+- Estudiante.
+- Profesor.
+- Dirección.
+
+Estos registros deben crearse primero porque los usuarios se relacionan con un rol mediante la base de datos.
+
+### 2. Registrar los usuarios
+
+Después de crear los roles, se pueden registrar los usuarios y asignarles el rol correspondiente.
+
+Cada usuario cuenta con credenciales como:
+
+- Login.
+- Correo institucional.
+- Contraseña.
+- Rol asignado.
+
+### 3. Registrar y consultar la información del sistema
+
+Después de crear los usuarios y asignarles sus respectivos registros de estudiante o profesor, se puede ingresar la información de admisión y completar los datos de los diferentes módulos, como tutorías e intervenciones, solicitudes, interacción interdisciplinar, trabajos de grado y prácticas empresariales. Finalmente, desde el módulo de consulta de estudiantes se puede buscar un estudiante y visualizar su perfil con la información registrada en el sistema.
+
 ## Estrategia de trabajo con ramas
 
 Para organizar el desarrollo se utilizó una estrategia basada en ramas de Git, permitiendo trabajar de manera independiente en cada funcionalidad.
