@@ -53,9 +53,9 @@
 
                     <!-- Estudiante -->
                     <div class="mb-3">
-                        <label class="form-label">Estudiante</label>
+                        <label class="form-label" for="student_id">Estudiante</label>
 
-                        <select name="student_id" class="form-select" required>
+                        <select name="student_id" id="student_id" class="form-select" required>
 
                             <option value="">Seleccione un estudiante</option>
 
@@ -80,9 +80,9 @@
 
                     <!-- Modalidad -->
                     <div class="mb-3">
-                        <label class="form-label">Modalidad</label>
+                        <label class="form-label" for="modalidad">Modalidad</label>
 
-                        <select name="modalidad" class="form-select" required>
+                        <select name="modalidad" id="modalidad" class="form-select" required>
 
                             <option value="">Seleccione una modalidad</option>
 
@@ -115,9 +115,9 @@
 
                     <!-- Estado -->
                     <div class="mb-3">
-                        <label class="form-label">Estado</label>
+                        <label class="form-label" for="estado">Estado</label>
 
-                        <select name="estado" class="form-select">
+                        <select name="estado" id="estado" class="form-select" required>
 
                             <option value="">Seleccione un estado</option>
 
@@ -155,14 +155,18 @@
 
                     <!-- Título -->
                     <div class="mb-3">
-                        <label class="form-label">Título</label>
+                        <label class="form-label" for="titulo">Título</label>
 
                         <input
                             type="text"
                             name="titulo"
+                            id="titulo"
                             class="form-control"
                             value="{{ old('titulo', $thesis->titulo) }}"
-                            placeholder="Ingrese el título del trabajo de grado">
+                            placeholder="Ingrese el título del trabajo de grado"
+                            minlength="3"
+                            maxlength="255"
+                            required>
 
                         @error('titulo')
                             <div class="text-danger">{{ $message }}</div>
@@ -171,13 +175,17 @@
 
                     <!-- Fecha de aprobación -->
                     <div class="mb-3">
-                        <label class="form-label">Fecha de aprobación de la propuesta</label>
+                        <label class="form-label" for="fecha_aprobacion">
+                            Fecha de aprobación de la propuesta
+                        </label>
 
                         <input
                             type="date"
                             name="fecha_aprobacion"
+                            id="fecha_aprobacion"
                             class="form-control"
-                            value="{{ old('fecha_aprobacion', $thesis->fecha_aprobacion ? \Carbon\Carbon::parse($thesis->fecha_aprobacion)->format('Y-m-d') : '') }}">
+                            value="{{ old('fecha_aprobacion', $thesis->fecha_aprobacion ? \Carbon\Carbon::parse($thesis->fecha_aprobacion)->format('Y-m-d') : '') }}"
+                            max="{{ date('Y-m-d') }}">
 
                         @error('fecha_aprobacion')
                             <div class="text-danger">{{ $message }}</div>
@@ -198,9 +206,9 @@
 
                     <!-- Director -->
                     <div class="mb-3">
-                        <label class="form-label">Director</label>
+                        <label class="form-label" for="director_id">Director</label>
 
-                        <select name="director_id" class="form-select">
+                        <select name="director_id" id="director_id" class="form-select" required>
 
                             <option value="">Seleccione un director</option>
 
@@ -225,9 +233,11 @@
 
                     <!-- Codirector -->
                     <div class="mb-3">
-                        <label class="form-label">Codirector (opcional)</label>
+                        <label class="form-label" for="co_director_id">
+                            Codirector (opcional)
+                        </label>
 
-                        <select name="co_director_id" class="form-select">
+                        <select name="co_director_id" id="co_director_id" class="form-select">
 
                             <option value="">Sin codirector</option>
 
@@ -252,14 +262,16 @@
 
                     <!-- Periodo -->
                     <div class="mb-3">
-                        <label class="form-label">Periodo cursado</label>
+                        <label class="form-label" for="periodo">Periodo cursado</label>
 
                         <input
                             type="text"
                             name="periodo"
+                            id="periodo"
                             class="form-control"
                             value="{{ old('periodo', $thesis->periodo) }}"
-                            placeholder="Ejemplo: 2026-1">
+                            placeholder="Ejemplo: 2026-1"
+                            maxlength="6">
 
                         @error('periodo')
                             <div class="text-danger">{{ $message }}</div>
@@ -268,13 +280,15 @@
 
                     <!-- Repositorio -->
                     <div class="mb-3">
-                        <label class="form-label">Enlace al repositorio</label>
+                        <label class="form-label" for="repositorio">Enlace al repositorio</label>
 
                         <input
                             type="url"
                             name="repositorio"
+                            id="repositorio"
                             class="form-control"
                             value="{{ old('repositorio', $thesis->repositorio) }}"
+                            maxlength="2048"
                             placeholder="https://...">
 
                         @error('repositorio')
@@ -296,14 +310,16 @@
 
                     <!-- Posgrado -->
                     <div class="mb-3">
-                        <label class="form-label">Posgrado</label>
+                        <label class="form-label" for="posgrado">Posgrado</label>
 
                         <input
                             type="text"
                             name="posgrado"
+                            id="posgrado"
                             class="form-control"
                             value="{{ old('posgrado', $thesis->posgrado) }}"
-                            placeholder="Nombre del posgrado">
+                            placeholder="Nombre del posgrado"
+                            maxlength="255">
 
                         @error('posgrado')
                             <div class="text-danger">{{ $message }}</div>
@@ -312,14 +328,18 @@
 
                     <!-- Periodo de admisión -->
                     <div class="mb-3">
-                        <label class="form-label">Periodo al que fue admitido</label>
+                        <label class="form-label" for="periodo_admision">
+                            Periodo al que fue admitido
+                        </label>
 
                         <input
                             type="text"
                             name="periodo_admision"
+                            id="periodo_admision"
                             class="form-control"
                             value="{{ old('periodo_admision', $thesis->periodo_admision) }}"
-                            placeholder="Ejemplo: 2026-1">
+                            placeholder="Ejemplo: 2026-1"
+                            maxlength="6">
 
                         @error('periodo_admision')
                             <div class="text-danger">{{ $message }}</div>
@@ -328,13 +348,17 @@
 
                     <!-- Créditos cursados -->
                     <div class="mb-3">
-                        <label class="form-label">Cantidad de créditos cursados</label>
+                        <label class="form-label" for="creditos_cursados">
+                            Cantidad de créditos cursados
+                        </label>
 
                         <input
                             type="number"
                             name="creditos_cursados"
+                            id="creditos_cursados"
                             class="form-control"
                             min="0"
+                            step="1"
                             value="{{ old('creditos_cursados', $thesis->creditos_cursados) }}">
 
                         @error('creditos_cursados')
