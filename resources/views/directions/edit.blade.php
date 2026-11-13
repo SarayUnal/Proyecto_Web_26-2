@@ -93,14 +93,10 @@
                                                     <option value="">Seleccione un usuario</option>
 
                                                     @foreach ($users as $user)
-
                                                         <option value="{{ $user->id }}"
                                                             {{ old('id_usuario', $direction->id_usuario) == $user->id ? 'selected' : '' }}>
-
                                                             {{ $user->login }} - {{ $user->email }}
-
                                                         </option>
-
                                                     @endforeach
 
                                                 </select>
@@ -130,7 +126,7 @@
                                                     name="nombre"
                                                     id="nombre"
                                                     value="{{ old('nombre', $direction->nombre) }}"
-                                                    minlength="3"
+                                                    minlength="2"
                                                     maxlength="255"
                                                     required>
 

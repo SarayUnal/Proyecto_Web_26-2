@@ -124,7 +124,7 @@
                                                     name="nombre"
                                                     id="nombre"
                                                     value="{{ old('nombre') }}"
-                                                    minlength="3"
+                                                    minlength="2"
                                                     maxlength="255"
                                                     required>
 
