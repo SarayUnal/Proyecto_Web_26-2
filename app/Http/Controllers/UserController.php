@@ -29,18 +29,46 @@ class UserController extends Controller
     // Guardar un nuevo usuario
     public function store(Request $request)
     {
+        // Validar los datos recibidos del formulario
         $request->validate([
             'id_rol' => 'required|exists:roles,id',
+
             'login' => 'required|string|max:255|unique:users,login',
+
             'email' => 'required|email|max:255|unique:users,email',
+
             'password' => 'required|string|min:8|confirmed',
+
+        ], [
+            'id_rol.required' => 'Debe seleccionar un rol.',
+            'id_rol.exists' => 'El rol seleccionado no es válido.',
+
+            'login.required' => 'El login es obligatorio.',
+            'login.string' => 'El login debe ser un texto válido.',
+            'login.max' => 'El login no puede superar los 255 caracteres.',
+            'login.unique' => 'Este login ya está registrado.',
+
+            'email.required' => 'El correo electrónico es obligatorio.',
+            'email.email' => 'Ingrese un correo electrónico válido.',
+            'email.max' => 'El correo electrónico no puede superar los 255 caracteres.',
+            'email.unique' => 'Este correo electrónico ya está registrado.',
+
+            'password.required' => 'La contraseña es obligatoria.',
+            'password.string' => 'La contraseña debe ser un texto válido.',
+            'password.min' => 'La contraseña debe tener mínimo 8 caracteres.',
+            'password.confirmed' => 'Las contraseñas no coinciden.',
         ]);
 
+        // Crear el usuario
         $user = new User();
+
         $user->id_rol = $request->id_rol;
         $user->login = $request->login;
         $user->email = $request->email;
+
+        // Encriptar la contraseña antes de guardarla
         $user->password = Hash::make($request->password);
+
         $user->save();
 
         return redirect()->route('users.index')
@@ -66,25 +94,44 @@ class UserController extends Controller
     // Actualizar un usuario
     public function update(Request $request, User $user)
     {
+        // Validar los datos recibidos del formulario
         $request->validate([
             'id_rol' => 'required|exists:roles,id',
+
             'login' => [
                 'required',
                 'string',
                 'max:255',
                 Rule::unique('users', 'login')->ignore($user->id),
             ],
+
             'email' => [
                 'required',
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
+
+        ], [
+            'id_rol.required' => 'Debe seleccionar un rol.',
+            'id_rol.exists' => 'El rol seleccionado no es válido.',
+
+            'login.required' => 'El login es obligatorio.',
+            'login.string' => 'El login debe ser un texto válido.',
+            'login.max' => 'El login no puede superar los 255 caracteres.',
+            'login.unique' => 'Este login ya está registrado.',
+
+            'email.required' => 'El correo electrónico es obligatorio.',
+            'email.email' => 'Ingrese un correo electrónico válido.',
+            'email.max' => 'El correo electrónico no puede superar los 255 caracteres.',
+            'email.unique' => 'Este correo electrónico ya está registrado.',
         ]);
 
+        // Actualizar los datos del usuario
         $user->id_rol = $request->id_rol;
         $user->login = $request->login;
         $user->email = $request->email;
+
         $user->save();
 
         return redirect()->route('users.index')
