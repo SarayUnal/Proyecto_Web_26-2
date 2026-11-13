@@ -22,7 +22,7 @@
 
         <!-- Encabezado -->
         <div class="bg-white border-start border-5 rounded shadow-sm p-4 mb-4"
-             style="border-color: #781d2b !important;">
+            style="border-color: #781d2b !important;">
 
             <h1 class="h2 fw-bold mb-2" style="color: #781d2b;">
                 Editar profesor
@@ -102,11 +102,11 @@
 
                         </div>
 
-                        <!-- Segundo apellido -->
+                        <!-- Segundo nombre -->
                         <div class="col-12 col-md-6">
 
                             <label for="second_name" class="form-label">
-                                Segundo apellido
+                                Segundo nombre
                             </label>
 
                             <input
@@ -163,7 +163,7 @@
                         </button>
 
                         <a href="{{ route('teachers.index') }}"
-                           class="btn btn-outline-dark">
+                            class="btn btn-outline-dark">
                             Cancelar
                         </a>
 
