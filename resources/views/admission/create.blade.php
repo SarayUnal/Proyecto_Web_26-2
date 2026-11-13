@@ -44,7 +44,7 @@
 
             <div class="card-body p-4">
 
-                <!-- Mensajes de validación -->
+                <!-- Mensajes generales de validación -->
                 @if ($errors->any())
                     <div class="alert alert-danger">
                         <strong>Verifica los siguientes campos:</strong>
@@ -69,7 +69,7 @@
                         </label>
 
                         <select name="student_id" id="student_id"
-                            class="form-select" required>
+                            class="form-select @error('student_id') is-invalid @enderror" required>
 
                             <option value="">Seleccione un estudiante</option>
 
@@ -88,7 +88,7 @@
                         </select>
 
                         @error('student_id')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
 
                     </div>
@@ -110,12 +110,12 @@
                             </label>
 
                             <input type="text" name="school" id="school"
-                                class="form-control"
+                                class="form-control @error('school') is-invalid @enderror"
                                 maxlength="255"
                                 value="{{ old('school') }}">
 
                             @error('school')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
@@ -133,11 +133,11 @@
                                 max="500"
                                 name="saber11_score"
                                 id="saber11_score"
-                                class="form-control"
+                                class="form-control @error('saber11_score') is-invalid @enderror"
                                 value="{{ old('saber11_score') }}">
 
                             @error('saber11_score')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
@@ -228,10 +228,11 @@
                             </label>
 
                             <textarea name="oso_results" id="oso_results"
-                                class="form-control" rows="3">{{ old('oso_results') }}</textarea>
+                                class="form-control @error('oso_results') is-invalid @enderror"
+                                rows="3">{{ old('oso_results') }}</textarea>
 
                             @error('oso_results')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
@@ -244,10 +245,11 @@
                             </label>
 
                             <textarea name="mental_health" id="mental_health"
-                                class="form-control" rows="3">{{ old('mental_health') }}</textarea>
+                                class="form-control @error('mental_health') is-invalid @enderror"
+                                rows="3">{{ old('mental_health') }}</textarea>
 
                             @error('mental_health')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
@@ -260,10 +262,11 @@
                             </label>
 
                             <textarea name="physical_health" id="physical_health"
-                                class="form-control" rows="3">{{ old('physical_health') }}</textarea>
+                                class="form-control @error('physical_health') is-invalid @enderror"
+                                rows="3">{{ old('physical_health') }}</textarea>
 
                             @error('physical_health')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
@@ -275,7 +278,8 @@
                                 Discapacidad
                             </label>
 
-                            <select name="disability" id="disability" class="form-select">
+                            <select name="disability" id="disability"
+                                class="form-select @error('disability') is-invalid @enderror">
 
                                 <option value="">Seleccione una opción</option>
 
@@ -314,7 +318,7 @@
                             </select>
 
                             @error('disability')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
@@ -327,10 +331,11 @@
                             </label>
 
                             <textarea name="pathologies" id="pathologies"
-                                class="form-control" rows="3">{{ old('pathologies') }}</textarea>
+                                class="form-control @error('pathologies') is-invalid @enderror"
+                                rows="3">{{ old('pathologies') }}</textarea>
 
                             @error('pathologies')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
@@ -345,12 +350,12 @@
                             <input type="date"
                                 name="pathologies_registration_date"
                                 id="pathologies_registration_date"
-                                class="form-control"
+                                class="form-control @error('pathologies_registration_date') is-invalid @enderror"
                                 max="{{ now()->format('Y-m-d') }}"
                                 value="{{ old('pathologies_registration_date') }}">
 
                             @error('pathologies_registration_date')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
@@ -363,10 +368,11 @@
                             </label>
 
                             <textarea name="formal_hobby" id="formal_hobby"
-                                class="form-control" rows="3">{{ old('formal_hobby') }}</textarea>
+                                class="form-control @error('formal_hobby') is-invalid @enderror"
+                                rows="3">{{ old('formal_hobby') }}</textarea>
 
                             @error('formal_hobby')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
@@ -392,12 +398,12 @@
                             <input type="date"
                                 name="saberpro_date"
                                 id="saberpro_date"
-                                class="form-control"
+                                class="form-control @error('saberpro_date') is-invalid @enderror"
                                 max="{{ now()->format('Y-m-d') }}"
                                 value="{{ old('saberpro_date') }}">
 
                             @error('saberpro_date')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
@@ -410,10 +416,11 @@
                             </label>
 
                             <textarea name="saberpro_results" id="saberpro_results"
-                                class="form-control" rows="3">{{ old('saberpro_results') }}</textarea>
+                                class="form-control @error('saberpro_results') is-invalid @enderror"
+                                rows="3">{{ old('saberpro_results') }}</textarea>
 
                             @error('saberpro_results')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
