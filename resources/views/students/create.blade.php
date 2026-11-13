@@ -150,7 +150,11 @@
                                         <input type="date" name="fecha_nacimiento"
                                                id="fecha_nacimiento" class="form-control"
                                                value="{{ old('fecha_nacimiento') }}"
-                                               max="{{ date('Y-m-d') }}" required>
+                                               max="{{ $fechaMaxima }}" required>
+
+                                        <small class="text-secondary">
+                                            El estudiante debe tener mínimo 15 años.
+                                        </small>
 
                                         @error('fecha_nacimiento')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -163,9 +167,16 @@
                                             Sexo legal:
                                         </label>
 
-                                        <input type="text" name="sexo" id="sexo"
-                                               class="form-control" minlength="2" maxlength="255"
-                                               value="{{ old('sexo') }}" required>
+                                        <select name="sexo" id="sexo" class="form-select" required>
+                                            <option value="">Seleccione una opción</option>
+
+                                            @foreach ($sexos as $sexo)
+                                                <option value="{{ $sexo }}"
+                                                    {{ old('sexo') == $sexo ? 'selected' : '' }}>
+                                                    {{ $sexo }}
+                                                </option>
+                                            @endforeach
+                                        </select>
 
                                         @error('sexo')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -178,9 +189,16 @@
                                             Género:
                                         </label>
 
-                                        <input type="text" name="genero" id="genero"
-                                               class="form-control" maxlength="255"
-                                               value="{{ old('genero') }}">
+                                        <select name="genero" id="genero" class="form-select">
+                                            <option value="">Seleccione una opción</option>
+
+                                            @foreach ($generos as $genero)
+                                                <option value="{{ $genero }}"
+                                                    {{ old('genero') == $genero ? 'selected' : '' }}>
+                                                    {{ $genero }}
+                                                </option>
+                                            @endforeach
+                                        </select>
 
                                         @error('genero')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -228,7 +246,7 @@
                                         </label>
 
                                         <input type="number" name="PBM" id="PBM"
-                                               class="form-control" min="0" step="0.01"
+                                               class="form-control" min="0" max="100" step="0.01"
                                                value="{{ old('PBM') }}">
 
                                         @error('PBM')
@@ -287,11 +305,6 @@
                                                 Traslado
                                             </option>
 
-                                            <option value="Otro"
-                                                {{ old('acceso') == 'Otro' ? 'selected' : '' }}>
-                                                Otro
-                                            </option>
-
                                         </select>
 
                                         @error('acceso')
@@ -310,60 +323,12 @@
 
                                             <option value="">Seleccione una opción</option>
 
-                                            <option value="PAES – INDÍGENA"
-                                                {{ old('subacceso') == 'PAES – INDÍGENA' ? 'selected' : '' }}>
-                                                PAES – INDÍGENA
-                                            </option>
-
-                                            <option value="PAES - MEJOR BACHILLER"
-                                                {{ old('subacceso') == 'PAES - MEJOR BACHILLER' ? 'selected' : '' }}>
-                                                PAES - MEJOR BACHILLER
-                                            </option>
-
-                                            <option value="PAES – MUNICIPIO"
-                                                {{ old('subacceso') == 'PAES – MUNICIPIO' ? 'selected' : '' }}>
-                                                PAES – MUNICIPIO
-                                            </option>
-
-                                            <option value="PAES - POBLACIÓN NEGRA, AFROCOLOMBIANA, PALENQUERA Y RAIZAL"
-                                                {{ old('subacceso') == 'PAES - POBLACIÓN NEGRA, AFROCOLOMBIANA, PALENQUERA Y RAIZAL' ? 'selected' : '' }}>
-                                                PAES - POBLACIÓN NEGRA, AFROCOLOMBIANA, PALENQUERA Y RAIZAL
-                                            </option>
-
-                                            <option value="PAET – MANIZALES"
-                                                {{ old('subacceso') == 'PAET – MANIZALES' ? 'selected' : '' }}>
-                                                PAET – MANIZALES
-                                            </option>
-
-                                            <option value="PEAMA – AMAZONÍA"
-                                                {{ old('subacceso') == 'PEAMA – AMAZONÍA' ? 'selected' : '' }}>
-                                                PEAMA – AMAZONÍA
-                                            </option>
-
-                                            <option value="PEAMA – ORINOQUÍA"
-                                                {{ old('subacceso') == 'PEAMA – ORINOQUÍA' ? 'selected' : '' }}>
-                                                PEAMA – ORINOQUÍA
-                                            </option>
-
-                                            <option value="PEAMA - TUMACO"
-                                                {{ old('subacceso') == 'PEAMA - TUMACO' ? 'selected' : '' }}>
-                                                PEAMA - TUMACO
-                                            </option>
-
-                                            <option value="REGULAR DE PREGRADO"
-                                                {{ old('subacceso') == 'REGULAR DE PREGRADO' ? 'selected' : '' }}>
-                                                REGULAR DE PREGRADO
-                                            </option>
-
-                                            <option value="VÍCTIMAS DEL CONFLICTO ARMADO"
-                                                {{ old('subacceso') == 'VÍCTIMAS DEL CONFLICTO ARMADO' ? 'selected' : '' }}>
-                                                VÍCTIMAS DEL CONFLICTO ARMADO
-                                            </option>
-
-                                            <option value="No aplica"
-                                                {{ old('subacceso') == 'No aplica' ? 'selected' : '' }}>
-                                                No aplica
-                                            </option>
+                                            @foreach ($subaccesos as $subacceso)
+                                                <option value="{{ $subacceso }}"
+                                                    {{ old('subacceso') == $subacceso ? 'selected' : '' }}>
+                                                    {{ $subacceso }}
+                                                </option>
+                                            @endforeach
 
                                         </select>
 

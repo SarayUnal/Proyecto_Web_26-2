@@ -134,7 +134,7 @@
 
                                         <input type="text" name="segundo_apellido"
                                                id="segundo_apellido" class="form-control"
-                                               minlength="2" maxlength="255"
+                                               maxlength="255"
                                                value="{{ old('segundo_apellido', $student->segundo_apellido) }}">
 
                                         @error('segundo_apellido')
@@ -150,9 +150,13 @@
 
                                         <input type="date" name="fecha_nacimiento"
                                                id="fecha_nacimiento" class="form-control"
-                                               max="{{ date('Y-m-d') }}"
+                                               max="{{ $fechaMaxima }}"
                                                value="{{ old('fecha_nacimiento', $student->fecha_nacimiento ? \Carbon\Carbon::parse($student->fecha_nacimiento)->format('Y-m-d') : '') }}"
                                                required>
+
+                                        <small class="text-secondary">
+                                            El estudiante debe tener mínimo 15 años.
+                                        </small>
 
                                         @error('fecha_nacimiento')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -163,11 +167,16 @@
                                     <div class="mb-3">
                                         <label for="sexo" class="form-label">Sexo legal:</label>
 
-                                        <input type="text" name="sexo" id="sexo"
-                                               class="form-control"
-                                               minlength="2" maxlength="255"
-                                               value="{{ old('sexo', $student->sexo) }}"
-                                               required>
+                                        <select name="sexo" id="sexo" class="form-select" required>
+                                            <option value="">Seleccione una opción</option>
+
+                                            @foreach ($sexos as $sexo)
+                                                <option value="{{ $sexo }}"
+                                                    {{ old('sexo', $student->sexo) == $sexo ? 'selected' : '' }}>
+                                                    {{ $sexo }}
+                                                </option>
+                                            @endforeach
+                                        </select>
 
                                         @error('sexo')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -178,10 +187,16 @@
                                     <div class="mb-3">
                                         <label for="genero" class="form-label">Género:</label>
 
-                                        <input type="text" name="genero" id="genero"
-                                               class="form-control"
-                                               minlength="2" maxlength="255"
-                                               value="{{ old('genero', $student->genero) }}">
+                                        <select name="genero" id="genero" class="form-select">
+                                            <option value="">Seleccione una opción</option>
+
+                                            @foreach ($generos as $genero)
+                                                <option value="{{ $genero }}"
+                                                    {{ old('genero', $student->genero) == $genero ? 'selected' : '' }}>
+                                                    {{ $genero }}
+                                                </option>
+                                            @endforeach
+                                        </select>
 
                                         @error('genero')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -211,7 +226,7 @@
                                         <input type="email" name="correo" id="correo"
                                                class="form-control"
                                                maxlength="255"
-                                               value="{{ old('correo', $student->user->email) }}"
+                                               value="{{ old('correo', $student->user->email ?? '') }}"
                                                required>
 
                                         @error('correo')
@@ -226,7 +241,7 @@
                                         <input type="text" name="login" id="login"
                                                class="form-control"
                                                minlength="2" maxlength="255"
-                                               value="{{ old('login', $student->user->login) }}"
+                                               value="{{ old('login', $student->user->login ?? '') }}"
                                                required>
 
                                         @error('login')
@@ -234,28 +249,30 @@
                                         @enderror
                                     </div>
 
-                                    <!-- Estado -->
-                                    <div class="mb-3">
-                                        <label for="estado" class="form-label">Estado:</label>
+                                    <!-- Estado: solo visible para Dirección -->
+                                    @if ($esDireccion)
+                                        <div class="mb-3">
+                                            <label for="estado" class="form-label">Estado:</label>
 
-                                        <select name="estado" id="estado" class="form-select" required>
+                                            <select name="estado" id="estado" class="form-select" required>
 
-                                            <option value="Activo"
-                                                {{ old('estado', $student->estado) == 'Activo' ? 'selected' : '' }}>
-                                                Activo
-                                            </option>
+                                                <option value="Activo"
+                                                    {{ old('estado', $student->estado) == 'Activo' ? 'selected' : '' }}>
+                                                    Activo
+                                                </option>
 
-                                            <option value="Inactivo"
-                                                {{ old('estado', $student->estado) == 'Inactivo' ? 'selected' : '' }}>
-                                                Inactivo
-                                            </option>
+                                                <option value="Inactivo"
+                                                    {{ old('estado', $student->estado) == 'Inactivo' ? 'selected' : '' }}>
+                                                    Inactivo
+                                                </option>
 
-                                        </select>
+                                            </select>
 
-                                        @error('estado')
-                                            <div class="text-danger small">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+                                            @error('estado')
+                                                <div class="text-danger small">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    @endif
 
                                     <!-- Estrato -->
                                     <div class="mb-3">
@@ -277,7 +294,7 @@
 
                                         <input type="number" name="PBM" id="PBM"
                                                class="form-control"
-                                               min="0" step="0.01"
+                                               min="0" max="100" step="0.01"
                                                value="{{ old('PBM', $student->PBM) }}">
 
                                         @error('PBM')
@@ -331,11 +348,6 @@
                                                 Traslado
                                             </option>
 
-                                            <option value="Otro"
-                                                {{ old('acceso', $student->acceso) == 'Otro' ? 'selected' : '' }}>
-                                                Otro
-                                            </option>
-
                                         </select>
 
                                         @error('acceso')
@@ -351,60 +363,12 @@
 
                                             <option value="">Seleccione una opción</option>
 
-                                            <option value="PAES – INDÍGENA"
-                                                {{ old('subacceso', $student->subacceso) == 'PAES – INDÍGENA' ? 'selected' : '' }}>
-                                                PAES – INDÍGENA
-                                            </option>
-
-                                            <option value="PAES - MEJOR BACHILLER"
-                                                {{ old('subacceso', $student->subacceso) == 'PAES - MEJOR BACHILLER' ? 'selected' : '' }}>
-                                                PAES - MEJOR BACHILLER
-                                            </option>
-
-                                            <option value="PAES – MUNICIPIO"
-                                                {{ old('subacceso', $student->subacceso) == 'PAES – MUNICIPIO' ? 'selected' : '' }}>
-                                                PAES – MUNICIPIO
-                                            </option>
-
-                                            <option value="PAES - POBLACIÓN NEGRA, AFROCOLOMBIANA, PALENQUERA Y RAIZAL"
-                                                {{ old('subacceso', $student->subacceso) == 'PAES - POBLACIÓN NEGRA, AFROCOLOMBIANA, PALENQUERA Y RAIZAL' ? 'selected' : '' }}>
-                                                PAES - POBLACIÓN NEGRA, AFROCOLOMBIANA, PALENQUERA Y RAIZAL
-                                            </option>
-
-                                            <option value="PAET – MANIZALES"
-                                                {{ old('subacceso', $student->subacceso) == 'PAET – MANIZALES' ? 'selected' : '' }}>
-                                                PAET – MANIZALES
-                                            </option>
-
-                                            <option value="PEAMA – AMAZONÍA"
-                                                {{ old('subacceso', $student->subacceso) == 'PEAMA – AMAZONÍA' ? 'selected' : '' }}>
-                                                PEAMA – AMAZONÍA
-                                            </option>
-
-                                            <option value="PEAMA – ORINOQUÍA"
-                                                {{ old('subacceso', $student->subacceso) == 'PEAMA – ORINOQUÍA' ? 'selected' : '' }}>
-                                                PEAMA – ORINOQUÍA
-                                            </option>
-
-                                            <option value="PEAMA - TUMACO"
-                                                {{ old('subacceso', $student->subacceso) == 'PEAMA - TUMACO' ? 'selected' : '' }}>
-                                                PEAMA - TUMACO
-                                            </option>
-
-                                            <option value="REGULAR DE PREGRADO"
-                                                {{ old('subacceso', $student->subacceso) == 'REGULAR DE PREGRADO' ? 'selected' : '' }}>
-                                                REGULAR DE PREGRADO
-                                            </option>
-
-                                            <option value="VÍCTIMAS DEL CONFLICTO ARMADO"
-                                                {{ old('subacceso', $student->subacceso) == 'VÍCTIMAS DEL CONFLICTO ARMADO' ? 'selected' : '' }}>
-                                                VÍCTIMAS DEL CONFLICTO ARMADO
-                                            </option>
-
-                                            <option value="No aplica"
-                                                {{ old('subacceso', $student->subacceso) == 'No aplica' ? 'selected' : '' }}>
-                                                No aplica
-                                            </option>
+                                            @foreach ($subaccesos as $subacceso)
+                                                <option value="{{ $subacceso }}"
+                                                    {{ old('subacceso', $student->subacceso) == $subacceso ? 'selected' : '' }}>
+                                                    {{ $subacceso }}
+                                                </option>
+                                            @endforeach
 
                                         </select>
 
