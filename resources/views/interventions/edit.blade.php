@@ -61,13 +61,13 @@
                                 type="date"
                                 name="fecha"
                                 id="fecha"
-                                class="form-control"
+                                class="form-control @error('fecha') is-invalid @enderror"
                                 value="{{ old('fecha', \Carbon\Carbon::parse($intervention->fecha)->format('Y-m-d')) }}"
                                 max="{{ date('Y-m-d') }}"
                                 required>
 
                             @error('fecha')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -78,7 +78,7 @@
                             <select
                                 name="teacher_id"
                                 id="teacher_id"
-                                class="form-select"
+                                class="form-select @error('teacher_id') is-invalid @enderror"
                                 required>
 
                                 <option value="">Seleccione un profesor</option>
@@ -98,7 +98,7 @@
                             </select>
 
                             @error('teacher_id')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -109,7 +109,7 @@
                             <select
                                 name="student_id"
                                 id="student_id"
-                                class="form-select"
+                                class="form-select @error('student_id') is-invalid @enderror"
                                 required>
 
                                 <option value="">Seleccione un estudiante</option>
@@ -129,7 +129,7 @@
                             </select>
 
                             @error('student_id')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -142,13 +142,13 @@
                             <textarea
                                 name="observacion_profesor"
                                 id="observacion_profesor"
-                                class="form-control"
+                                class="form-control @error('observacion_profesor') is-invalid @enderror"
                                 rows="3"
-                                maxlength="2000"
+                                maxlength="5000"
                                 placeholder="Ingrese las observaciones de la intervención">{{ old('observacion_profesor', $intervention->observacion_profesor) }}</textarea>
 
                             @error('observacion_profesor')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -161,9 +161,9 @@
                             <textarea
                                 name="observacion_estudiante"
                                 id="observacion_estudiante"
-                                class="form-control"
+                                class="form-control @error('observacion_estudiante') is-invalid @enderror"
                                 rows="3"
-                                maxlength="2000"
+                                maxlength="5000"
                                 placeholder="Ingrese las observaciones del estudiante">{{ old('observacion_estudiante', $intervention->observacion_estudiante) }}</textarea>
 
                             <div class="form-text">
@@ -171,7 +171,7 @@
                             </div>
 
                             @error('observacion_estudiante')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 

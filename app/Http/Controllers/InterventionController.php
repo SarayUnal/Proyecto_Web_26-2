@@ -33,8 +33,23 @@ class InterventionController extends Controller
             'student_id' => 'required|exists:students,id',
             'teacher_id' => 'required|exists:teachers,id',
             'fecha' => 'required|date',
-            'observacion_profesor' => 'nullable|string',
-            'observacion_estudiante' => 'nullable|string',
+            'observacion_profesor' => 'nullable|string|max:5000',
+            'observacion_estudiante' => 'nullable|string|max:5000',
+        ], [
+            'student_id.required' => 'Debes seleccionar un estudiante.',
+            'student_id.exists' => 'El estudiante seleccionado no existe.',
+
+            'teacher_id.required' => 'Debes seleccionar el profesor que registra la intervención.',
+            'teacher_id.exists' => 'El profesor seleccionado no existe.',
+
+            'fecha.required' => 'La fecha de la intervención es obligatoria.',
+            'fecha.date' => 'Debes ingresar una fecha válida.',
+
+            'observacion_profesor.string' => 'La observación del profesor debe ser texto.',
+            'observacion_profesor.max' => 'La observación del profesor no puede superar los 5000 caracteres.',
+
+            'observacion_estudiante.string' => 'La observación del estudiante debe ser texto.',
+            'observacion_estudiante.max' => 'La observación del estudiante no puede superar los 5000 caracteres.',
         ]);
 
         Intervention::create($validated);
@@ -76,8 +91,23 @@ class InterventionController extends Controller
             'student_id' => 'required|exists:students,id',
             'teacher_id' => 'required|exists:teachers,id',
             'fecha' => 'required|date',
-            'observacion_profesor' => 'nullable|string',
-            'observacion_estudiante' => 'nullable|string',
+            'observacion_profesor' => 'nullable|string|max:5000',
+            'observacion_estudiante' => 'nullable|string|max:5000',
+        ], [
+            'student_id.required' => 'Debes seleccionar un estudiante.',
+            'student_id.exists' => 'El estudiante seleccionado no existe.',
+
+            'teacher_id.required' => 'Debes seleccionar el profesor que registra la intervención.',
+            'teacher_id.exists' => 'El profesor seleccionado no existe.',
+
+            'fecha.required' => 'La fecha de la intervención es obligatoria.',
+            'fecha.date' => 'Debes ingresar una fecha válida.',
+
+            'observacion_profesor.string' => 'La observación del profesor debe ser texto.',
+            'observacion_profesor.max' => 'La observación del profesor no puede superar los 5000 caracteres.',
+
+            'observacion_estudiante.string' => 'La observación del estudiante debe ser texto.',
+            'observacion_estudiante.max' => 'La observación del estudiante no puede superar los 5000 caracteres.',
         ]);
 
         $intervention->update($validated);
