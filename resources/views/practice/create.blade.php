@@ -27,7 +27,7 @@
             </p>
         </div>
 
-        <!-- Errores de validación -->
+        <!-- Errores generales -->
         @if ($errors->any())
             <div class="alert alert-danger">
                 <strong>Revisa los siguientes campos:</strong>
@@ -58,7 +58,11 @@
                         <div class="col-md-6 mb-3">
                             <label for="student_id" class="form-label">Estudiante</label>
 
-                            <select name="student_id" id="student_id" class="form-select" required>
+                            <select
+                                name="student_id"
+                                id="student_id"
+                                class="form-select @error('student_id') is-invalid @enderror"
+                                required>
 
                                 <option value="">Seleccione un estudiante</option>
 
@@ -76,7 +80,7 @@
                             </select>
 
                             @error('student_id')
-                                <div class="text-danger small">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -88,14 +92,14 @@
                                 type="text"
                                 name="empresa"
                                 id="empresa"
-                                class="form-control"
-                                minlength="3"
+                                class="form-control @error('empresa') is-invalid @enderror"
+                                minlength="2"
                                 maxlength="255"
                                 value="{{ old('empresa') }}"
                                 required>
 
                             @error('empresa')
-                                <div class="text-danger small">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -103,7 +107,11 @@
                         <div class="col-md-6 mb-3">
                             <label for="teacher_id" class="form-label">Profesor asesor</label>
 
-                            <select name="teacher_id" id="teacher_id" class="form-select" required>
+                            <select
+                                name="teacher_id"
+                                id="teacher_id"
+                                class="form-select @error('teacher_id') is-invalid @enderror"
+                                required>
 
                                 <option value="">Seleccione un profesor</option>
 
@@ -121,7 +129,7 @@
                             </select>
 
                             @error('teacher_id')
-                                <div class="text-danger small">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -133,15 +141,14 @@
                                 type="text"
                                 name="periodo"
                                 id="periodo"
-                                class="form-control"
+                                class="form-control @error('periodo') is-invalid @enderror"
                                 placeholder="Ejemplo: 2026-1"
-                                minlength="6"
-                                maxlength="6"
+                                maxlength="50"
                                 value="{{ old('periodo') }}"
                                 required>
 
                             @error('periodo')
-                                <div class="text-danger small">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -169,13 +176,13 @@
                                 type="text"
                                 name="jefe_inmediato"
                                 id="jefe_inmediato"
-                                class="form-control"
-                                minlength="3"
+                                class="form-control @error('jefe_inmediato') is-invalid @enderror"
+                                minlength="2"
                                 maxlength="255"
                                 value="{{ old('jefe_inmediato') }}">
 
                             @error('jefe_inmediato')
-                                <div class="text-danger small">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -186,28 +193,30 @@
                             <textarea
                                 name="actividades"
                                 id="actividades"
-                                class="form-control"
+                                class="form-control @error('actividades') is-invalid @enderror"
                                 rows="6"
-                                maxlength="2000">{{ old('actividades') }}</textarea>
+                                maxlength="5000">{{ old('actividades') }}</textarea>
 
                             @error('actividades')
-                                <div class="text-danger small">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <!-- Observaciones -->
                         <div class="col-md-12 mb-3">
-                            <label for="observaciones" class="form-label">Observaciones</label>
+                            <label for="observaciones" class="form-label">
+                                Observaciones dadas por el jefe y el asesor
+                            </label>
 
                             <textarea
                                 name="observaciones"
                                 id="observaciones"
-                                class="form-control"
+                                class="form-control @error('observaciones') is-invalid @enderror"
                                 rows="5"
-                                maxlength="2000">{{ old('observaciones') }}</textarea>
+                                maxlength="5000">{{ old('observaciones') }}</textarea>
 
                             @error('observaciones')
-                                <div class="text-danger small">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
