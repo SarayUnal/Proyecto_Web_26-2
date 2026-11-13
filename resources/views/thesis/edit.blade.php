@@ -29,7 +29,7 @@
             @csrf
             @method('PUT')
 
-            <!-- Mensajes de error -->
+            <!-- Mostrar errores generales -->
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <strong>Verifica los siguientes campos:</strong>
@@ -55,26 +55,24 @@
                     <div class="mb-3">
                         <label class="form-label" for="student_id">Estudiante</label>
 
-                        <select name="student_id" id="student_id" class="form-select" required>
+                        <select name="student_id" id="student_id"
+                            class="form-select @error('student_id') is-invalid @enderror" required>
 
                             <option value="">Seleccione un estudiante</option>
 
                             @foreach($students as $student)
-                                <option
-                                    value="{{ $student->id }}"
+                                <option value="{{ $student->id }}"
                                     {{ old('student_id', $thesis->student_id) == $student->id ? 'selected' : '' }}>
-
                                     {{ $student->nombre }}
                                     {{ $student->primer_apellido }}
                                     {{ $student->segundo_apellido }}
-
                                 </option>
                             @endforeach
 
                         </select>
 
                         @error('student_id')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -82,7 +80,8 @@
                     <div class="mb-3">
                         <label class="form-label" for="modalidad">Modalidad</label>
 
-                        <select name="modalidad" id="modalidad" class="form-select" required>
+                        <select name="modalidad" id="modalidad"
+                            class="form-select @error('modalidad') is-invalid @enderror" required>
 
                             <option value="">Seleccione una modalidad</option>
 
@@ -109,7 +108,7 @@
                         </select>
 
                         @error('modalidad')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -117,7 +116,8 @@
                     <div class="mb-3">
                         <label class="form-label" for="estado">Estado</label>
 
-                        <select name="estado" id="estado" class="form-select" required>
+                        <select name="estado" id="estado"
+                            class="form-select @error('estado') is-invalid @enderror">
 
                             <option value="">Seleccione un estado</option>
 
@@ -149,7 +149,7 @@
                         </select>
 
                         @error('estado')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -157,19 +157,14 @@
                     <div class="mb-3">
                         <label class="form-label" for="titulo">Título</label>
 
-                        <input
-                            type="text"
-                            name="titulo"
-                            id="titulo"
-                            class="form-control"
+                        <input type="text" name="titulo" id="titulo"
+                            class="form-control @error('titulo') is-invalid @enderror"
                             value="{{ old('titulo', $thesis->titulo) }}"
                             placeholder="Ingrese el título del trabajo de grado"
-                            minlength="3"
-                            maxlength="255"
-                            required>
+                            minlength="3" maxlength="255" required>
 
                         @error('titulo')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -179,16 +174,13 @@
                             Fecha de aprobación de la propuesta
                         </label>
 
-                        <input
-                            type="date"
-                            name="fecha_aprobacion"
-                            id="fecha_aprobacion"
-                            class="form-control"
+                        <input type="date" name="fecha_aprobacion" id="fecha_aprobacion"
+                            class="form-control @error('fecha_aprobacion') is-invalid @enderror"
                             value="{{ old('fecha_aprobacion', $thesis->fecha_aprobacion ? \Carbon\Carbon::parse($thesis->fecha_aprobacion)->format('Y-m-d') : '') }}"
-                            max="{{ date('Y-m-d') }}">
+                            max="{{ date('Y-m-d') }}" required>
 
                         @error('fecha_aprobacion')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -208,26 +200,24 @@
                     <div class="mb-3">
                         <label class="form-label" for="director_id">Director</label>
 
-                        <select name="director_id" id="director_id" class="form-select" required>
+                        <select name="director_id" id="director_id"
+                            class="form-select @error('director_id') is-invalid @enderror">
 
                             <option value="">Seleccione un director</option>
 
                             @foreach($teachers as $teacher)
-                                <option
-                                    value="{{ $teacher->id }}"
+                                <option value="{{ $teacher->id }}"
                                     {{ old('director_id', $thesis->director_id) == $teacher->id ? 'selected' : '' }}>
-
                                     {{ $teacher->first_name }}
                                     {{ $teacher->last_name }}
                                     {{ $teacher->second_name }}
-
                                 </option>
                             @endforeach
 
                         </select>
 
                         @error('director_id')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -237,26 +227,24 @@
                             Codirector (opcional)
                         </label>
 
-                        <select name="co_director_id" id="co_director_id" class="form-select">
+                        <select name="co_director_id" id="co_director_id"
+                            class="form-select @error('co_director_id') is-invalid @enderror">
 
                             <option value="">Sin codirector</option>
 
                             @foreach($teachers as $teacher)
-                                <option
-                                    value="{{ $teacher->id }}"
+                                <option value="{{ $teacher->id }}"
                                     {{ old('co_director_id', $thesis->co_director_id) == $teacher->id ? 'selected' : '' }}>
-
                                     {{ $teacher->first_name }}
                                     {{ $teacher->last_name }}
                                     {{ $teacher->second_name }}
-
                                 </option>
                             @endforeach
 
                         </select>
 
                         @error('co_director_id')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -264,17 +252,14 @@
                     <div class="mb-3">
                         <label class="form-label" for="periodo">Periodo cursado</label>
 
-                        <input
-                            type="text"
-                            name="periodo"
-                            id="periodo"
-                            class="form-control"
+                        <input type="text" name="periodo" id="periodo"
+                            class="form-control @error('periodo') is-invalid @enderror"
                             value="{{ old('periodo', $thesis->periodo) }}"
                             placeholder="Ejemplo: 2026-1"
                             maxlength="6">
 
                         @error('periodo')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -282,17 +267,14 @@
                     <div class="mb-3">
                         <label class="form-label" for="repositorio">Enlace al repositorio</label>
 
-                        <input
-                            type="url"
-                            name="repositorio"
-                            id="repositorio"
-                            class="form-control"
+                        <input type="url" name="repositorio" id="repositorio"
+                            class="form-control @error('repositorio') is-invalid @enderror"
                             value="{{ old('repositorio', $thesis->repositorio) }}"
-                            maxlength="2048"
+                            maxlength="2000"
                             placeholder="https://...">
 
                         @error('repositorio')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -312,17 +294,14 @@
                     <div class="mb-3">
                         <label class="form-label" for="posgrado">Posgrado</label>
 
-                        <input
-                            type="text"
-                            name="posgrado"
-                            id="posgrado"
-                            class="form-control"
+                        <input type="text" name="posgrado" id="posgrado"
+                            class="form-control @error('posgrado') is-invalid @enderror"
                             value="{{ old('posgrado', $thesis->posgrado) }}"
                             placeholder="Nombre del posgrado"
                             maxlength="255">
 
                         @error('posgrado')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -332,17 +311,14 @@
                             Periodo al que fue admitido
                         </label>
 
-                        <input
-                            type="text"
-                            name="periodo_admision"
-                            id="periodo_admision"
-                            class="form-control"
+                        <input type="text" name="periodo_admision" id="periodo_admision"
+                            class="form-control @error('periodo_admision') is-invalid @enderror"
                             value="{{ old('periodo_admision', $thesis->periodo_admision) }}"
                             placeholder="Ejemplo: 2026-1"
                             maxlength="6">
 
                         @error('periodo_admision')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
@@ -352,17 +328,13 @@
                             Cantidad de créditos cursados
                         </label>
 
-                        <input
-                            type="number"
-                            name="creditos_cursados"
-                            id="creditos_cursados"
-                            class="form-control"
-                            min="0"
-                            step="1"
+                        <input type="number" name="creditos_cursados" id="creditos_cursados"
+                            class="form-control @error('creditos_cursados') is-invalid @enderror"
+                            min="0" step="1"
                             value="{{ old('creditos_cursados', $thesis->creditos_cursados) }}">
 
                         @error('creditos_cursados')
-                            <div class="text-danger">{{ $message }}</div>
+                            <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
