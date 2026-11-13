@@ -57,6 +57,7 @@
                                     <form action="{{ route('roles.store') }}" method="POST">
                                         @csrf
 
+                                        <!-- Nombre del rol -->
                                         <div class="form-group row align-items-center">
 
                                             <label class="col-12 col-md-3 col-form-label font-weight-bold"
@@ -73,7 +74,7 @@
                                                     name="nombre"
                                                     value="{{ old('nombre') }}"
                                                     minlength="3"
-                                                    maxlength="100"
+                                                    maxlength="255"
                                                     required
                                                     autofocus
                                                 >
@@ -85,6 +86,7 @@
                                             </div>
                                         </div>
 
+                                        <!-- Botones -->
                                         <div class="row">
 
                                             <div class="col-12 col-md-9 offset-md-3">

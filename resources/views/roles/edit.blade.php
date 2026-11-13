@@ -58,6 +58,7 @@
                                         @csrf
                                         @method('PUT')
 
+                                        <!-- Nombre del rol -->
                                         <div class="form-group row align-items-center">
 
                                             <label class="col-12 col-md-3 col-form-label font-weight-bold"
@@ -86,6 +87,7 @@
                                             </div>
                                         </div>
 
+                                        <!-- Botones -->
                                         <div class="row">
 
                                             <div class="col-12 col-md-9 offset-md-3">
