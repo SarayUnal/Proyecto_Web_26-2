@@ -26,6 +26,19 @@
             </p>
         </div>
 
+        <!-- Errores generales -->
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <strong>Revisa los siguientes campos:</strong>
+
+                <ul class="mb-0 mt-2">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('requests.store') }}" method="POST">
             @csrf
 
@@ -44,7 +57,12 @@
                         <div class="col-md-6 mb-3">
                             <label for="student_id" class="form-label">Estudiante</label>
 
-                            <select name="student_id" id="student_id" class="form-select" required>
+                            <select
+                                name="student_id"
+                                id="student_id"
+                                class="form-select @error('student_id') is-invalid @enderror"
+                                required>
+
                                 <option value="">Seleccione un estudiante</option>
 
                                 @foreach ($students as $student)
@@ -55,10 +73,11 @@
                                         {{ $student->segundo_apellido }}
                                     </option>
                                 @endforeach
+
                             </select>
 
                             @error('student_id')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -66,7 +85,12 @@
                         <div class="col-md-6 mb-3">
                             <label for="tipo" class="form-label">Tipo de solicitud</label>
 
-                            <select name="tipo" id="tipo" class="form-select" required>
+                            <select
+                                name="tipo"
+                                id="tipo"
+                                class="form-select @error('tipo') is-invalid @enderror"
+                                required>
+
                                 <option value="">Seleccione el tipo de solicitud</option>
 
                                 <option value="Carga mínima" {{ old('tipo') == 'Carga mínima' ? 'selected' : '' }}>
@@ -104,23 +128,32 @@
                                 <option value="Cancelación de periodo académico" {{ old('tipo') == 'Cancelación de periodo académico' ? 'selected' : '' }}>
                                     Cancelación de periodo académico
                                 </option>
+
                             </select>
 
                             @error('tipo')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <!-- Descripción -->
                         <div class="col-md-12 mb-3">
-                            <label for="descripcion" class="form-label">Descripción de la solicitud</label>
+                            <label for="descripcion" class="form-label">
+                                Descripción de la solicitud
+                            </label>
 
-                            <textarea name="descripcion" id="descripcion" class="form-control" rows="5"
+                            <textarea
+                                name="descripcion"
+                                id="descripcion"
+                                class="form-control @error('descripcion') is-invalid @enderror"
+                                rows="5"
                                 placeholder="Describa detalladamente la solicitud"
-                                minlength="10" maxlength="2000" required>{{ old('descripcion') }}</textarea>
+                                minlength="10"
+                                maxlength="5000"
+                                required>{{ old('descripcion') }}</textarea>
 
                             @error('descripcion')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -128,17 +161,21 @@
                         <div class="col-md-12 mb-3">
                             <label for="soportes" class="form-label">Soportes</label>
 
-                            <input type="text" name="soportes" id="soportes" class="form-control"
+                            <input
+                                type="text"
+                                name="soportes"
+                                id="soportes"
+                                class="form-control @error('soportes') is-invalid @enderror"
                                 value="{{ old('soportes') }}"
                                 placeholder="Describa los soportes relacionados con la solicitud"
-                                maxlength="1000">
+                                maxlength="255">
 
                             <div class="form-text">
                                 Por ahora puede escribir una descripción o referencia de los soportes.
                             </div>
 
                             @error('soportes')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -163,12 +200,16 @@
                                 Recomendaciones o decisiones
                             </label>
 
-                            <textarea name="decision" id="decision" class="form-control" rows="4"
+                            <textarea
+                                name="decision"
+                                id="decision"
+                                class="form-control @error('decision') is-invalid @enderror"
+                                rows="4"
                                 placeholder="Registre las recomendaciones o decisiones"
-                                maxlength="2000">{{ old('decision') }}</textarea>
+                                maxlength="5000">{{ old('decision') }}</textarea>
 
                             @error('decision')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -176,13 +217,17 @@
                         <div class="col-md-6 mb-3">
                             <label for="acta" class="form-label">Referencia a actas</label>
 
-                            <input type="text" name="acta" id="acta" class="form-control"
+                            <input
+                                type="text"
+                                name="acta"
+                                id="acta"
+                                class="form-control @error('acta') is-invalid @enderror"
                                 value="{{ old('acta') }}"
                                 placeholder="Ejemplo: Acta No. 005 de 2026"
                                 maxlength="255">
 
                             @error('acta')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
@@ -190,12 +235,16 @@
                         <div class="col-md-6 mb-3">
                             <label for="observaciones" class="form-label">Observaciones</label>
 
-                            <textarea name="observaciones" id="observaciones" class="form-control" rows="3"
+                            <textarea
+                                name="observaciones"
+                                id="observaciones"
+                                class="form-control @error('observaciones') is-invalid @enderror"
+                                rows="3"
                                 placeholder="Ingrese las observaciones"
-                                maxlength="2000">{{ old('observaciones') }}</textarea>
+                                maxlength="5000">{{ old('observaciones') }}</textarea>
 
                             @error('observaciones')
-                                <div class="text-danger">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 

@@ -29,9 +29,23 @@ class RequestController extends Controller
     {
         $validated = $request->validate([
             'student_id' => 'required|exists:students,id',
-            'tipo' => 'required|string|max:255',
-            'descripcion' => 'required|string',
+
+'tipo' => 'required|in:Carga mínima,Carga máxima,Homologación de asignaturas,Convalidación de asignaturas,Reingreso,Traslado,Doble Titulación,Cancelación de asignaturas,Cancelación de periodo académico',
+            'descripcion' => 'required|string|min:3|max:5000',
+
             'soportes' => 'nullable|string|max:255',
+        ], [
+            'student_id.required' => 'Debes seleccionar un estudiante.',
+            'student_id.exists' => 'El estudiante seleccionado no existe.',
+
+            'tipo.required' => 'Debes seleccionar el tipo de solicitud.',
+            'tipo.in' => 'El tipo de solicitud seleccionado no es válido.',
+
+            'descripcion.required' => 'La descripción de la solicitud es obligatoria.',
+            'descripcion.min' => 'La descripción debe tener al menos 3 caracteres.',
+            'descripcion.max' => 'La descripción no puede superar los 5000 caracteres.',
+
+            'soportes.max' => 'El campo de soportes no puede superar los 255 caracteres.',
         ]);
 
         RequestModel::create($validated);
@@ -52,6 +66,7 @@ class RequestController extends Controller
     public function edit(string $id)
     {
         $request = RequestModel::findOrFail($id);
+
         $students = Student::all();
 
         return view('requests.edit', compact('request', 'students'));
@@ -64,12 +79,36 @@ class RequestController extends Controller
 
         $validated = $request->validate([
             'student_id' => 'required|exists:students,id',
-            'tipo' => 'required|string|max:255',
-            'descripcion' => 'required|string',
+
+            'tipo' => 'required|in:Carga mínima,Carga máxima,Homologación de asignaturas,Convalidación de asignaturas,Reingreso,Traslado,Doble Titulación,Cancelación de asignaturas,Cancelación de periodo académico',
+
+            'descripcion' => 'required|string|min:3|max:5000',
+
             'soportes' => 'nullable|string|max:255',
-            'decision' => 'nullable|string',
+
+            'decision' => 'nullable|string|max:5000',
+
             'acta' => 'nullable|string|max:255',
-            'observaciones' => 'nullable|string',
+
+            'observaciones' => 'nullable|string|max:5000',
+        ], [
+            'student_id.required' => 'Debes seleccionar un estudiante.',
+            'student_id.exists' => 'El estudiante seleccionado no existe.',
+
+            'tipo.required' => 'Debes seleccionar el tipo de solicitud.',
+            'tipo.in' => 'El tipo de solicitud seleccionado no es válido.',
+
+            'descripcion.required' => 'La descripción de la solicitud es obligatoria.',
+            'descripcion.min' => 'La descripción debe tener al menos 3 caracteres.',
+            'descripcion.max' => 'La descripción no puede superar los 5000 caracteres.',
+
+            'soportes.max' => 'El campo de soportes no puede superar los 255 caracteres.',
+
+            'decision.max' => 'Las decisiones no pueden superar los 5000 caracteres.',
+
+            'acta.max' => 'La referencia al acta no puede superar los 255 caracteres.',
+
+            'observaciones.max' => 'Las observaciones no pueden superar los 5000 caracteres.',
         ]);
 
         $studentRequest->update($validated);
