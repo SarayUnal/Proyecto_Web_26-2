@@ -3,48 +3,29 @@
 <html lang="es">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Modificar Interacción Interdisciplinar</title>
+    <title>SIGE | Modificar interacción interdisciplinar</title>
 
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
-<body>
+<body class="bg-light">
 
     @include('partials.header')
 
-    <div class="container py-5 interaction-page">
+    <main class="container py-5 interaction-page">
 
-        <!-- TÍTULO -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <h2 class="page-title">Modificar Interacción Interdisciplinar</h2>
-
-                <p class="subtitle">
-                    Actualiza la información del registro seleccionado.
-                </p>
-            </div>
+        <div class="mb-4">
+            <h1>Modificar interacción interdisciplinar</h1>
+            <p class="text-muted">Actualiza la información de tu participación.</p>
         </div>
 
-        <!-- MENSAJES DE ERROR -->
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <strong>Verifica los siguientes campos:</strong>
+        <div class="card student-card shadow-sm">
 
-                <ul class="mb-0">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <div class="card mb-4 student-card">
-
-            <div class="card-header student-card-header">
+            <div class="card-header student-card-header text-white">
                 <h4 class="mb-0">
                     @switch($interaction->tipo_seccion)
                         @case('internships')
@@ -52,15 +33,15 @@
                             @break
 
                         @case('research')
-                            Participación en Investigación / Extensión
+                            Investigación / Extensión
                             @break
 
                         @case('sports_culture')
-                            Participación en Deporte / Cultura
+                            Deporte / Cultura
                             @break
 
                         @case('events')
-                            Participación en Eventos
+                            Participación en eventos
                             @break
 
                         @case('publications')
@@ -76,278 +57,566 @@
 
             <div class="card-body">
 
-                <form action="{{ route('interdisciplinary-interactions.update', $interaction->id) }}" method="POST">
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        <strong>Por favor, revisa los siguientes errores:</strong>
+
+                        <ul class="mb-0 mt-2">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form action="{{ route('interdisciplinary-interactions.update', $interaction->id) }}"
+                    method="POST">
+
                     @csrf
                     @method('PUT')
 
                     <input type="hidden" name="tipo_seccion" value="{{ $interaction->tipo_seccion }}">
 
-                    <div class="row">
+                    <!-- PASANTÍAS / CONVENIO SUMA -->
+                    @if ($interaction->tipo_seccion == 'internships')
 
-                        <!-- PASANTÍAS / CONVENIO SUMA -->
-                        @if ($interaction->tipo_seccion == 'internships')
+                        <div class="mb-3">
+                            <label class="form-label">Alcance</label>
 
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Alcance</label>
+                            <select name="alcance"
+                                class="form-select @error('alcance') is-invalid @enderror" required>
 
-                                <select class="form-select" name="alcance" required>
-                                    <option value="">Seleccione</option>
-                                    <option value="Nacional" {{ old('alcance', $interaction->alcance) == 'Nacional' ? 'selected' : '' }}>Nacional</option>
-                                    <option value="Internacional" {{ old('alcance', $interaction->alcance) == 'Internacional' ? 'selected' : '' }}>Internacional</option>
-                                    <option value="SUMA" {{ old('alcance', $interaction->alcance) == 'SUMA' ? 'selected' : '' }}>SUMA</option>
-                                </select>
-                            </div>
+                                <option value="">Selecciona el alcance</option>
 
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Institución / Entidad</label>
+                                <option value="Nacional"
+                                    {{ old('alcance', $interaction->alcance) == 'Nacional' ? 'selected' : '' }}>
+                                    Nacional
+                                </option>
 
-                                <input type="text"
-                                       class="form-control"
-                                       name="institucion"
-                                       maxlength="255"
-                                       value="{{ old('institucion', $interaction->institucion) }}">
-                            </div>
+                                <option value="Internacional"
+                                    {{ old('alcance', $interaction->alcance) == 'Internacional' ? 'selected' : '' }}>
+                                    Internacional
+                                </option>
 
-                            <div class="col-12 mb-3">
-                                <label class="form-label">Objeto</label>
+                                <option value="SUMA"
+                                    {{ old('alcance', $interaction->alcance) == 'SUMA' ? 'selected' : '' }}>
+                                    SUMA
+                                </option>
 
-                                <textarea class="form-control"
-                                          name="objeto"
-                                          rows="3"
-                                          maxlength="2000">{{ old('objeto', $interaction->objeto) }}</textarea>
-                            </div>
+                            </select>
+
+                            @error('alcance')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Institución / Entidad</label>
+
+                            <input type="text" name="institucion"
+                                class="form-control @error('institucion') is-invalid @enderror"
+                                value="{{ old('institucion', $interaction->institucion) }}"
+                                minlength="2" maxlength="255" required>
+
+                            @error('institucion')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Objeto</label>
+
+                            <textarea name="objeto" rows="3"
+                                class="form-control @error('objeto') is-invalid @enderror"
+                                minlength="3" maxlength="2000" required>{{ old('objeto', $interaction->objeto) }}</textarea>
+
+                            @error('objeto')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row">
 
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Fecha de inicio</label>
 
-                                <input type="date"
-                                       class="form-control"
-                                       name="fecha_inicio"
-                                       value="{{ old('fecha_inicio', $interaction->fecha_inicio) }}">
+                                <input type="date" name="fecha_inicio"
+                                    class="form-control @error('fecha_inicio') is-invalid @enderror"
+                                    value="{{ old('fecha_inicio', $interaction->fecha_inicio ? \Carbon\Carbon::parse($interaction->fecha_inicio)->format('Y-m-d') : '') }}"
+                                    required>
+
+                                @error('fecha_inicio')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Fecha de finalización</label>
 
-                                <input type="date"
-                                       class="form-control"
-                                       name="fecha_fin"
-                                       value="{{ old('fecha_fin', $interaction->fecha_fin) }}">
+                                <input type="date" name="fecha_fin"
+                                    class="form-control @error('fecha_fin') is-invalid @enderror"
+                                    value="{{ old('fecha_fin', $interaction->fecha_fin ? \Carbon\Carbon::parse($interaction->fecha_fin)->format('Y-m-d') : '') }}"
+                                    required>
+
+                                @error('fecha_fin')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                            <div class="col-12 mb-3">
-                                <label class="form-label">Convenio / Convocatoria / Apoyo</label>
+                        </div>
 
-                                <input type="text"
-                                       class="form-control"
-                                       name="convenio_apoyo"
-                                       maxlength="255"
-                                       value="{{ old('convenio_apoyo', $interaction->convenio_apoyo) }}">
-                            </div>
+                        <div class="mb-3">
+                            <label class="form-label">Convenio / Convocatoria / Apoyo</label>
 
-                        <!-- INVESTIGACIÓN / DEPORTE / CULTURA -->
-                        @elseif ($interaction->tipo_seccion == 'research' || $interaction->tipo_seccion == 'sports_culture')
+                            <input type="text" name="convenio_apoyo"
+                                class="form-control @error('convenio_apoyo') is-invalid @enderror"
+                                value="{{ old('convenio_apoyo', $interaction->convenio_apoyo) }}"
+                                maxlength="255">
 
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Tipo</label>
+                            @error('convenio_apoyo')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                                <select class="form-select" name="tipo" required>
-                                    <option value="">Seleccione</option>
+                    @endif
 
-                                    @if ($interaction->tipo_seccion == 'research')
-                                        <option value="Grupo de Investigación" {{ old('tipo', $interaction->tipo) == 'Grupo de Investigación' ? 'selected' : '' }}>Grupo de Investigación</option>
-                                        <option value="Semillero" {{ old('tipo', $interaction->tipo) == 'Semillero' ? 'selected' : '' }}>Semillero</option>
-                                        <option value="Proyecto de Investigación" {{ old('tipo', $interaction->tipo) == 'Proyecto de Investigación' ? 'selected' : '' }}>Proyecto de Investigación</option>
-                                        <option value="Proyecto de Extensión" {{ old('tipo', $interaction->tipo) == 'Proyecto de Extensión' ? 'selected' : '' }}>Proyecto de Extensión</option>
-                                    @else
-                                        <option value="Grupo deportivo" {{ old('tipo', $interaction->tipo) == 'Grupo deportivo' ? 'selected' : '' }}>Grupo deportivo</option>
-                                        <option value="Grupo cultural" {{ old('tipo', $interaction->tipo) == 'Grupo cultural' ? 'selected' : '' }}>Grupo cultural</option>
-                                    @endif
-                                </select>
-                            </div>
 
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Nombre</label>
+                    <!-- INVESTIGACIÓN / EXTENSIÓN -->
+                    @if ($interaction->tipo_seccion == 'research')
 
-                                <input type="text"
-                                       class="form-control"
-                                       name="nombre"
-                                       maxlength="255"
-                                       minlength="3"
-                                       value="{{ old('nombre', $interaction->nombre) }}"
-                                       required>
-                            </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tipo de participación</label>
 
-                            <div class="col-12 mb-3">
-                                <label class="form-label">Descripción / Actividades / Observaciones</label>
+                            <select name="tipo"
+                                class="form-select @error('tipo') is-invalid @enderror" required>
 
-                                <textarea class="form-control"
-                                          name="descripcion"
-                                          rows="3"
-                                          maxlength="2000">{{ old('descripcion', $interaction->descripcion) }}</textarea>
-                            </div>
+                                <option value="">Selecciona un tipo</option>
+
+                                <option value="Grupo de Investigación"
+                                    {{ old('tipo', $interaction->tipo) == 'Grupo de Investigación' ? 'selected' : '' }}>
+                                    Grupo de Investigación
+                                </option>
+
+                                <option value="Semillero"
+                                    {{ old('tipo', $interaction->tipo) == 'Semillero' ? 'selected' : '' }}>
+                                    Semillero
+                                </option>
+
+                                <option value="Proyecto de Investigación"
+                                    {{ old('tipo', $interaction->tipo) == 'Proyecto de Investigación' ? 'selected' : '' }}>
+                                    Proyecto de Investigación
+                                </option>
+
+                                <option value="Proyecto de Extensión"
+                                    {{ old('tipo', $interaction->tipo) == 'Proyecto de Extensión' ? 'selected' : '' }}>
+                                    Proyecto de Extensión
+                                </option>
+
+                            </select>
+
+                            @error('tipo')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+
+                            <input type="text" name="nombre"
+                                class="form-control @error('nombre') is-invalid @enderror"
+                                value="{{ old('nombre', $interaction->nombre) }}"
+                                minlength="3" maxlength="255" required>
+
+                            @error('nombre')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Descripción / Actividades / Observaciones</label>
+
+                            <textarea name="descripcion" rows="3"
+                                class="form-control @error('descripcion') is-invalid @enderror"
+                                minlength="3" maxlength="2000" required>{{ old('descripcion', $interaction->descripcion) }}</textarea>
+
+                            @error('descripcion')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row">
 
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Fecha de inicio</label>
 
-                                <input type="date"
-                                       class="form-control"
-                                       name="fecha_inicio"
-                                       value="{{ old('fecha_inicio', $interaction->fecha_inicio) }}">
+                                <input type="date" name="fecha_inicio"
+                                    class="form-control @error('fecha_inicio') is-invalid @enderror"
+                                    value="{{ old('fecha_inicio', $interaction->fecha_inicio ? \Carbon\Carbon::parse($interaction->fecha_inicio)->format('Y-m-d') : '') }}"
+                                    required>
+
+                                @error('fecha_inicio')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Fecha de finalización</label>
 
-                                <input type="date"
-                                       class="form-control"
-                                       name="fecha_fin"
-                                       value="{{ old('fecha_fin', $interaction->fecha_fin) }}">
+                                <input type="date" name="fecha_fin"
+                                    class="form-control @error('fecha_fin') is-invalid @enderror"
+                                    value="{{ old('fecha_fin', $interaction->fecha_fin ? \Carbon\Carbon::parse($interaction->fecha_fin)->format('Y-m-d') : '') }}"
+                                    required>
+
+                                @error('fecha_fin')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                            @if ($interaction->tipo_seccion == 'research')
+                        </div>
 
-                                <div class="col-12 mb-3">
-                                    <label class="form-label">Docente relacionado</label>
+                        <div class="mb-3">
+                            <label class="form-label">Docente relacionado</label>
 
-                                    <input type="text"
-                                           class="form-control"
-                                           name="docente_relacionado"
-                                           maxlength="255"
-                                           value="{{ old('docente_relacionado', $interaction->docente_relacionado) }}">
-                                </div>
+                            <input type="text" name="docente_relacionado"
+                                class="form-control @error('docente_relacionado') is-invalid @enderror"
+                                value="{{ old('docente_relacionado', $interaction->docente_relacionado) }}"
+                                maxlength="255">
 
-                            @else
+                            @error('docente_relacionado')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                                <div class="col-12 mb-3">
-                                    <label class="form-label">Participación</label>
+                    @endif
 
-                                    <select class="form-select" name="participacion" required>
-                                        <option value="">Seleccione</option>
-                                        <option value="Interno" {{ old('participacion', $interaction->participacion) == 'Interno' ? 'selected' : '' }}>Interno</option>
-                                        <option value="Externo" {{ old('participacion', $interaction->participacion) == 'Externo' ? 'selected' : '' }}>Externo</option>
-                                    </select>
-                                </div>
 
-                            @endif
+                    <!-- DEPORTE / CULTURA -->
+                    @if ($interaction->tipo_seccion == 'sports_culture')
 
-                        <!-- EVENTOS -->
-                        @elseif ($interaction->tipo_seccion == 'events')
+                        <div class="mb-3">
+                            <label class="form-label">Tipo de participación</label>
+
+                            <select name="tipo"
+                                class="form-select @error('tipo') is-invalid @enderror" required>
+
+                                <option value="">Selecciona un tipo</option>
+
+                                <option value="Grupo deportivo"
+                                    {{ old('tipo', $interaction->tipo) == 'Grupo deportivo' ? 'selected' : '' }}>
+                                    Grupo deportivo
+                                </option>
+
+                                <option value="Grupo cultural"
+                                    {{ old('tipo', $interaction->tipo) == 'Grupo cultural' ? 'selected' : '' }}>
+                                    Grupo cultural
+                                </option>
+
+                            </select>
+
+                            @error('tipo')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+
+                            <input type="text" name="nombre"
+                                class="form-control @error('nombre') is-invalid @enderror"
+                                value="{{ old('nombre', $interaction->nombre) }}"
+                                minlength="3" maxlength="255" required>
+
+                            @error('nombre')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Descripción / Actividades / Logros</label>
+
+                            <textarea name="descripcion" rows="3"
+                                class="form-control @error('descripcion') is-invalid @enderror"
+                                maxlength="2000">{{ old('descripcion', $interaction->descripcion) }}</textarea>
+
+                            @error('descripcion')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row">
 
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Modalidad</label>
+                                <label class="form-label">Fecha de inicio</label>
 
-                                <select class="form-select" name="modalidad" required>
-                                    <option value="">Seleccione</option>
-                                    <option value="Organizador" {{ old('modalidad', $interaction->modalidad) == 'Organizador' ? 'selected' : '' }}>Organizador</option>
-                                    <option value="Ponente" {{ old('modalidad', $interaction->modalidad) == 'Ponente' ? 'selected' : '' }}>Ponente</option>
-                                    <option value="Asistente" {{ old('modalidad', $interaction->modalidad) == 'Asistente' ? 'selected' : '' }}>Asistente</option>
-                                </select>
+                                <input type="date" name="fecha_inicio"
+                                    class="form-control @error('fecha_inicio') is-invalid @enderror"
+                                    value="{{ old('fecha_inicio', $interaction->fecha_inicio ? \Carbon\Carbon::parse($interaction->fecha_inicio)->format('Y-m-d') : '') }}"
+                                    required>
+
+                                @error('fecha_inicio')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Nombre del evento</label>
-
-                                <input type="text"
-                                       class="form-control"
-                                       name="nombre"
-                                       maxlength="255"
-                                       minlength="3"
-                                       value="{{ old('nombre', $interaction->nombre) }}"
-                                       required>
-                            </div>
-
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Ciudad</label>
-
-                                <input type="text"
-                                       class="form-control"
-                                       name="ciudad"
-                                       maxlength="255"
-                                       value="{{ old('ciudad', $interaction->ciudad) }}">
-                            </div>
-
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Fecha de inicio</label>
-
-                                <input type="date"
-                                       class="form-control"
-                                       name="fecha_inicio"
-                                       value="{{ old('fecha_inicio', $interaction->fecha_inicio) }}">
-                            </div>
-
-                            <div class="col-md-4 mb-3">
                                 <label class="form-label">Fecha de finalización</label>
 
-                                <input type="date"
-                                       class="form-control"
-                                       name="fecha_fin"
-                                       value="{{ old('fecha_fin', $interaction->fecha_fin) }}">
+                                <input type="date" name="fecha_fin"
+                                    class="form-control @error('fecha_fin') is-invalid @enderror"
+                                    value="{{ old('fecha_fin', $interaction->fecha_fin ? \Carbon\Carbon::parse($interaction->fecha_fin)->format('Y-m-d') : '') }}"
+                                    required>
+
+                                @error('fecha_fin')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                        <!-- PUBLICACIONES / CERTIFICACIONES -->
-                        @elseif ($interaction->tipo_seccion == 'publications')
+                        </div>
 
-                            <div class="col-12 mb-3">
-                                <label class="form-label">
-                                    Descripción de la publicación o certificación
-                                </label>
+                        <div class="mb-3">
+                            <label class="form-label">Participación</label>
 
-                                <textarea class="form-control"
-                                          name="descripcion"
-                                          rows="4"
-                                          minlength="3"
-                                          maxlength="2000"
-                                          required>{{ old('descripcion', $interaction->descripcion) }}</textarea>
-                            </div>
+                            <select name="participacion"
+                                class="form-select @error('participacion') is-invalid @enderror" required>
 
-                        <!-- VINCULACIONES -->
-                        @elseif ($interaction->tipo_seccion == 'affiliations')
+                                <option value="">Selecciona una opción</option>
 
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Tipo</label>
+                                <option value="Interno"
+                                    {{ old('participacion', $interaction->participacion) == 'Interno' ? 'selected' : '' }}>
+                                    Interno
+                                </option>
 
-                                <select class="form-select" name="tipo" required>
-                                    <option value="">Seleccione</option>
-                                    <option value="Estudiante Auxiliar" {{ old('tipo', $interaction->tipo) == 'Estudiante Auxiliar' ? 'selected' : '' }}>Estudiante Auxiliar</option>
-                                    <option value="Becario" {{ old('tipo', $interaction->tipo) == 'Becario' ? 'selected' : '' }}>Becario</option>
-                                    <option value="Monitor" {{ old('tipo', $interaction->tipo) == 'Monitor' ? 'selected' : '' }}>Monitor</option>
-                                    <option value="Otro" {{ old('tipo', $interaction->tipo) == 'Otro' ? 'selected' : '' }}>Otro</option>
-                                </select>
-                            </div>
+                                <option value="Externo"
+                                    {{ old('participacion', $interaction->participacion) == 'Externo' ? 'selected' : '' }}>
+                                    Externo
+                                </option>
 
-                            <div class="col-md-4 mb-3">
+                            </select>
+
+                            @error('participacion')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                    @endif
+
+
+                    <!-- EVENTOS -->
+                    @if ($interaction->tipo_seccion == 'events')
+
+                        <div class="mb-3">
+                            <label class="form-label">Modalidad</label>
+
+                            <select name="modalidad"
+                                class="form-select @error('modalidad') is-invalid @enderror" required>
+
+                                <option value="">Selecciona una modalidad</option>
+
+                                <option value="Organizador"
+                                    {{ old('modalidad', $interaction->modalidad) == 'Organizador' ? 'selected' : '' }}>
+                                    Organizador
+                                </option>
+
+                                <option value="Ponente"
+                                    {{ old('modalidad', $interaction->modalidad) == 'Ponente' ? 'selected' : '' }}>
+                                    Ponente
+                                </option>
+
+                                <option value="Asistente"
+                                    {{ old('modalidad', $interaction->modalidad) == 'Asistente' ? 'selected' : '' }}>
+                                    Asistente
+                                </option>
+
+                            </select>
+
+                            @error('modalidad')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nombre del evento</label>
+
+                            <input type="text" name="nombre"
+                                class="form-control @error('nombre') is-invalid @enderror"
+                                value="{{ old('nombre', $interaction->nombre) }}"
+                                minlength="3" maxlength="255" required>
+
+                            @error('nombre')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ciudad</label>
+
+                            <input type="text" name="ciudad"
+                                class="form-control @error('ciudad') is-invalid @enderror"
+                                value="{{ old('ciudad', $interaction->ciudad) }}"
+                                minlength="2" maxlength="255" required>
+
+                            @error('ciudad')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
                                 <label class="form-label">Fecha de inicio</label>
 
-                                <input type="date"
-                                       class="form-control"
-                                       name="fecha_inicio"
-                                       value="{{ old('fecha_inicio', $interaction->fecha_inicio) }}">
+                                <input type="date" name="fecha_inicio"
+                                    class="form-control @error('fecha_inicio') is-invalid @enderror"
+                                    value="{{ old('fecha_inicio', $interaction->fecha_inicio ? \Carbon\Carbon::parse($interaction->fecha_inicio)->format('Y-m-d') : '') }}"
+                                    required>
+
+                                @error('fecha_inicio')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                            <div class="col-md-4 mb-3">
+                            <div class="col-md-6 mb-3">
                                 <label class="form-label">Fecha de finalización</label>
 
-                                <input type="date"
-                                       class="form-control"
-                                       name="fecha_fin"
-                                       value="{{ old('fecha_fin', $interaction->fecha_fin) }}">
+                                <input type="date" name="fecha_fin"
+                                    class="form-control @error('fecha_fin') is-invalid @enderror"
+                                    value="{{ old('fecha_fin', $interaction->fecha_fin ? \Carbon\Carbon::parse($interaction->fecha_fin)->format('Y-m-d') : '') }}"
+                                    required>
+
+                                @error('fecha_fin')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                        @endif
+                        </div>
 
-                    </div>
+                    @endif
+
+
+                    <!-- PUBLICACIONES / CERTIFICACIONES -->
+                    @if ($interaction->tipo_seccion == 'publications')
+
+                        <div class="mb-3">
+                            <label class="form-label">Tipo</label>
+
+                            <select name="tipo"
+                                class="form-select @error('tipo') is-invalid @enderror" required>
+
+                                <option value="">Selecciona una opción</option>
+
+                                <option value="Publicación"
+                                    {{ old('tipo', $interaction->tipo) == 'Publicación' ? 'selected' : '' }}>
+                                    Publicación
+                                </option>
+
+                                <option value="Certificación"
+                                    {{ old('tipo', $interaction->tipo) == 'Certificación' ? 'selected' : '' }}>
+                                    Certificación
+                                </option>
+
+                            </select>
+
+                            @error('tipo')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Descripción de la publicación o certificación</label>
+
+                            <textarea name="descripcion" rows="4"
+                                class="form-control @error('descripcion') is-invalid @enderror"
+                                minlength="3" maxlength="2000" required>{{ old('descripcion', $interaction->descripcion) }}</textarea>
+
+                            @error('descripcion')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                    @endif
+
+
+                    <!-- VINCULACIONES -->
+                    @if ($interaction->tipo_seccion == 'affiliations')
+
+                        <div class="mb-3">
+                            <label class="form-label">Tipo de vinculación</label>
+
+                            <select name="tipo"
+                                class="form-select @error('tipo') is-invalid @enderror" required>
+
+                                <option value="">Selecciona un tipo</option>
+
+                                <option value="Estudiante Auxiliar"
+                                    {{ old('tipo', $interaction->tipo) == 'Estudiante Auxiliar' ? 'selected' : '' }}>
+                                    Estudiante Auxiliar
+                                </option>
+
+                                <option value="Becario"
+                                    {{ old('tipo', $interaction->tipo) == 'Becario' ? 'selected' : '' }}>
+                                    Becario
+                                </option>
+
+                                <option value="Monitor"
+                                    {{ old('tipo', $interaction->tipo) == 'Monitor' ? 'selected' : '' }}>
+                                    Monitor
+                                </option>
+
+                                <option value="Otro"
+                                    {{ old('tipo', $interaction->tipo) == 'Otro' ? 'selected' : '' }}>
+                                    Otro
+                                </option>
+
+                            </select>
+
+                            @error('tipo')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fecha de inicio</label>
+
+                                <input type="date" name="fecha_inicio"
+                                    class="form-control @error('fecha_inicio') is-invalid @enderror"
+                                    value="{{ old('fecha_inicio', $interaction->fecha_inicio ? \Carbon\Carbon::parse($interaction->fecha_inicio)->format('Y-m-d') : '') }}"
+                                    required>
+
+                                @error('fecha_inicio')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fecha de finalización</label>
+
+                                <input type="date" name="fecha_fin"
+                                    class="form-control @error('fecha_fin') is-invalid @enderror"
+                                    value="{{ old('fecha_fin', $interaction->fecha_fin ? \Carbon\Carbon::parse($interaction->fecha_fin)->format('Y-m-d') : '') }}"
+                                    required>
+
+                                @error('fecha_fin')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                        </div>
+
+                    @endif
+
 
                     <!-- BOTONES -->
-                    <div class="d-flex justify-content-between mt-4">
+                    <div class="d-flex gap-2 mt-4">
 
                         <a href="{{ route('interdisciplinary-interactions.index') }}"
-                           class="btn btn-primary custom-btn">
-                            ← Volver
+                            class="btn btn-outline-dark custom-btn">
+                            Volver
                         </a>
 
-                        <button type="submit" class="btn btn-success custom-btn custom-btn-success">
-                            Guardar cambios
+                        <button type="submit" class="btn btn-primary custom-btn">
+                            Actualizar información
                         </button>
 
                     </div>
@@ -357,11 +626,11 @@
             </div>
         </div>
 
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </main>
 
     @include('partials.footer')
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
