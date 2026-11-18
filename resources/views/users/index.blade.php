@@ -47,7 +47,7 @@
                                             + Registrar usuario
                                         </a>
 
-                                        <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+                                        <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
                                             <i class="fas fa-home me-2"></i>
                                             Volver al inicio
                                         </a>
@@ -125,19 +125,7 @@
                                                             Editar
                                                         </a>
 
-                                                        <form action="{{ route('users.destroy', $user->id) }}"
-                                                            method="POST"
-                                                            class="d-inline"
-                                                            onsubmit="return confirm('¿Estás seguro de eliminar este usuario?')">
 
-                                                            @csrf
-                                                            @method('DELETE')
-
-                                                            <button class="btn btn-sm btn-danger" type="submit">
-                                                                Eliminar
-                                                            </button>
-
-                                                        </form>
 
                                                     </td>
                                                 </tr>

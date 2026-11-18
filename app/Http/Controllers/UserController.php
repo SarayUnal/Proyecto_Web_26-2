@@ -10,6 +10,20 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    public function __construct()
+{
+    $this->middleware('auth');
+
+    $this->middleware(function ($request, $next) {
+        $usuario = auth()->user();
+
+        if (!$usuario->role || $usuario->role->nombre != 'Dirección') {
+            abort(403, 'No tienes permisos para gestionar los usuarios del sistema.');
+        }
+
+        return $next($request);
+    });
+}
     // Mostrar todos los usuarios
     public function index()
     {
