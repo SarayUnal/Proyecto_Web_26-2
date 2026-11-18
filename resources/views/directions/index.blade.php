@@ -45,8 +45,12 @@
                                        href="{{ route('directions.create') }}">
                                         + Registrar dirección
                                     </a>
-
+                                    <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
+                                        <i class="fas fa-home me-2"></i>
+                                        Volver al inicio
+                                    </a>
                                 </div>
+
                             </div>
                         </div>
 
@@ -110,19 +114,7 @@
                                                             Editar
                                                         </a>
 
-                                                        <form action="{{ route('directions.destroy', $direction->id) }}"
-                                                            method="POST"
-                                                            class="d-inline"
-                                                            onsubmit="return confirm('¿Estás seguro de eliminar esta dirección?')">
 
-                                                            @csrf
-                                                            @method('DELETE')
-
-                                                            <button type="submit" class="btn btn-sm btn-danger">
-                                                                Eliminar
-                                                            </button>
-
-                                                        </form>
 
                                                     </td>
                                                 </tr>

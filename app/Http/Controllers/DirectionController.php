@@ -5,10 +5,27 @@ namespace App\Http\Controllers;
 use App\Models\Direction;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class DirectionController extends Controller
 {
+    public function __construct()
+    {
+        // Verificar que el usuario haya iniciado sesión
+        $this->middleware('auth');
+
+        // Permitir el acceso únicamente al rol Dirección
+        $this->middleware(function ($request, $next) {
+
+            $usuario = auth()->user();
+
+            if (!$usuario->role || $usuario->role->nombre != 'Dirección') {
+                abort(403, 'No tienes permisos para gestionar la información de Dirección.');
+            }
+
+            return $next($request);
+        });
+    }
+
     // Mostrar el registro de Dirección
     public function index()
     {
@@ -26,8 +43,7 @@ class DirectionController extends Controller
                 ->with('error', 'Ya existe un registro de Dirección. Puedes editarlo.');
         }
 
-        // Buscar usuarios que tengan el rol Dirección
-        // y que todavía no estén asociados a un registro
+        // Buscar usuarios con rol Dirección que no estén asociados
         $users = User::whereHas('role', function ($query) {
             $query->where('nombre', 'Dirección');
         })
@@ -108,7 +124,7 @@ class DirectionController extends Controller
     public function edit(Direction $direction)
     {
         // Buscar usuarios con rol Dirección
-        // Se incluye el usuario que ya está asociado al registro actual
+        // Se incluye el usuario asociado al registro actual
         $users = User::whereHas('role', function ($query) {
             $query->where('nombre', 'Dirección');
         })
@@ -178,11 +194,9 @@ class DirectionController extends Controller
     }
 
     // Eliminar el registro de Dirección
-    public function destroy(Direction $direction)
-    {
-        $direction->delete();
-
-        return redirect()->route('directions.index')
-            ->with('success', 'Registro de Dirección eliminado correctamente.');
-    }
+public function destroy(Direction $direction)
+{
+    return redirect()->route('directions.index')
+        ->with('error', 'No está permitido eliminar el registro de Dirección. Puedes modificarlo desde la opción Editar.');
+}
 }
