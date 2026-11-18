@@ -75,7 +75,7 @@
                                                     name="nombre"
                                                     value="{{ old('nombre', $rol->nombre) }}"
                                                     minlength="3"
-                                                    maxlength="100"
+                                                    maxlength="255"
                                                     required
                                                     autofocus
                                                 >

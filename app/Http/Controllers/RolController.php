@@ -8,6 +8,24 @@ use Illuminate\Validation\Rule;
 
 class RolController extends Controller
 {
+public function __construct()
+{
+    // Verificar que el usuario haya iniciado sesión
+    $this->middleware('auth');
+
+    // Verificar que el usuario tenga el rol Dirección
+    $this->middleware(function ($request, $next) {
+
+        $usuario = auth()->user();
+
+        if (!$usuario->role || $usuario->role->nombre != 'Dirección') {
+            abort(403, 'No tienes permisos para gestionar los roles del sistema.');
+        }
+
+        return $next($request);
+    });
+}
+
     // Mostrar todos los roles
     public function index()
     {
@@ -35,7 +53,7 @@ class RolController extends Controller
             'nombre.unique' => 'Este rol ya se encuentra registrado.',
         ]);
 
-        // Crear y guardar el rol
+        // Crear y guardar un rol
         $rol = new Role();
 
         $rol->nombre = $request->nombre;
