@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>SIGE | Sistema Integral de Gestión Estudiantil</title>
+    <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700" rel="stylesheet">
@@ -15,7 +17,8 @@
     <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
 
     <!-- Font Awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
     <!-- Estilos originales -->
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
@@ -137,6 +140,41 @@
         .service-item {
             min-height: 300px;
         }
+
+        /* Botón de cierre de sesión */
+        .logout-container {
+            display: flex;
+            justify-content: flex-end;
+            width: 100%;
+            margin: 10px 0 20px;
+        }
+
+        .logout-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 15px;
+            border: 1px solid transparent;
+            border-radius: 25px;
+            background: transparent;
+            color: #781d2b;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #f7e9ec;
+            border-color: #ead1d7;
+            color: #50121c;
+        }
+
+        .logout-button i {
+            font-size: 15px;
+        }
     </style>
 
 </head>
@@ -172,10 +210,10 @@
                                         y demás información personal.
                                     </p>
 
-<a href="{{ route('students.index') }}" class="btn btn-sige">
-    Ingresar
-    <i class="fa-solid fa-arrow-right ms-2"></i>
-</a>
+                                    <a href="{{ route('students.index') }}" class="btn btn-sige">
+                                        Ingresar
+                                        <i class="fa-solid fa-arrow-right ms-2"></i>
+                                    </a>
                                 </div>
                             </div>
 
@@ -194,10 +232,10 @@
                                         períodos académicos y estado de cada asignatura.
                                     </p>
 
-<a href="{{ route('academic_history') }}" class="btn btn-sige">
-    Ingresar
-    <i class="fa-solid fa-arrow-right ms-2"></i>
-</a>
+                                    <a href="{{ route('academic_history') }}" class="btn btn-sige">
+                                        Ingresar
+                                        <i class="fa-solid fa-arrow-right ms-2"></i>
+                                    </a>
                                 </div>
                             </div>
 
@@ -215,12 +253,11 @@
                                         en actividades o proyectos que involucren diferentes áreas,
                                         programas o disciplinas.
                                     </p>
+
                                     <a href="{{ route('interdisciplinary-interactions.index') }}" class="btn btn-sige">
                                         Ingresar
                                         <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </a>
-
-
                                 </div>
                             </div>
 
@@ -347,10 +384,12 @@
                                         incluyendo datos personales, académicos, solicitudes
                                         y participación.
                                     </p>
+
                                     <a href="{{ route('search') }}" class="btn btn-sige">
                                         Ingresar
                                         <i class="fa-solid fa-arrow-right ms-2"></i>
                                     </a>
+                                </div>
                             </div>
 
                         </div>
@@ -373,6 +412,7 @@
                             <strong>Gestión del sistema</strong>
                             <small>Administra usuarios, roles y áreas</small>
                         </span>
+
                     </button>
 
                     <ul class="system-management__menu dropdown-menu">
@@ -421,8 +461,6 @@
         </div>
     </div>
 
-
-
     <script src="{{ asset('assets/js/browser.min.js') }}"></script>
     <script src="{{ asset('assets/js/breakpoints.min.js') }}"></script>
     <script src="{{ asset('assets/js/transition.js') }}"></script>
@@ -430,5 +468,5 @@
     <script src="{{ asset('assets/js/custom.js') }}"></script>
 
 </body>
+
 </html>
-```

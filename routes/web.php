@@ -55,6 +55,6 @@ Route::post('/requests/{requestId}/supports', [SupportController::class, 'store'
 Route::delete('/requests/{requestId}/supports/{supportId}', [SupportController::class, 'destroy'])
     ->name('requests.supports.destroy');
 
-Auth::routes();
+Auth::routes(['register' => false]);
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
