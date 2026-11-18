@@ -11,6 +11,20 @@ use Illuminate\Support\Facades\DB;
 
 class TeacherController extends Controller
 {
+    public function __construct()
+{
+    $this->middleware('auth');
+
+    $this->middleware(function ($request, $next) {
+        $usuario = auth()->user();
+
+        if (!$usuario->role || $usuario->role->nombre != 'Dirección') {
+            abort(403, 'No tienes permisos para gestionar los profesores.');
+        }
+
+        return $next($request);
+    });
+}
     // Mostrar todos los profesores
     public function index()
     {
