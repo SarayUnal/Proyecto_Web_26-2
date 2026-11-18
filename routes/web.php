@@ -13,10 +13,11 @@ use App\Http\Controllers\ThesisController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\RequestController;
 use App\Http\Controllers\SupportController;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     return view('welcome');
-})->name('home');
+})->middleware('auth')->name('inicio');
 
 
 Route::get('/historial-academico', function () {
@@ -53,3 +54,7 @@ Route::post('/requests/{requestId}/supports', [SupportController::class, 'store'
 // Eliminar la relación entre un soporte y una solicitud específica.
 Route::delete('/requests/{requestId}/supports/{supportId}', [SupportController::class, 'destroy'])
     ->name('requests.supports.destroy');
+
+Auth::routes();
+
+Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
