@@ -35,7 +35,7 @@
                     Registrar práctica
                 </a>
 
-                <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
+                <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
                     <i class="fas fa-home me-2"></i>
                     Volver al inicio
                 </a>
