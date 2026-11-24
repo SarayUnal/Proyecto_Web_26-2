@@ -17,6 +17,7 @@
     <!-- FontAwesome -->
     <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/header-search.css') }}">
 </head>
 
 <body>
