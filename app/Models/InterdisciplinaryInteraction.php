@@ -38,11 +38,6 @@ class InterdisciplinaryInteraction extends Model
 
     public function students()
 {
-    return $this->belongsToMany(
-        Student::class,
-        'participation_experience',
-        'interdisciplinary_interaction_id',
-        'student_id'
-    );
+     return $this->belongsTo(Student::class, 'student_id');
 }
 }
