@@ -12,37 +12,49 @@ use Illuminate\Support\Facades\DB;
 class TeacherController extends Controller
 {
     public function __construct()
-{
-    $this->middleware('auth');
+    {
+        $this->middleware('auth');
+    }
 
-    $this->middleware(function ($request, $next) {
-        $usuario = auth()->user();
-
-        if (!$usuario->role || $usuario->role->nombre != 'Dirección') {
-            abort(403, 'No tienes permisos para gestionar los profesores.');
-        }
-
-        return $next($request);
-    });
-}
-    // Mostrar todos los profesores
+    // Mostrar perfil propio al profesor y listado a Dirección
     public function index()
     {
-        $teachers = Teacher::with('user')->get();
+        $usuario = auth()->user();
 
-        return view('teachers.index', compact('teachers'));
+        // Profesor: consultar únicamente su propio perfil
+        if ($usuario->role && $usuario->role->nombre == 'Profesor') {
+
+            $teacher = Teacher::with('user')
+                ->where('id_usuario', $usuario->id)
+                ->firstOrFail();
+
+            return view('teachers.index', compact('teacher'));
+        }
+
+        // Dirección: consultar todos los profesores
+        if ($usuario->role && $usuario->role->nombre == 'Dirección') {
+
+            $teachers = Teacher::with('user')->get();
+
+            return view('teachers.index', compact('teachers'));
+        }
+
+        abort(403, 'No tienes permisos para consultar esta sección.');
     }
 
     // Mostrar formulario para crear profesor
     public function create()
     {
+        $this->verificarDireccion();
+
         return view('teachers.create');
     }
 
     // Guardar un nuevo profesor
     public function store(Request $request)
     {
-        // Validar los datos recibidos del formulario
+        $this->verificarDireccion();
+
         $request->validate([
             'login' => 'required|string|max:255|unique:users,login',
             'email' => 'required|email|max:255|unique:users,email',
@@ -81,13 +93,12 @@ class TeacherController extends Controller
             'second_name.max' => 'El segundo nombre no puede superar los 255 caracteres.',
         ]);
 
-        // Crear el usuario y el profesor dentro de una transacción
         DB::transaction(function () use ($request) {
 
             // Buscar el rol Profesor
             $role = Role::where('nombre', 'Profesor')->firstOrFail();
 
-            // Crear el usuario
+            // Crear usuario
             $user = new User();
 
             $user->id_rol = $role->id;
@@ -97,7 +108,7 @@ class TeacherController extends Controller
 
             $user->save();
 
-            // Crear el profesor asociado al usuario
+            // Crear profesor asociado
             $teacher = new Teacher();
 
             $teacher->id_usuario = $user->id;
@@ -115,6 +126,8 @@ class TeacherController extends Controller
     // Mostrar un profesor específico
     public function show(string $id)
     {
+        $this->verificarDireccion();
+
         $teacher = Teacher::with('user')->findOrFail($id);
 
         return view('teachers.show', compact('teacher'));
@@ -123,6 +136,8 @@ class TeacherController extends Controller
     // Mostrar formulario para editar profesor
     public function edit(string $id)
     {
+        $this->verificarDireccion();
+
         $teacher = Teacher::with('user')->findOrFail($id);
 
         return view('teachers.edit', compact('teacher'));
@@ -131,9 +146,10 @@ class TeacherController extends Controller
     // Actualizar datos del profesor
     public function update(Request $request, string $id)
     {
+        $this->verificarDireccion();
+
         $teacher = Teacher::with('user')->findOrFail($id);
 
-        // Validar los datos recibidos
         $request->validate([
             'email' => 'required|email|max:255|unique:users,email,' . $teacher->user->id,
 
@@ -161,14 +177,14 @@ class TeacherController extends Controller
             'second_name.max' => 'El segundo nombre no puede superar los 255 caracteres.',
         ]);
 
-        // Actualizar los datos personales del profesor
+        // Actualizar datos personales
         $teacher->first_name = $request->first_name;
         $teacher->last_name = $request->last_name;
         $teacher->second_name = $request->second_name;
 
         $teacher->save();
 
-        // Actualizar el correo del usuario asociado
+        // Actualizar correo
         $teacher->user->email = $request->email;
         $teacher->user->save();
 
@@ -179,11 +195,23 @@ class TeacherController extends Controller
     // Eliminar un profesor
     public function destroy(string $id)
     {
+        $this->verificarDireccion();
+
         $teacher = Teacher::findOrFail($id);
 
         $teacher->delete();
 
         return redirect()->route('teachers.index')
             ->with('success', 'Profesor eliminado correctamente.');
+    }
+
+    // Verificar permisos de Dirección
+    private function verificarDireccion()
+    {
+        $usuario = auth()->user();
+
+        if (!$usuario->role || $usuario->role->nombre != 'Dirección') {
+            abort(403, 'No tienes permisos para gestionar los profesores.');
+        }
     }
 }

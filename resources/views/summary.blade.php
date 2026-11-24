@@ -374,6 +374,7 @@
         </div>
 
         {{-- INFORMACIÓN PRINCIPAL --}}
+        
         <div class="student-banner shadow-sm p-4 mb-4">
 
             <div class="d-flex align-items-center flex-wrap gap-4">

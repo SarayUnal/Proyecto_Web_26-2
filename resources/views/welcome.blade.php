@@ -24,7 +24,6 @@
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
 
     <style>
-        /* Menú de gestión del sistema */
         .system-management {
             position: relative;
             width: min(100%, 380px);
@@ -124,7 +123,6 @@
             color: #781d2b;
         }
 
-        /* Iconos de las tarjetas */
         .service-item .icon {
             display: flex;
             align-items: center;
@@ -141,7 +139,6 @@
             min-height: 300px;
         }
 
-        /* Botón de cierre de sesión */
         .logout-container {
             display: flex;
             justify-content: flex-end;
@@ -185,12 +182,11 @@
         $usuario = auth()->user();
         $esProfesor = $usuario->role && $usuario->role->nombre == 'Profesor';
         $esDireccion = $usuario->role && $usuario->role->nombre == 'Dirección';
+        $esEstudiante = $usuario->role && $usuario->role->nombre == 'Estudiante';
     @endphp
 
-    <!-- Wrapper -->
     <div id="wrapper">
 
-        <!-- Main -->
         <div id="main">
             <div class="inner">
 
@@ -200,6 +196,7 @@
                 <section class="services">
                     <div class="container-fluid">
                         <div class="row">
+
 
                             <!-- Información General -->
                             @if (!$esProfesor)
@@ -250,7 +247,6 @@
                             @endif
 
                             <!-- Interacción interdisciplinaria -->
-                            @if (!$esProfesor)
                             <div class="col-md-4">
                                 <div class="service-item fivth-item">
                                     <div class="icon">
@@ -271,7 +267,6 @@
                                     </a>
                                 </div>
                             </div>
-                            @endif
 
                             <!-- Perfil de ingreso y egreso -->
                             @if (!$esProfesor)
@@ -343,7 +338,6 @@
                             @endif
 
                             <!-- Trabajo de grado -->
-                            @if (!$esProfesor)
                             <div class="col-md-4">
                                 <div class="service-item fivth-item">
                                     <div class="icon">
@@ -364,10 +358,8 @@
                                     </a>
                                 </div>
                             </div>
-                            @endif
 
                             <!-- Práctica empresarial -->
-                            @if (!$esProfesor)
                             <div class="col-md-4">
                                 <div class="service-item fourth-item">
                                     <div class="icon">
@@ -388,7 +380,6 @@
                                     </a>
                                 </div>
                             </div>
-                            @endif
 
                             <!-- Resumen -->
                             <div class="col-md-4">
@@ -411,7 +402,26 @@
                                     </a>
                                 </div>
                             </div>
+<!-- Perfil -->
+<div class="col-md-4">
+    <div class="service-item">
+        <div class="icon">
+            <i class="fas fa-user-circle"></i>
+        </div>
 
+        <h4>Mi Perfil</h4>
+
+        <p>
+            Permite consultar la información personal y los datos
+            del usuario que ha iniciado sesión en SIGE.
+        </p>
+
+        <a href="{{ route('teachers.index') }}" class="btn btn-sige">
+            Ingresar
+            <i class="fa-solid fa-arrow-right ms-2"></i>
+        </a>
+    </div>
+</div>
                         </div>
                     </div>
                 </section>
@@ -488,6 +498,9 @@
     <script src="{{ asset('assets/js/transition.js') }}"></script>
     <script src="{{ asset('assets/js/owl-carousel.js') }}"></script>
     <script src="{{ asset('assets/js/custom.js') }}"></script>
+
+    <!-- Bootstrap JavaScript para el menú desplegable -->
+    <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 
 </body>
 

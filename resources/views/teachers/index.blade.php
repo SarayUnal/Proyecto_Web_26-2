@@ -5,7 +5,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
     <title>SIGE | Profesores</title>
 
@@ -20,36 +22,64 @@
 
     @include('partials.header')
 
+    @php
+        $esProfesor = auth()->user()->role &&
+                      auth()->user()->role->nombre == 'Profesor';
+    @endphp
+
     <main class="container-fluid px-3 px-lg-5 py-4">
 
-        <!-- Encabezado -->
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 bg-white border-start border-5 rounded shadow-sm p-4 mb-4"
-             style="border-color: #781d2b !important;">
+        @if ($esProfesor)
 
-            <div>
+            <!-- Encabezado del perfil -->
+            <div class="bg-white border-start border-5 rounded shadow-sm p-4 mb-4"
+                style="border-color: #781d2b !important;">
+
                 <h1 class="h2 fw-bold mb-2" style="color: #781d2b;">
-                    Profesores
+                    <i class="fas fa-user-circle me-2"></i>
+                    Mi perfil
                 </h1>
 
                 <p class="text-secondary mb-0">
-                    Gestión de información de los profesores.
+                    Consulta tu información personal y los datos de tu cuenta en SIGE.
                 </p>
+
             </div>
 
-            <div class="d-flex flex-column align-items-end gap-2">
-                <a href="{{ route('teachers.create') }}"
-                   class="btn text-white"
-                   style="background-color: #781d2b; border-color: #781d2b;">
-                    Agregar profesor
-                </a>
+        @else
 
-                <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
-                    <i class="fas fa-home me-2"></i>
-                    Volver al inicio
-                </a>
+            <!-- Encabezado de gestión de profesores -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 bg-white border-start border-5 rounded shadow-sm p-4 mb-4"
+                style="border-color: #781d2b !important;">
+
+                <div>
+                    <h1 class="h2 fw-bold mb-2" style="color: #781d2b;">
+                        Profesores
+                    </h1>
+
+                    <p class="text-secondary mb-0">
+                        Gestión de información de los profesores.
+                    </p>
+                </div>
+
+                <div class="d-flex flex-column align-items-end gap-2">
+
+                    <a href="{{ route('teachers.create') }}"
+                        class="btn text-white"
+                        style="background-color: #781d2b; border-color: #781d2b;">
+                        Agregar profesor
+                    </a>
+
+                    <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
+                        <i class="fas fa-home me-2"></i>
+                        Volver al inicio
+                    </a>
+
+                </div>
+
             </div>
 
-        </div>
+        @endif
 
         <!-- Mensajes -->
         @if (session('success'))
@@ -57,7 +87,7 @@
                 {{ session('success') }}
 
                 <button type="button" class="btn-close"
-                        data-bs-dismiss="alert" aria-label="Cerrar">
+                    data-bs-dismiss="alert" aria-label="Cerrar">
                 </button>
             </div>
         @endif
@@ -67,101 +97,180 @@
                 {{ session('error') }}
 
                 <button type="button" class="btn-close"
-                        data-bs-dismiss="alert" aria-label="Cerrar">
+                    data-bs-dismiss="alert" aria-label="Cerrar">
                 </button>
             </div>
         @endif
 
-        <!-- Tabla de profesores -->
-        <div class="table-responsive bg-white shadow-sm rounded">
+        @if ($esProfesor)
 
-            <table class="table table-hover table-striped align-middle mb-0">
+            <!-- Perfil del profesor -->
+            <div class="card border-0 shadow-sm rounded">
 
-                <thead style="background-color: #50121c; color: #fff;">
+                <div class="card-header text-white py-3"
+                    style="background-color: #50121c;">
 
-                    <tr>
-                        <th scope="col" class="py-3 px-4 text-nowrap text-white">ID</th>
-                        <th scope="col" class="py-3 px-4 text-nowrap text-white">Usuario</th>
-                        <th scope="col" class="py-3 px-4 text-white">Nombre</th>
-                        <th scope="col" class="py-3 px-4 text-white">Primer apellido</th>
-                        <th scope="col" class="py-3 px-4 text-white">Segundo apellido</th>
-                        <th scope="col" class="py-3 px-4 text-white">Correo electrónico</th>
-                        <th scope="col" class="py-3 px-4 text-center text-nowrap text-white">Acciones</th>
-                    </tr>
+                    <h5 class="mb-0">
+                        Información personal
+                    </h5>
 
-                </thead>
+                </div>
 
-                <tbody>
+                <div class="card-body p-4">
 
-                    @forelse ($teachers as $teacher)
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Primer nombre</label>
+                            <p class="form-control bg-light">
+                                {{ $teacher->first_name }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Segundo nombre</label>
+                            <p class="form-control bg-light">
+                                {{ $teacher->second_name ?? 'No registrado' }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Primer apellido</label>
+                            <p class="form-control bg-light">
+                                {{ $teacher->last_name }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Usuario</label>
+                            <p class="form-control bg-light">
+                                {{ $teacher->user->login ?? 'Sin usuario' }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Correo electrónico</label>
+                            <p class="form-control bg-light">
+                                {{ $teacher->user->email ?? 'Sin correo' }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Rol</label>
+                            <p class="form-control bg-light">
+                                Profesor
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="{{ route('inicio') }}"
+                            class="btn btn-outline-danger rounded-pill px-4">
+
+                            <i class="fas fa-home me-2"></i>
+                            Volver al inicio
+
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        @else
+
+            <!-- Tabla de profesores para Dirección -->
+            <div class="table-responsive bg-white shadow-sm rounded">
+
+                <table class="table table-hover table-striped align-middle mb-0">
+
+                    <thead style="background-color: #50121c; color: #fff;">
 
                         <tr>
+                            <th scope="col" class="py-3 px-4 text-nowrap text-white">ID</th>
+                            <th scope="col" class="py-3 px-4 text-nowrap text-white">Usuario</th>
+                            <th scope="col" class="py-3 px-4 text-white">Nombre</th>
+                            <th scope="col" class="py-3 px-4 text-white">Primer apellido</th>
+                            <th scope="col" class="py-3 px-4 text-white">Segundo apellido</th>
+                            <th scope="col" class="py-3 px-4 text-white">Correo electrónico</th>
+                            <th scope="col" class="py-3 px-4 text-center text-nowrap text-white">Acciones</th>
+                        </tr>
 
-                            <td class="py-3 px-4">
-                                {{ $teacher->id }}
-                            </td>
+                    </thead>
 
-                            <td class="py-3 px-4">
-                                {{ $teacher->user->login ?? 'Sin usuario' }}
-                            </td>
+                    <tbody>
 
-                            <td class="py-3 px-4">
-                                {{ $teacher->first_name }}
-                            </td>
+                        @forelse ($teachers as $teacher)
 
-                            <td class="py-3 px-4">
-                                {{ $teacher->last_name }}
-                            </td>
+                            <tr>
 
-                            <td class="py-3 px-4">
-                                {{ $teacher->second_name ?? '—' }}
-                            </td>
+                                <td class="py-3 px-4">
+                                    {{ $teacher->id }}
+                                </td>
 
-                            <td class="py-3 px-4">
-                                {{ $teacher->user->email ?? 'Sin correo' }}
-                            </td>
+                                <td class="py-3 px-4">
+                                    {{ $teacher->user->login ?? 'Sin usuario' }}
+                                </td>
 
-                            <td class="py-3 px-4 text-center text-nowrap">
+                                <td class="py-3 px-4">
+                                    {{ $teacher->first_name }}
+                                </td>
 
-                                <a href="{{ route('teachers.edit', $teacher->id) }}"
-                                   class="btn btn-sm btn-outline-dark me-1">
-                                    Editar
-                                </a>
+                                <td class="py-3 px-4">
+                                    {{ $teacher->last_name }}
+                                </td>
 
-                                <form action="{{ route('teachers.destroy', $teacher->id) }}"
-                                      method="POST"
-                                      class="d-inline">
+                                <td class="py-3 px-4">
+                                    {{ $teacher->second_name ?? '—' }}
+                                </td>
 
-                                    @csrf
-                                    @method('DELETE')
+                                <td class="py-3 px-4">
+                                    {{ $teacher->user->email ?? 'Sin correo' }}
+                                </td>
 
-                                    <button type="submit"
+                                <td class="py-3 px-4 text-center text-nowrap">
+
+                                    <a href="{{ route('teachers.edit', $teacher->id) }}"
+                                        class="btn btn-sm btn-outline-dark me-1">
+                                        Editar
+                                    </a>
+
+                                    <form action="{{ route('teachers.destroy', $teacher->id) }}"
+                                        method="POST"
+                                        class="d-inline">
+
+                                        @csrf
+                                        @method('DELETE')
+
+                                        <button type="submit"
                                             class="btn btn-sm btn-danger"
                                             onclick="return confirm('¿Está seguro de que desea eliminar este profesor?')">
-                                        Eliminar
-                                    </button>
+                                            Eliminar
+                                        </button>
 
-                                </form>
+                                    </form>
 
-                            </td>
+                                </td>
 
-                        </tr>
+                            </tr>
 
-                    @empty
+                        @empty
 
-                        <tr>
-                            <td colspan="7" class="text-center text-dark py-5">
-                                No hay profesores registrados.
-                            </td>
-                        </tr>
+                            <tr>
+                                <td colspan="7" class="text-center text-dark py-5">
+                                    No hay profesores registrados.
+                                </td>
+                            </tr>
 
-                    @endforelse
+                        @endforelse
 
-                </tbody>
+                    </tbody>
 
-            </table>
+                </table>
 
-        </div>
+            </div>
+
+        @endif
 
     </main>
 
