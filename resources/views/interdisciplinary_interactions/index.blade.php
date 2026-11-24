@@ -66,7 +66,7 @@
 
                     <h5 class="mb-3">Consultar estudiantes</h5>
 
-                    <form action="{{ route('interdisciplinary_interactions.index') }}" method="GET">
+                    <form action="{{ route('interdisciplinary-interactions.index') }}" method="GET">
 
                         <div class="mb-3">
 

@@ -40,8 +40,7 @@ Route::resource('directions', DirectionController::class);
 Route::resource('students', StudentController::class);
 Route::resource('teachers', TeacherController::class);
 Route::resource('admission', AdmissionController::class)->except(['destroy']);
-Route::resource('interdisciplinary-interactions',InterdisciplinaryInteractionController::class);
-Route::resource('interventions', InterventionController::class);
+Route::resource('interdisciplinary-interactions', InterdisciplinaryInteractionController::class);Route::resource('interventions', InterventionController::class);
 Route::resource('thesis', ThesisController::class)
     ->parameters(['thesis' => 'id']);
 Route::resource('practice', PracticeController::class);

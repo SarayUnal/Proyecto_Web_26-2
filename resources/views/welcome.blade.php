@@ -403,6 +403,8 @@
                                 </div>
                             </div>
 <!-- Perfil -->
+<!-- Mi Perfil: exclusivo para profesores -->
+@if ($esProfesor)
 <div class="col-md-4">
     <div class="service-item">
         <div class="icon">
@@ -413,7 +415,7 @@
 
         <p>
             Permite consultar la información personal y los datos
-            del usuario que ha iniciado sesión en SIGE.
+            del profesor que ha iniciado sesión en SIGE.
         </p>
 
         <a href="{{ route('teachers.index') }}" class="btn btn-sige">
@@ -422,6 +424,7 @@
         </a>
     </div>
 </div>
+@endif
                         </div>
                     </div>
                 </section>
