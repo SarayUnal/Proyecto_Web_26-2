@@ -13,21 +13,36 @@
         </p>
     </div>
 
-  @auth
-    @if (auth()->user()->role && auth()->user()->role->nombre == 'Dirección')
-        <div class="header-options">
+    @auth
 
-            <!-- Buscador -->
-            <div class="search-box">
-                <span class="search-box__label">Buscar estudiante</span>
+        <!-- Buscador exclusivo de Dirección -->
+        @if (auth()->user()->role && auth()->user()->role->nombre == 'Dirección')
+            <div class="header-options">
 
-                <a class="search-box__button" href="{{ route('search') }}">
-                    <i class="fa fa-search" aria-hidden="true"></i>
-                    <span>Buscar</span>
-                </a>
+                <div class="search-box">
+                    <span class="search-box__label">Buscar estudiante</span>
+
+                    <a class="search-box__button" href="{{ route('search') }}">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <span>Buscar</span>
+                    </a>
+                </div>
+
             </div>
+        @endif
 
+        <!-- Cerrar sesión -->
+        <div class="logout">
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+
+                <button type="submit" class="logout-button">
+                    <i class="fa fa-sign-out" aria-hidden="true"></i>
+                    Cerrar sesión
+                </button>
+            </form>
         </div>
-    @endif
-@endauth
+
+    @endauth
+
 </header>
