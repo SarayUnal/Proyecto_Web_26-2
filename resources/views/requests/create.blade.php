@@ -5,7 +5,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
     <title>SIGE | Registrar solicitud</title>
 
@@ -28,11 +27,9 @@
             </p>
         </div>
 
-        <!-- Errores generales -->
         @if ($errors->any())
             <div class="alert alert-danger">
                 <strong>Revisa los siguientes campos:</strong>
-
                 <ul class="mb-0 mt-2">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -41,10 +38,9 @@
             </div>
         @endif
 
-        <form action="{{ route('requests.store') }}" method="POST">
+        <form action="{{ route('requests.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
-            <!-- Información de la solicitud -->
             <div class="card mb-4 student-card">
 
                 <div class="card-header student-card-header">
@@ -55,35 +51,35 @@
 
                     <div class="row">
 
-                        <!-- Estudiante -->
-                        <div class="col-md-6 mb-3">
-                            <label for="student_id" class="form-label">Estudiante</label>
+                        @if ($esDireccion)
+                            <div class="col-md-6 mb-3">
+                                <label for="student_id" class="form-label">Estudiante</label>
 
-                            <select
-                                name="student_id"
-                                id="student_id"
-                                class="form-select @error('student_id') is-invalid @enderror"
-                                required>
+                                <select
+                                    name="student_id"
+                                    id="student_id"
+                                    class="form-select @error('student_id') is-invalid @enderror"
+                                    required>
 
-                                <option value="">Seleccione un estudiante</option>
+                                    <option value="">Seleccione un estudiante</option>
 
-                                @foreach ($students as $student)
-                                    <option value="{{ $student->id }}"
-                                        {{ old('student_id') == $student->id ? 'selected' : '' }}>
-                                        {{ $student->nombre }}
-                                        {{ $student->primer_apellido }}
-                                        {{ $student->segundo_apellido }}
-                                    </option>
-                                @endforeach
+                                    @foreach ($students as $student)
+                                        <option value="{{ $student->id }}"
+                                            {{ old('student_id') == $student->id ? 'selected' : '' }}>
+                                            {{ $student->nombre }}
+                                            {{ $student->primer_apellido }}
+                                            {{ $student->segundo_apellido }}
+                                        </option>
+                                    @endforeach
 
-                            </select>
+                                </select>
 
-                            @error('student_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                                @error('student_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        @endif
 
-                        <!-- Tipo de solicitud -->
                         <div class="col-md-6 mb-3">
                             <label for="tipo" class="form-label">Tipo de solicitud</label>
 
@@ -95,41 +91,26 @@
 
                                 <option value="">Seleccione el tipo de solicitud</option>
 
-                                <option value="Carga mínima" {{ old('tipo') == 'Carga mínima' ? 'selected' : '' }}>
-                                    Carga mínima
-                                </option>
+                                @php
+                                    $tipos = [
+                                        'Carga mínima',
+                                        'Carga máxima',
+                                        'Homologación de asignaturas',
+                                        'Convalidación de asignaturas',
+                                        'Reingreso',
+                                        'Traslado',
+                                        'Doble Titulación',
+                                        'Cancelación de asignaturas',
+                                        'Cancelación de periodo académico'
+                                    ];
+                                @endphp
 
-                                <option value="Carga máxima" {{ old('tipo') == 'Carga máxima' ? 'selected' : '' }}>
-                                    Carga máxima
-                                </option>
-
-                                <option value="Homologación de asignaturas" {{ old('tipo') == 'Homologación de asignaturas' ? 'selected' : '' }}>
-                                    Homologación de asignaturas
-                                </option>
-
-                                <option value="Convalidación de asignaturas" {{ old('tipo') == 'Convalidación de asignaturas' ? 'selected' : '' }}>
-                                    Convalidación de asignaturas
-                                </option>
-
-                                <option value="Reingreso" {{ old('tipo') == 'Reingreso' ? 'selected' : '' }}>
-                                    Reingreso
-                                </option>
-
-                                <option value="Traslado" {{ old('tipo') == 'Traslado' ? 'selected' : '' }}>
-                                    Traslado
-                                </option>
-
-                                <option value="Doble Titulación" {{ old('tipo') == 'Doble Titulación' ? 'selected' : '' }}>
-                                    Doble Titulación
-                                </option>
-
-                                <option value="Cancelación de asignaturas" {{ old('tipo') == 'Cancelación de asignaturas' ? 'selected' : '' }}>
-                                    Cancelación de asignaturas
-                                </option>
-
-                                <option value="Cancelación de periodo académico" {{ old('tipo') == 'Cancelación de periodo académico' ? 'selected' : '' }}>
-                                    Cancelación de periodo académico
-                                </option>
+                                @foreach ($tipos as $tipo)
+                                    <option value="{{ $tipo }}"
+                                        {{ old('tipo') == $tipo ? 'selected' : '' }}>
+                                        {{ $tipo }}
+                                    </option>
+                                @endforeach
 
                             </select>
 
@@ -138,7 +119,6 @@
                             @enderror
                         </div>
 
-                        <!-- Descripción -->
                         <div class="col-md-12 mb-3">
                             <label for="descripcion" class="form-label">
                                 Descripción de la solicitud
@@ -150,7 +130,7 @@
                                 class="form-control @error('descripcion') is-invalid @enderror"
                                 rows="5"
                                 placeholder="Describa detalladamente la solicitud"
-                                minlength="10"
+                                minlength="3"
                                 maxlength="5000"
                                 required>{{ old('descripcion') }}</textarea>
 
@@ -159,102 +139,101 @@
                             @enderror
                         </div>
 
-                        <!-- Soportes -->
-                        <div class="col-md-12 mb-3">
-                            <label for="soportes" class="form-label">Soportes</label>
+                        @if (!$esDireccion)
+                            <div class="col-md-12 mb-3">
+                                <label for="soportes" class="form-label">
+                                    Adjuntar soportes
+                                </label>
 
-                            <input
-                                type="text"
-                                name="soportes"
-                                id="soportes"
-                                class="form-control @error('soportes') is-invalid @enderror"
-                                value="{{ old('soportes') }}"
-                                placeholder="Describa los soportes relacionados con la solicitud"
-                                maxlength="255">
+                                <input
+                                    type="file"
+                                    name="soportes[]"
+                                    id="soportes"
+                                    class="form-control @error('soportes.*') is-invalid @enderror"
+                                    multiple
+                                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
 
-                            <div class="form-text">
-                                Por ahora puede escribir una descripción o referencia de los soportes.
+                                <div class="form-text">
+                                    Puede adjuntar uno o varios archivos en formato PDF, Word o imagen.
+                                </div>
+
+                                @error('soportes.*')
+                                    <div class="text-danger small">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        @endif
+
+                    </div>
+                </div>
+            </div>
+
+            @if ($esDireccion)
+                <div class="card mb-4 student-card">
+
+                    <div class="card-header student-card-header">
+                        <h4 class="mb-0">Decisión del Comité Asesor / Consejo de Facultad</h4>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row">
+
+                            <div class="col-md-12 mb-3">
+                                <label for="decision" class="form-label">
+                                    Recomendaciones o decisiones
+                                </label>
+
+                                <textarea
+                                    name="decision"
+                                    id="decision"
+                                    class="form-control @error('decision') is-invalid @enderror"
+                                    rows="4"
+                                    placeholder="Registre las recomendaciones o decisiones"
+                                    maxlength="5000">{{ old('decision') }}</textarea>
+
+                                @error('decision')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                            @error('soportes')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="acta" class="form-label">Referencia a actas</label>
 
+                                <input
+                                    type="text"
+                                    name="acta"
+                                    id="acta"
+                                    class="form-control @error('acta') is-invalid @enderror"
+                                    value="{{ old('acta') }}"
+                                    placeholder="Ejemplo: Acta No. 005 de 2026"
+                                    maxlength="255">
+
+                                @error('acta')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="observaciones" class="form-label">Observaciones</label>
+
+                                <textarea
+                                    name="observaciones"
+                                    id="observaciones"
+                                    class="form-control @error('observaciones') is-invalid @enderror"
+                                    rows="3"
+                                    placeholder="Ingrese las observaciones"
+                                    maxlength="5000">{{ old('observaciones') }}</textarea>
+
+                                @error('observaciones')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                        </div>
                     </div>
                 </div>
-            </div>
+            @endif
 
-            <!-- Decisión del Comité -->
-            <div class="card mb-4 student-card">
-
-                <div class="card-header student-card-header">
-                    <h4 class="mb-0">Decisión del Comité Asesor / Consejo de Facultad</h4>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="row">
-
-                        <!-- Decisión -->
-                        <div class="col-md-12 mb-3">
-                            <label for="decision" class="form-label">
-                                Recomendaciones o decisiones
-                            </label>
-
-                            <textarea
-                                name="decision"
-                                id="decision"
-                                class="form-control @error('decision') is-invalid @enderror"
-                                rows="4"
-                                placeholder="Registre las recomendaciones o decisiones"
-                                maxlength="5000">{{ old('decision') }}</textarea>
-
-                            @error('decision')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Acta -->
-                        <div class="col-md-6 mb-3">
-                            <label for="acta" class="form-label">Referencia a actas</label>
-
-                            <input
-                                type="text"
-                                name="acta"
-                                id="acta"
-                                class="form-control @error('acta') is-invalid @enderror"
-                                value="{{ old('acta') }}"
-                                placeholder="Ejemplo: Acta No. 005 de 2026"
-                                maxlength="255">
-
-                            @error('acta')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Observaciones -->
-                        <div class="col-md-6 mb-3">
-                            <label for="observaciones" class="form-label">Observaciones</label>
-
-                            <textarea
-                                name="observaciones"
-                                id="observaciones"
-                                class="form-control @error('observaciones') is-invalid @enderror"
-                                rows="3"
-                                placeholder="Ingrese las observaciones"
-                                maxlength="5000">{{ old('observaciones') }}</textarea>
-
-                            @error('observaciones')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-            <!-- Botones -->
             <div class="d-flex justify-content-between mt-4 interaction-actions">
 
                 <a href="{{ route('requests.index') }}" class="btn btn-primary custom-btn">

@@ -4,127 +4,242 @@ namespace App\Http\Controllers;
 
 use App\Models\Request as RequestModel;
 use App\Models\Student;
+use App\Models\Support;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class RequestController extends Controller
 {
-    // Mostrar todas las solicitudes
+    // Verificar si el usuario pertenece a Dirección.
+    private function esDireccion()
+    {
+        return auth()->user()->role->nombre === 'Dirección';
+    }
+
+    // Obtener el estudiante asociado al usuario autenticado.
+    private function estudianteActual()
+    {
+        return Student::where('id_usuario', auth()->id())->first();
+    }
+
+    // Verificar si el usuario puede consultar una solicitud.
+    private function puedeConsultar($solicitud)
+    {
+        if ($this->esDireccion()) {
+            return true;
+        }
+
+        $student = $this->estudianteActual();
+
+        return $student && $solicitud->student_id == $student->id;
+    }
+
+    // Guardar los soportes adjuntos por el estudiante.
+    private function guardarSoportes($archivos, $solicitud)
+    {
+        if (!$archivos) {
+            return;
+        }
+
+        foreach ($archivos as $archivo) {
+
+            $ruta = $archivo->store('soportes', 'public');
+
+            $soporte = Support::create([
+                'nombre' => $ruta,
+                'tipo_archivo' => $archivo->getClientMimeType(),
+                'fecha_carga' => now()->toDateString(),
+            ]);
+
+            $solicitud->supports()->attach($soporte->id);
+        }
+    }
+
+    // Mostrar las solicitudes.
     public function index()
     {
-        $requests = RequestModel::with('student')->get();
+        if ($this->esDireccion()) {
+
+            $requests = RequestModel::with([
+                'student',
+                'supports'
+            ])->get();
+
+        } else {
+
+            $student = $this->estudianteActual();
+
+            if (!$student) {
+                abort(403);
+            }
+
+            $requests = RequestModel::with('supports')
+                ->where('student_id', $student->id)
+                ->get();
+        }
 
         return view('requests.index', compact('requests'));
     }
 
-    // Mostrar formulario de registro
+    // Mostrar formulario de creación.
     public function create()
     {
-        $students = Student::all();
+        if (!$this->esDireccion() && !auth()->user()->role) {
+            abort(403);
+        }
 
-        return view('requests.create', compact('students'));
+        if (!$this->esDireccion() && auth()->user()->role->nombre !== 'Estudiante') {
+            abort(403);
+        }
+
+        $students = $this->esDireccion()
+            ? Student::all()
+            : collect();
+
+        $esDireccion = $this->esDireccion();
+
+        return view('requests.create', compact(
+            'students',
+            'esDireccion'
+        ));
     }
 
-    // Guardar una nueva solicitud
+    // Registrar una solicitud.
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'student_id' => 'required|exists:students,id',
-
-'tipo' => 'required|in:Carga mínima,Carga máxima,Homologación de asignaturas,Convalidación de asignaturas,Reingreso,Traslado,Doble Titulación,Cancelación de asignaturas,Cancelación de periodo académico',
-            'descripcion' => 'required|string|min:3|max:5000',
-
-            'soportes' => 'nullable|string|max:255',
-        ], [
-            'student_id.required' => 'Debes seleccionar un estudiante.',
-            'student_id.exists' => 'El estudiante seleccionado no existe.',
-
-            'tipo.required' => 'Debes seleccionar el tipo de solicitud.',
-            'tipo.in' => 'El tipo de solicitud seleccionado no es válido.',
-
-            'descripcion.required' => 'La descripción de la solicitud es obligatoria.',
-            'descripcion.min' => 'La descripción debe tener al menos 3 caracteres.',
-            'descripcion.max' => 'La descripción no puede superar los 5000 caracteres.',
-
-            'soportes.max' => 'El campo de soportes no puede superar los 255 caracteres.',
-        ]);
-
-        RequestModel::create($validated);
-
-        return redirect()->route('requests.index')
-            ->with('success', 'Solicitud registrada correctamente.');
-    }
-
-    // Mostrar una solicitud
-    public function show(string $id)
-    {
-        $request = RequestModel::with('student')->findOrFail($id);
-
-        return view('requests.show', compact('request'));
-    }
-
-    // Mostrar formulario de edición
-    public function edit(string $id)
-    {
-        $request = RequestModel::findOrFail($id);
-
-        $students = Student::all();
-
-        return view('requests.edit', compact('request', 'students'));
-    }
-
-    // Actualizar una solicitud
-    public function update(Request $request, string $id)
-    {
-        $studentRequest = RequestModel::findOrFail($id);
+        if (!$this->esDireccion() && auth()->user()->role->nombre !== 'Estudiante') {
+            abort(403);
+        }
 
         $validated = $request->validate([
-            'student_id' => 'required|exists:students,id',
 
             'tipo' => 'required|in:Carga mínima,Carga máxima,Homologación de asignaturas,Convalidación de asignaturas,Reingreso,Traslado,Doble Titulación,Cancelación de asignaturas,Cancelación de periodo académico',
 
             'descripcion' => 'required|string|min:3|max:5000',
 
-            'soportes' => 'nullable|string|max:255',
+            'student_id' => $this->esDireccion()
+                ? 'required|exists:students,id'
+                : 'nullable',
+
+            'soportes' => 'nullable|array',
+
+            'soportes.*' => 'file|mimes:pdf,doc,docx,jpg,jpeg,png|max:5120',
 
             'decision' => 'nullable|string|max:5000',
 
             'acta' => 'nullable|string|max:255',
 
             'observaciones' => 'nullable|string|max:5000',
-        ], [
-            'student_id.required' => 'Debes seleccionar un estudiante.',
-            'student_id.exists' => 'El estudiante seleccionado no existe.',
-
-            'tipo.required' => 'Debes seleccionar el tipo de solicitud.',
-            'tipo.in' => 'El tipo de solicitud seleccionado no es válido.',
-
-            'descripcion.required' => 'La descripción de la solicitud es obligatoria.',
-            'descripcion.min' => 'La descripción debe tener al menos 3 caracteres.',
-            'descripcion.max' => 'La descripción no puede superar los 5000 caracteres.',
-
-            'soportes.max' => 'El campo de soportes no puede superar los 255 caracteres.',
-
-            'decision.max' => 'Las decisiones no pueden superar los 5000 caracteres.',
-
-            'acta.max' => 'La referencia al acta no puede superar los 255 caracteres.',
-
-            'observaciones.max' => 'Las observaciones no pueden superar los 5000 caracteres.',
         ]);
 
-        $studentRequest->update($validated);
+        // Asignar automáticamente el estudiante.
+        if (!$this->esDireccion()) {
 
-        return redirect()->route('requests.index')
-            ->with('success', 'Solicitud actualizada correctamente.');
+            $student = $this->estudianteActual();
+
+            if (!$student) {
+                abort(403);
+            }
+
+            $validated['student_id'] = $student->id;
+
+            // El estudiante no puede registrar respuestas.
+            unset(
+                $validated['decision'],
+                $validated['acta'],
+                $validated['observaciones']
+            );
+        }
+
+        // Los soportes solamente los puede adjuntar el estudiante.
+        $archivos = [];
+
+        if (!$this->esDireccion()) {
+            $archivos = $request->file('soportes', []);
+        }
+
+        unset($validated['soportes']);
+
+        $solicitud = RequestModel::create($validated);
+
+        $this->guardarSoportes($archivos, $solicitud);
+
+        return redirect()
+            ->route('requests.index')
+            ->with('success', 'La solicitud fue registrada correctamente.');
     }
 
-    // Eliminar una solicitud
-    public function destroy(string $id)
+    // Mostrar formulario de edición. Solo Dirección.
+    public function edit($id)
     {
-        $request = RequestModel::findOrFail($id);
+        if (!$this->esDireccion()) {
+            abort(403);
+        }
 
-        $request->delete();
+        $solicitud = RequestModel::with([
+            'student',
+            'supports'
+        ])->findOrFail($id);
 
-        return redirect()->route('requests.index')
-            ->with('success', 'Solicitud eliminada correctamente.');
+        $students = Student::all();
+
+        return view('requests.edit', compact(
+            'solicitud',
+            'students'
+        ));
+    }
+
+    // Actualizar una solicitud. Solo Dirección.
+    public function update(Request $request, $id)
+    {
+        if (!$this->esDireccion()) {
+            abort(403);
+        }
+
+        $solicitud = RequestModel::findOrFail($id);
+
+        $validated = $request->validate([
+
+            'student_id' => 'required|exists:students,id',
+
+            'tipo' => 'required|in:Carga mínima,Carga máxima,Homologación de asignaturas,Convalidación de asignaturas,Reingreso,Traslado,Doble Titulación,Cancelación de asignaturas,Cancelación de periodo académico',
+
+            'descripcion' => 'required|string|min:3|max:5000',
+
+            'decision' => 'nullable|string|max:5000',
+
+            'acta' => 'nullable|string|max:255',
+
+            'observaciones' => 'nullable|string|max:5000',
+        ]);
+
+        $solicitud->update($validated);
+
+        return redirect()
+            ->route('requests.index')
+            ->with('success', 'La solicitud fue actualizada correctamente.');
+    }
+
+    // Eliminar una solicitud. Solo Dirección.
+    public function destroy($id)
+    {
+        if (!$this->esDireccion()) {
+            abort(403);
+        }
+
+        $solicitud = RequestModel::with('supports')->findOrFail($id);
+
+        foreach ($solicitud->supports as $soporte) {
+
+            Storage::disk('public')->delete($soporte->nombre);
+
+            $soporte->delete();
+        }
+
+        $solicitud->delete();
+
+        return redirect()
+            ->route('requests.index')
+            ->with('success', 'La solicitud fue eliminada correctamente.');
     }
 }

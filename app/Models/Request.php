@@ -34,8 +34,14 @@ class Request extends Model
         return $this->belongsTo(Direction::class, 'direction_id');
     }
 
+    // Archivos adjuntos de la solicitud
     public function supports()
-{
-    return $this->belongsToMany(Support::class, 'request_support');
-}
+    {
+        return $this->belongsToMany(
+            Support::class,
+            'request_support',
+            'request_id',
+            'support_id'
+        );
+    }
 }

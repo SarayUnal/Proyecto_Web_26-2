@@ -17,8 +17,14 @@ class Support extends Model
         'fecha_carga',
     ];
 
+    // Solicitudes a las que pertenece el archivo
     public function requests()
-{
-    return $this->belongsToMany(Request::class, 'request_support');
-}
+    {
+        return $this->belongsToMany(
+            Request::class,
+            'request_support',
+            'support_id',
+            'request_id'
+        );
+    }
 }
