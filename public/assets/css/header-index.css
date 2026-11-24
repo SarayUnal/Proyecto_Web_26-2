@@ -1,0 +1,43 @@
+#header {
+    flex-wrap: wrap;
+}
+
+#header .logout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 10px 0 0;
+}
+
+#header .logout form {
+    margin: 0;
+}
+
+#header .logout .logout-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 9px 15px;
+    border: 1px solid transparent;
+    border-radius: 25px;
+    background: transparent;
+    color: #781d2b;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+#header .logout .logout-button:hover {
+    background: #f7e9ec;
+    border-color: #ead1d7;
+    color: #50121c;
+}
+
+#header .logout .logout-button i {
+    font-size: 15px;
+}

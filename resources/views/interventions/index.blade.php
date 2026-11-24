@@ -5,13 +5,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
-    <title>SIGE | Intervenciones</title>
+    <title>SIGE | Tutorías e Intervenciones</title>
 
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/header-search.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/header-index.css') }}">
 </head>
 
 <body>
@@ -21,24 +23,27 @@
     <div class="container py-5 interaction-page">
 
         <div class="mb-4">
-            <h1 class="page-title">Intervenciones</h1>
+            <h1 class="page-title">Tutorías e Intervenciones</h1>
             <p class="subtitle">
-                Consulta y gestión de las intervenciones realizadas a los estudiantes.
+                Consulta y realiza seguimiento a las tutorías e intervenciones de los estudiantes.
             </p>
         </div>
 
-        <!-- Registrar intervención -->
+        <!-- Botones superiores -->
         <div class="d-flex justify-content-end mb-4">
             <div class="d-flex flex-column align-items-end gap-2">
-                <a href="{{ route('interventions.create') }}"
-                    class="btn btn-success custom-btn custom-btn-success">
-                    Registrar intervención
-                </a>
+
+                @if (in_array(auth()->user()->role->nombre, ['Profesor', 'Dirección']))
+                    <a href="{{ route('interventions.create') }}"
+                       class="btn btn-success custom-btn custom-btn-success">
+                        Registrar tutoría
+                    </a>
+                @endif
 
                 <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
-                    <i class="fas fa-home me-2"></i>
                     Volver al inicio
                 </a>
+
             </div>
         </div>
 
@@ -49,10 +54,16 @@
             </div>
         @endif
 
+        @if(session('error'))
+            <div class="alert alert-danger">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <div class="card student-card">
 
             <div class="card-header student-card-header">
-                <h4 class="mb-0">Listado de intervenciones</h4>
+                <h4 class="mb-0">Listado de tutorías e intervenciones</h4>
             </div>
 
             <div class="card-body">
@@ -68,7 +79,10 @@
                                 <th>Profesor</th>
                                 <th>Observaciones del profesor</th>
                                 <th>Observaciones del estudiante</th>
-                                <th>Acciones</th>
+
+                                @if (auth()->user()->role->nombre === 'Estudiante')
+                                    <th>Acciones</th>
+                                @endif
                             </tr>
                         </thead>
 
@@ -80,7 +94,7 @@
 
                                     <!-- Fecha -->
                                     <td>
-                                        {{ $intervention->fecha }}
+                                        {{ \Carbon\Carbon::parse($intervention->fecha)->format('d/m/Y') }}
                                     </td>
 
                                     <!-- Estudiante -->
@@ -98,8 +112,8 @@
                                     <td>
                                         @if($intervention->teacher)
                                             {{ $intervention->teacher->first_name }}
-                                            {{ $intervention->teacher->last_name }}
                                             {{ $intervention->teacher->second_name }}
+                                            {{ $intervention->teacher->last_name }}
                                         @else
                                             Profesor no asignado
                                         @endif
@@ -112,43 +126,27 @@
 
                                     <!-- Observaciones del estudiante -->
                                     <td>
-                                        {{ $intervention->observacion_estudiante ?: 'Sin observaciones' }}
+                                        {{ $intervention->observacion_estudiante ?: 'Pendiente' }}
                                     </td>
 
-                                    <!-- Acciones -->
-                                    <td>
-                                        <div class="d-flex gap-2">
-
-
+                                    <!-- Acciones del estudiante -->
+                                    @if (auth()->user()->role->nombre === 'Estudiante')
+                                        <td>
                                             <a href="{{ route('interventions.edit', $intervention->id) }}"
-                                                class="btn btn-primary btn-sm">
-                                                Editar
+                                               class="btn btn-primary btn-sm">
+                                                Agregar observaciones
                                             </a>
-
-                                            <form
-                                                action="{{ route('interventions.destroy', $intervention->id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('¿Está seguro de eliminar esta intervención?')">
-
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit" class="btn btn-danger btn-sm">
-                                                    Eliminar
-                                                </button>
-
-                                            </form>
-
-                                        </div>
-                                    </td>
+                                        </td>
+                                    @endif
 
                                 </tr>
 
                             @empty
 
                                 <tr>
-                                    <td colspan="6" class="text-center">
-                                        No hay intervenciones registradas.
+                                    <td colspan="{{ auth()->user()->role->nombre === 'Estudiante' ? 6 : 5 }}"
+                                        class="text-center py-4">
+                                        No hay tutorías o intervenciones registradas.
                                     </td>
                                 </tr>
 
@@ -162,6 +160,7 @@
 
             </div>
         </div>
+
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
