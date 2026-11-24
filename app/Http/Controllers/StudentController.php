@@ -7,12 +7,10 @@ use App\Models\User;
 use App\Models\Role;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
-    // Opciones permitidas para el campo sexo
     private $sexos = [
         'Masculino',
         'Femenino',
@@ -21,7 +19,6 @@ class StudentController extends Controller
         'Prefiero no decirlo'
     ];
 
-    // Opciones permitidas para el campo género
     private $generos = [
         'Mujer',
         'Hombre',
@@ -32,7 +29,6 @@ class StudentController extends Controller
         'Prefiero no decirlo'
     ];
 
-    // Opciones permitidas para el campo subacceso
     private $subaccesos = [
         'PAES – INDÍGENA',
         'PAES - MEJOR BACHILLER',
@@ -78,13 +74,11 @@ class StudentController extends Controller
             && auth()->user()->id_rol == $rol->id;
     }
 
-    // Obtener el profesor del usuario autenticado
     private function profesorActual()
     {
         return Teacher::where('id_usuario', auth()->id())->first();
     }
 
-    // Comprobar si el profesor tiene asignado al estudiante
     private function estudianteAsignadoAlProfesor($student)
     {
         $profesor = $this->profesorActual();
@@ -102,44 +96,44 @@ class StudentController extends Controller
     }
 
     // =====================================================
-    // MOSTRAR LISTADO DE ESTUDIANTES
+    // MOSTRAR INFORMACIÓN GENERAL DE ESTUDIANTES
     // =====================================================
 
     public function index()
     {
-        // Dirección puede consultar todos los estudiantes
         if ($this->esDireccion()) {
 
+            // Dirección puede consultar todos los estudiantes.
             $students = Student::with('user')->get();
 
-        }
-        // El estudiante solamente puede consultar su registro
-        elseif ($this->esEstudiante()) {
+        } elseif ($this->esEstudiante()) {
 
+            // El estudiante solamente consulta su propia información.
             $students = Student::with('user')
                 ->where('id_usuario', auth()->id())
                 ->get();
 
-        }
-        // Los profesores no pueden consultar el listado general
-        else {
-            abort(403, 'No tiene permiso para consultar este listado.');
+        } elseif ($this->esProfesor()) {
+
+            // El profesor solamente consulta estudiantes asignados.
+            $profesor = $this->profesorActual();
+
+            if (!$profesor) {
+                abort(403, 'No tiene un perfil de profesor asociado.');
+            }
+
+            $students = Student::with('user')
+                ->whereHas('thesis', function ($consulta) use ($profesor) {
+                    $consulta->where('director_id', $profesor->id)
+                        ->orWhere('co_director_id', $profesor->id);
+                })
+                ->get();
+
+        } else {
+            abort(403, 'No tiene permiso para consultar esta información.');
         }
 
         return view('students.index', compact('students'));
-    }
-
-    // =====================================================
-    // ACCEDER AL LISTADO DEL ESTUDIANTE AUTENTICADO
-    // =====================================================
-
-    public function miPerfil()
-    {
-        if (!$this->esEstudiante()) {
-            abort(403, 'No tiene permiso para acceder a esta sección.');
-        }
-
-        return redirect()->route('students.index');
     }
 
     // =====================================================
@@ -154,11 +148,23 @@ class StudentController extends Controller
 
         $fechaMaxima = now()->subYears(15)->format('Y-m-d');
 
+        $rol = Role::where('nombre', 'Estudiante')->firstOrFail();
+
+        $usuariosDisponibles = User::where('id_rol', $rol->id)
+            ->whereNotIn('id', function ($consulta) {
+                $consulta->select('id_usuario')
+                    ->from('students')
+                    ->whereNotNull('id_usuario');
+            })
+            ->orderBy('login')
+            ->get();
+
         return view('students.create', [
             'fechaMaxima' => $fechaMaxima,
             'sexos' => $this->sexos,
             'generos' => $this->generos,
             'subaccesos' => $this->subaccesos,
+            'usuariosDisponibles' => $usuariosDisponibles,
         ]);
     }
 
@@ -175,6 +181,7 @@ class StudentController extends Controller
         $fechaMaxima = now()->subYears(15)->format('Y-m-d');
 
         $datos = $request->validate([
+            'id_usuario' => 'required|integer|exists:users,id',
             'documento' => 'required|string|min:5|max:30|unique:students,documento',
             'nombre' => 'required|string|min:2|max:255',
             'primer_apellido' => 'required|string|min:2|max:255',
@@ -190,6 +197,8 @@ class StudentController extends Controller
             'tipo_colegio' => 'nullable|in:OFI,PRV',
             'ano_terminacion_colegio' => 'nullable|integer|min:1900|max:' . date('Y'),
         ], [
+            'id_usuario.required' => 'Debe seleccionar una cuenta institucional.',
+            'id_usuario.exists' => 'La cuenta institucional seleccionada no existe.',
             'documento.required' => 'El documento es obligatorio.',
             'documento.min' => 'El documento debe tener mínimo 5 caracteres.',
             'documento.max' => 'El documento no puede superar los 30 caracteres.',
@@ -223,20 +232,21 @@ class StudentController extends Controller
 
         $rol = Role::where('nombre', 'Estudiante')->firstOrFail();
 
-        $usuario = User::where('login', $datos['documento'])->first();
+        $usuario = User::where('id', $datos['id_usuario'])
+            ->where('id_rol', $rol->id)
+            ->first();
 
-        if ($usuario && $usuario->id_rol != $rol->id) {
+        if (!$usuario) {
             return back()->withInput()->withErrors([
-                'documento' => 'Ya existe un usuario con este documento y tiene otro rol.'
+                'id_usuario' => 'La cuenta seleccionada no corresponde a un estudiante.'
             ]);
         }
 
-        if (!$usuario) {
-            $usuario = User::create([
-                'id_rol' => $rol->id,
-                'login' => $datos['documento'],
-                'email' => $datos['documento'] . '@unal.edu.co',
-                'password' => Hash::make($datos['documento']),
+        $perfilExistente = Student::where('id_usuario', $usuario->id)->exists();
+
+        if ($perfilExistente) {
+            return back()->withInput()->withErrors([
+                'id_usuario' => 'Esta cuenta ya tiene un perfil estudiantil asociado.'
             ]);
         }
 
@@ -260,7 +270,7 @@ class StudentController extends Controller
         ]);
 
         return redirect()->route('students.index')
-            ->with('success', 'Estudiante registrado correctamente.');
+            ->with('success', 'Estudiante registrado y vinculado a su cuenta institucional correctamente.');
     }
 
     // =====================================================
@@ -272,8 +282,6 @@ class StudentController extends Controller
         $esDireccion = $this->esDireccion();
         $esEstudiante = $this->esEstudiante();
 
-        // Dirección puede modificar cualquier estudiante
-        // El estudiante solamente puede modificar su propio registro
         if (!$esDireccion) {
             if (!$esEstudiante || $student->id_usuario != auth()->id()) {
                 abort(403, 'No tiene permiso para modificar este estudiante.');
@@ -304,7 +312,6 @@ class StudentController extends Controller
         $esDireccion = $this->esDireccion();
         $esEstudiante = $this->esEstudiante();
 
-        // Verificar permisos
         if (!$esDireccion) {
             if (!$esEstudiante || $student->id_usuario != auth()->id()) {
                 abort(403, 'No tiene permiso para modificar este estudiante.');
@@ -313,7 +320,6 @@ class StudentController extends Controller
 
         $usuario = User::findOrFail($student->id_usuario);
 
-        // ACTUALIZACIÓN REALIZADA POR EL ESTUDIANTE
         if ($esEstudiante) {
 
             $datos = $request->validate([
@@ -361,8 +367,6 @@ class StudentController extends Controller
             return redirect()->route('students.index')
                 ->with('success', 'Tus datos personales se actualizaron correctamente.');
         }
-
-        // ACTUALIZACIÓN REALIZADA POR DIRECCIÓN
 
         $fechaMaxima = now()->subYears(15)->format('Y-m-d');
 
@@ -510,17 +514,14 @@ class StudentController extends Controller
         $esDireccion = $this->esDireccion();
         $esEstudiante = $this->esEstudiante();
 
-        // Dirección puede consultar cualquier estudiante
         if ($esDireccion) {
             return view('summary', compact('student', 'esProfesor'));
         }
 
-        // El estudiante solamente puede consultar su propio resumen
         if ($esEstudiante && $student->id_usuario == auth()->id()) {
             return view('summary', compact('student', 'esProfesor'));
         }
 
-        // El profesor solamente puede consultar estudiantes asignados
         if ($esProfesor && $this->estudianteAsignadoAlProfesor($student)) {
             return view('summary_profesor', compact('student'));
         }

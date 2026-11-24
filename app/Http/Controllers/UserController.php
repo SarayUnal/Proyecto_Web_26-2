@@ -11,19 +11,20 @@ use Illuminate\Validation\Rule;
 class UserController extends Controller
 {
     public function __construct()
-{
-    $this->middleware('auth');
+    {
+        $this->middleware('auth');
 
-    $this->middleware(function ($request, $next) {
-        $usuario = auth()->user();
+        $this->middleware(function ($request, $next) {
+            $usuario = auth()->user();
 
-        if (!$usuario->role || $usuario->role->nombre != 'Dirección') {
-            abort(403, 'No tienes permisos para gestionar los usuarios del sistema.');
-        }
+            if (!$usuario->role || $usuario->role->nombre != 'Dirección') {
+                abort(403, 'No tienes permisos para gestionar los usuarios del sistema.');
+            }
 
-        return $next($request);
-    });
-}
+            return $next($request);
+        });
+    }
+
     // Mostrar todos los usuarios
     public function index()
     {
@@ -46,11 +47,8 @@ class UserController extends Controller
         // Validar los datos recibidos del formulario
         $request->validate([
             'id_rol' => 'required|exists:roles,id',
-
             'login' => 'required|string|max:255|unique:users,login',
-
             'email' => 'required|email|max:255|unique:users,email',
-
             'password' => 'required|string|min:8|confirmed',
 
         ], [
