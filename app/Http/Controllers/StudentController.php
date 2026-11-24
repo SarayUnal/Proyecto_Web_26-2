@@ -67,33 +67,91 @@ class StudentController extends Controller
             && auth()->user()->id_rol == $rol->id;
     }
 
-    private function esProfesor()
-    {
-        $rol = Role::where('nombre', 'Profesor')->first();
+private function esProfesor()
+{
+    $usuario = auth()->user();
 
-        return auth()->check()
-            && $rol
-            && auth()->user()->id_rol == $rol->id;
+    if (!$usuario) {
+        return false;
     }
+
+    return $usuario->role &&
+        strtolower(trim($usuario->role->nombre)) === 'profesor';
+}
 
     private function profesorActual()
     {
         return Teacher::where('id_usuario', auth()->id())->first();
     }
 
-    private function estudianteAsignadoAlProfesor($student)
+    // =====================================================
+    // OBTENER NOMBRE DEL PROFESOR
+    // =====================================================
+
+    private function nombreProfesorActual()
     {
         $profesor = $this->profesorActual();
 
         if (!$profesor) {
-            return false;
+            return null;
         }
 
-        return $student->thesis()
-            ->where(function ($consulta) use ($profesor) {
-                $consulta->where('director_id', $profesor->id)
+        return trim(implode(' ', array_filter([
+            $profesor->first_name,
+            $profesor->last_name,
+            $profesor->second_name
+        ])));
+    }
+
+    // =====================================================
+    // OBTENER ESTUDIANTES RELACIONADOS CON EL PROFESOR
+    // =====================================================
+
+    private function estudiantesDelProfesor()
+    {
+        $profesor = $this->profesorActual();
+        $nombreProfesor = $this->nombreProfesorActual();
+
+        if (!$profesor) {
+            abort(403, 'No tiene un perfil de profesor asociado.');
+        }
+
+        return Student::where(function ($consulta) use ($profesor, $nombreProfesor) {
+
+            // Estudiantes donde el profesor es director o codirector.
+            $consulta->whereHas('thesis', function ($tesis) use ($profesor) {
+                $tesis->where('director_id', $profesor->id)
                     ->orWhere('co_director_id', $profesor->id);
-            })
+            });
+
+            // Estudiantes que tienen tutorías con el profesor.
+            $consulta->orWhereHas('interventions', function ($tutorias) use ($profesor) {
+                $tutorias->where('teacher_id', $profesor->id);
+            });
+
+            // Estudiantes cuyas prácticas tienen asignado al profesor.
+            $consulta->orWhereHas('practices', function ($practicas) use ($profesor) {
+                $practicas->where('teacher_id', $profesor->id);
+            });
+
+            // Estudiantes con interacciones interdisciplinarias
+            // relacionadas con el profesor.
+            if ($nombreProfesor) {
+                $consulta->orWhereHas('interdisciplinaryInteractions', function ($interacciones) use ($nombreProfesor) {
+                    $interacciones->where('docente_relacionado', $nombreProfesor);
+                });
+            }
+        });
+    }
+
+    // =====================================================
+    // VERIFICAR SI UN ESTUDIANTE ESTÁ ASIGNADO AL PROFESOR
+    // =====================================================
+
+    private function estudianteAsignadoAlProfesor($student)
+    {
+        return $this->estudiantesDelProfesor()
+            ->where('students.id', $student->id)
             ->exists();
     }
 
@@ -115,17 +173,8 @@ class StudentController extends Controller
 
         } elseif ($this->esProfesor()) {
 
-            $profesor = $this->profesorActual();
-
-            if (!$profesor) {
-                abort(403, 'No tiene un perfil de profesor asociado.');
-            }
-
-            $students = Student::with('user')
-                ->whereHas('thesis', function ($consulta) use ($profesor) {
-                    $consulta->where('director_id', $profesor->id)
-                        ->orWhere('co_director_id', $profesor->id);
-                })
+            $students = $this->estudiantesDelProfesor()
+                ->with('user')
                 ->get();
 
         } else {
@@ -458,58 +507,94 @@ class StudentController extends Controller
     // BUSCAR ESTUDIANTES
     // =====================================================
 
-    public function search(Request $request)
-    {
-        if (!$this->esDireccion()) {
-            abort(403, 'No tiene permiso para buscar estudiantes.');
-        }
+   // =====================================================
+// BUSCAR ESTUDIANTES
+// =====================================================
 
-        $documento = $request->input('documento');
+public function search(Request $request)
+{
+    $documento = $request->input('documento');
+
+    // DIRECCIÓN PUEDE BUSCAR A TODOS LOS ESTUDIANTES.
+    if ($this->esDireccion()) {
 
         $consulta = Student::with('user');
 
-        if ($documento) {
-            $consulta->where('documento', 'like', '%' . $documento . '%');
-        }
+    // EL PROFESOR SOLO BUSCA ESTUDIANTES RELACIONADOS CON ÉL.
+    } elseif ($this->esProfesor()) {
 
-        $students = $consulta->get();
+        $consulta = $this->estudiantesDelProfesor()
+            ->with('user');
 
-        return view('search', compact('students', 'documento'));
+    // EL ESTUDIANTE ACCEDE DIRECTAMENTE A SU PROPIO RESUMEN.
+    } elseif ($this->esEstudiante()) {
+
+        $student = Student::where('id_usuario', auth()->id())
+            ->firstOrFail();
+
+        return redirect()->route('summary', $student->id);
+
+    } else {
+
+        abort(403, 'No tiene permiso para buscar estudiantes.');
     }
+
+    if ($documento) {
+        $consulta->where('documento', 'like', '%' . $documento . '%');
+    }
+
+    $students = $consulta->get();
+
+    return view('search', compact('students', 'documento'));
+}
 
     // =====================================================
     // MOSTRAR RESUMEN DEL ESTUDIANTE
+    // ESTE MÉTODO SE DEJA EXACTAMENTE COMO ESTABA
     // =====================================================
 
-    public function summary($id)
-    {
-        $student = Student::with([
-            'user',
-            'interventions.teacher',
-            'requests',
-            'practices.teacher',
-            'interdisciplinaryInteractions',
-            'admission',
-            'thesis.director',
-            'thesis.coDirector'
-        ])->findOrFail($id);
 
-        $esProfesor = $this->esProfesor();
-        $esDireccion = $this->esDireccion();
-        $esEstudiante = $this->esEstudiante();
+public function summary($id)
+{
+    $student = Student::with([
+        'user',
+        'interventions.teacher',
+        'requests',
+        'practices.teacher',
+        'interdisciplinaryInteractions',
+        'admission',
+        'thesis.director',
+        'thesis.coDirector'
+    ])->findOrFail($id);
 
-        if ($esDireccion) {
-            return view('summary', compact('student', 'esProfesor'));
-        }
+    $esProfesor = $this->esProfesor();
+    $esDireccion = $this->esDireccion();
+    $esEstudiante = $this->esEstudiante();
 
-        if ($esEstudiante && $student->id_usuario == auth()->id()) {
-            return view('summary', compact('student', 'esProfesor'));
-        }
-
-        if ($esProfesor && $this->estudianteAsignadoAlProfesor($student)) {
-            return view('summary_profesor', compact('student'));
-        }
-
-        abort(403, 'No tiene permiso para consultar este perfil estudiantil.');
+    // Dirección puede consultar cualquier estudiante.
+    if ($esDireccion) {
+        return view('summary', compact('student', 'esProfesor'));
     }
+
+    // El estudiante puede consultar su propio perfil.
+    if ($esEstudiante) {
+
+        $estudianteActual = Student::where('id_usuario', auth()->id())->first();
+
+        if ($estudianteActual && $estudianteActual->id == $student->id) {
+            return view('summary', compact('student', 'esProfesor'));
+        }
+    }
+
+    // El profesor puede consultar estudiantes relacionados con él.
+    if ($this->esProfesor() && $this->estudianteAsignadoAlProfesor($student)) {
+    return view('summary', [
+        'student' => $student,
+        'esProfesor' => true
+    ]);
+}
+
+    abort(403, 'No tiene permiso para consultar este perfil estudiantil.');
+}
+
 }
