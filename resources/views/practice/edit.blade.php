@@ -5,6 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
     <title>SIGE | Modificar práctica empresarial</title>
@@ -57,99 +58,135 @@
                 <div class="card-body">
                     <div class="row">
 
-                        <!-- Estudiante -->
-                        <div class="col-md-6 mb-3">
-                            <label for="student_id" class="form-label">Estudiante</label>
+                        @if ($esDireccion)
 
-                            <select
-                                name="student_id"
-                                id="student_id"
-                                class="form-select @error('student_id') is-invalid @enderror"
-                                required>
+                            <!-- Estudiante -->
+                            <div class="col-md-6 mb-3">
+                                <label for="student_id" class="form-label">Estudiante</label>
 
-                                @foreach($students as $student)
-                                    <option value="{{ $student->id }}"
-                                        {{ old('student_id', $practice->student_id) == $student->id ? 'selected' : '' }}>
+                                <select
+                                    name="student_id"
+                                    id="student_id"
+                                    class="form-select @error('student_id') is-invalid @enderror"
+                                    required>
 
-                                        {{ $student->nombre }}
-                                        {{ $student->primer_apellido }}
-                                        {{ $student->segundo_apellido }}
+                                    @foreach($students as $student)
+                                        <option value="{{ $student->id }}"
+                                            {{ old('student_id', $practice->student_id) == $student->id ? 'selected' : '' }}>
 
-                                    </option>
-                                @endforeach
+                                            {{ $student->nombre }}
+                                            {{ $student->primer_apellido }}
+                                            {{ $student->segundo_apellido }}
 
-                            </select>
+                                        </option>
+                                    @endforeach
 
-                            @error('student_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                                </select>
 
-                        <!-- Empresa -->
-                        <div class="col-md-6 mb-3">
-                            <label for="empresa" class="form-label">Empresa</label>
+                                @error('student_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                            <input
-                                type="text"
-                                name="empresa"
-                                id="empresa"
-                                class="form-control @error('empresa') is-invalid @enderror"
-                                minlength="2"
-                                maxlength="255"
-                                value="{{ old('empresa', $practice->empresa) }}"
-                                required>
+                            <!-- Empresa -->
+                            <div class="col-md-6 mb-3">
+                                <label for="empresa" class="form-label">Empresa</label>
 
-                            @error('empresa')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                                <input
+                                    type="text"
+                                    name="empresa"
+                                    id="empresa"
+                                    class="form-control @error('empresa') is-invalid @enderror"
+                                    minlength="2"
+                                    maxlength="255"
+                                    value="{{ old('empresa', $practice->empresa) }}"
+                                    required>
 
-                        <!-- Profesor asesor -->
-                        <div class="col-md-6 mb-3">
-                            <label for="teacher_id" class="form-label">Profesor asesor</label>
+                                @error('empresa')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                            <select
-                                name="teacher_id"
-                                id="teacher_id"
-                                class="form-select @error('teacher_id') is-invalid @enderror"
-                                required>
+                            <!-- Profesor asesor -->
+                            <div class="col-md-6 mb-3">
+                                <label for="teacher_id" class="form-label">Profesor asesor</label>
 
-                                @foreach($teachers as $teacher)
-                                    <option value="{{ $teacher->id }}"
-                                        {{ old('teacher_id', $practice->teacher_id) == $teacher->id ? 'selected' : '' }}>
+                                <select
+                                    name="teacher_id"
+                                    id="teacher_id"
+                                    class="form-select @error('teacher_id') is-invalid @enderror"
+                                    required>
 
-                                        {{ $teacher->first_name }}
-                                        {{ $teacher->second_name }}
-                                        {{ $teacher->last_name }}
+                                    @foreach($teachers as $teacher)
+                                        <option value="{{ $teacher->id }}"
+                                            {{ old('teacher_id', $practice->teacher_id) == $teacher->id ? 'selected' : '' }}>
 
-                                    </option>
-                                @endforeach
+                                            {{ $teacher->first_name }}
+                                            {{ $teacher->second_name }}
+                                            {{ $teacher->last_name }}
 
-                            </select>
+                                        </option>
+                                    @endforeach
 
-                            @error('teacher_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                                </select>
 
-                        <!-- Período -->
-                        <div class="col-md-6 mb-3">
-                            <label for="periodo" class="form-label">Período</label>
+                                @error('teacher_id')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                            <input
-                                type="text"
-                                name="periodo"
-                                id="periodo"
-                                class="form-control @error('periodo') is-invalid @enderror"
-                                placeholder="Ejemplo: 2026-1"
-                                maxlength="50"
-                                value="{{ old('periodo', $practice->periodo) }}"
-                                required>
+                            <!-- Período -->
+                            <div class="col-md-6 mb-3">
+                                <label for="periodo" class="form-label">Período</label>
 
-                            @error('periodo')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                                <input
+                                    type="text"
+                                    name="periodo"
+                                    id="periodo"
+                                    class="form-control @error('periodo') is-invalid @enderror"
+                                    maxlength="50"
+                                    value="{{ old('periodo', $practice->periodo) }}"
+                                    required>
+
+                                @error('periodo')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                        @else
+
+                            <!-- Información de solo consulta -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Estudiante</label>
+
+                                <input type="text" class="form-control"
+                                    value="{{ $practice->student->nombre ?? 'No registrado' }} {{ $practice->student->primer_apellido ?? '' }} {{ $practice->student->segundo_apellido ?? '' }}"
+                                    readonly>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Empresa</label>
+
+                                <input type="text" class="form-control"
+                                    value="{{ $practice->empresa }}" readonly>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Profesor asesor</label>
+
+                                <input type="text" class="form-control"
+                                    value="{{ $practice->teacher->first_name ?? '' }} {{ $practice->teacher->second_name ?? '' }} {{ $practice->teacher->last_name ?? '' }}"
+                                    readonly>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Período</label>
+
+                                <input type="text" class="form-control"
+                                    value="{{ $practice->periodo }}" readonly>
+                            </div>
+
+                        @endif
 
                     </div>
                 </div>
@@ -222,6 +259,14 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Información de permisos -->
+            @if (!$esDireccion)
+                <div class="alert alert-info">
+                    Puedes actualizar la información del desarrollo de la práctica.
+                    Los datos iniciales registrados por Dirección no pueden modificarse desde tu perfil.
+                </div>
+            @endif
 
             <!-- Botones -->
             <div class="d-flex justify-content-between mt-4 interaction-actions">

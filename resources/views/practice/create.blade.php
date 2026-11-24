@@ -5,6 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
     <title>SIGE | Registrar práctica empresarial</title>
@@ -25,7 +26,7 @@
             <h1 class="page-title">Registrar práctica empresarial</h1>
 
             <p class="subtitle">
-                Registro de la información correspondiente a la práctica empresarial.
+                Registra la información inicial de la práctica empresarial del estudiante.
             </p>
         </div>
 
@@ -46,7 +47,7 @@
 
             @csrf
 
-            <!-- Información de la práctica -->
+            <!-- Información inicial de la práctica -->
             <div class="card mb-4 student-card">
 
                 <div class="card-header student-card-header">
@@ -158,72 +159,13 @@
                 </div>
             </div>
 
-            <!-- Desarrollo de la práctica -->
-            <div class="card mb-4 student-card">
-
-                <div class="card-header student-card-header">
-                    <h4 class="mb-0">Desarrollo de la práctica</h4>
-                </div>
-
-                <div class="card-body">
-                    <div class="row">
-
-                        <!-- Jefe inmediato -->
-                        <div class="col-md-6 mb-3">
-                            <label for="jefe_inmediato" class="form-label">
-                                Jefe inmediato
-                            </label>
-
-                            <input
-                                type="text"
-                                name="jefe_inmediato"
-                                id="jefe_inmediato"
-                                class="form-control @error('jefe_inmediato') is-invalid @enderror"
-                                minlength="2"
-                                maxlength="255"
-                                value="{{ old('jefe_inmediato') }}">
-
-                            @error('jefe_inmediato')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Actividades -->
-                        <div class="col-md-12 mb-3">
-                            <label for="actividades" class="form-label">Actividades</label>
-
-                            <textarea
-                                name="actividades"
-                                id="actividades"
-                                class="form-control @error('actividades') is-invalid @enderror"
-                                rows="6"
-                                maxlength="5000">{{ old('actividades') }}</textarea>
-
-                            @error('actividades')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Observaciones -->
-                        <div class="col-md-12 mb-3">
-                            <label for="observaciones" class="form-label">
-                                Observaciones dadas por el jefe y el asesor
-                            </label>
-
-                            <textarea
-                                name="observaciones"
-                                id="observaciones"
-                                class="form-control @error('observaciones') is-invalid @enderror"
-                                rows="5"
-                                maxlength="5000">{{ old('observaciones') }}</textarea>
-
-                            @error('observaciones')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                    </div>
-                </div>
+            <!-- Información sobre el registro -->
+            <div class="alert alert-info">
+                <strong>Importante:</strong>
+                La Dirección registra inicialmente la empresa, el profesor asesor y el período.
+                El estudiante podrá completar posteriormente la información del jefe inmediato,
+                las actividades y las observaciones. El profesor asesor también podrá modificar
+                estos datos.
             </div>
 
             <!-- Botones -->

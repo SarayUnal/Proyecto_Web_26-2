@@ -8,6 +8,8 @@ use App\Models\Role;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class StudentController extends Controller
 {
@@ -103,19 +105,16 @@ class StudentController extends Controller
     {
         if ($this->esDireccion()) {
 
-            // Dirección puede consultar todos los estudiantes.
             $students = Student::with('user')->get();
 
         } elseif ($this->esEstudiante()) {
 
-            // El estudiante solamente consulta su propia información.
             $students = Student::with('user')
                 ->where('id_usuario', auth()->id())
                 ->get();
 
         } elseif ($this->esProfesor()) {
 
-            // El profesor solamente consulta estudiantes asignados.
             $profesor = $this->profesorActual();
 
             if (!$profesor) {
@@ -148,28 +147,16 @@ class StudentController extends Controller
 
         $fechaMaxima = now()->subYears(15)->format('Y-m-d');
 
-        $rol = Role::where('nombre', 'Estudiante')->firstOrFail();
-
-        $usuariosDisponibles = User::where('id_rol', $rol->id)
-            ->whereNotIn('id', function ($consulta) {
-                $consulta->select('id_usuario')
-                    ->from('students')
-                    ->whereNotNull('id_usuario');
-            })
-            ->orderBy('login')
-            ->get();
-
         return view('students.create', [
             'fechaMaxima' => $fechaMaxima,
             'sexos' => $this->sexos,
             'generos' => $this->generos,
             'subaccesos' => $this->subaccesos,
-            'usuariosDisponibles' => $usuariosDisponibles,
         ]);
     }
 
     // =====================================================
-    // REGISTRAR UN ESTUDIANTE
+    // REGISTRAR UN ESTUDIANTE Y CREAR SU USUARIO
     // =====================================================
 
     public function store(Request $request)
@@ -181,7 +168,6 @@ class StudentController extends Controller
         $fechaMaxima = now()->subYears(15)->format('Y-m-d');
 
         $datos = $request->validate([
-            'id_usuario' => 'required|integer|exists:users,id',
             'documento' => 'required|string|min:5|max:30|unique:students,documento',
             'nombre' => 'required|string|min:2|max:255',
             'primer_apellido' => 'required|string|min:2|max:255',
@@ -197,8 +183,6 @@ class StudentController extends Controller
             'tipo_colegio' => 'nullable|in:OFI,PRV',
             'ano_terminacion_colegio' => 'nullable|integer|min:1900|max:' . date('Y'),
         ], [
-            'id_usuario.required' => 'Debe seleccionar una cuenta institucional.',
-            'id_usuario.exists' => 'La cuenta institucional seleccionada no existe.',
             'documento.required' => 'El documento es obligatorio.',
             'documento.min' => 'El documento debe tener mínimo 5 caracteres.',
             'documento.max' => 'El documento no puede superar los 30 caracteres.',
@@ -232,45 +216,45 @@ class StudentController extends Controller
 
         $rol = Role::where('nombre', 'Estudiante')->firstOrFail();
 
-        $usuario = User::where('id', $datos['id_usuario'])
-            ->where('id_rol', $rol->id)
-            ->first();
-
-        if (!$usuario) {
+        // Verificar que el login no exista.
+        if (User::where('login', $datos['documento'])->exists()) {
             return back()->withInput()->withErrors([
-                'id_usuario' => 'La cuenta seleccionada no corresponde a un estudiante.'
+                'documento' => 'Ya existe una cuenta institucional con este documento como login.'
             ]);
         }
 
-        $perfilExistente = Student::where('id_usuario', $usuario->id)->exists();
+        // Crear usuario y estudiante dentro de una transacción.
+        DB::transaction(function () use ($datos, $rol) {
 
-        if ($perfilExistente) {
-            return back()->withInput()->withErrors([
-                'id_usuario' => 'Esta cuenta ya tiene un perfil estudiantil asociado.'
+            $usuario = User::create([
+                'id_rol' => $rol->id,
+                'login' => $datos['documento'],
+                'email' => 'estudiante' . $datos['documento'] . '@unal.edu.co',
+                'password' => Hash::make($datos['documento']),
             ]);
-        }
 
-        Student::create([
-            'id_usuario' => $usuario->id,
-            'documento' => $datos['documento'],
-            'nombre' => $datos['nombre'],
-            'primer_apellido' => $datos['primer_apellido'],
-            'segundo_apellido' => $datos['segundo_apellido'] ?? null,
-            'fecha_nacimiento' => $datos['fecha_nacimiento'],
-            'sexo' => $datos['sexo'],
-            'genero' => $datos['genero'] ?? null,
-            'acceso' => $datos['acceso'],
-            'subacceso' => $datos['subacceso'] ?? null,
-            'estrato' => $datos['estrato'] ?? null,
-            'PBM' => $datos['PBM'] ?? null,
-            'matriculas' => $datos['matriculas'] ?? null,
-            'tipo_colegio' => $datos['tipo_colegio'] ?? null,
-            'ano_terminacion_colegio' => $datos['ano_terminacion_colegio'] ?? null,
-            'estado' => 'Activo',
-        ]);
+            Student::create([
+                'id_usuario' => $usuario->id,
+                'documento' => $datos['documento'],
+                'nombre' => $datos['nombre'],
+                'primer_apellido' => $datos['primer_apellido'],
+                'segundo_apellido' => $datos['segundo_apellido'] ?? null,
+                'fecha_nacimiento' => $datos['fecha_nacimiento'],
+                'sexo' => $datos['sexo'],
+                'genero' => $datos['genero'] ?? null,
+                'acceso' => $datos['acceso'],
+                'subacceso' => $datos['subacceso'] ?? null,
+                'estrato' => $datos['estrato'] ?? null,
+                'PBM' => $datos['PBM'] ?? null,
+                'matriculas' => $datos['matriculas'] ?? null,
+                'tipo_colegio' => $datos['tipo_colegio'] ?? null,
+                'ano_terminacion_colegio' => $datos['ano_terminacion_colegio'] ?? null,
+                'estado' => 'Activo',
+            ]);
+        });
 
         return redirect()->route('students.index')
-            ->with('success', 'Estudiante registrado y vinculado a su cuenta institucional correctamente.');
+            ->with('success', 'Estudiante y cuenta institucional registrados correctamente. El login y la contraseña inicial corresponden al documento.');
     }
 
     // =====================================================

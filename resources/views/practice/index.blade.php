@@ -5,6 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
     <title>SIGE | Prácticas Empresariales</title>
@@ -20,7 +21,7 @@
 
     <div class="container py-5 interaction-page">
 
-        <!-- Título y botón de registro -->
+        <!-- Título y botones -->
         <div class="d-flex justify-content-between align-items-center mb-4">
 
             <div>
@@ -32,23 +33,33 @@
             </div>
 
             <div class="d-flex flex-column align-items-end gap-2">
-                <a href="{{ route('practice.create') }}"
-                   class="btn btn-success custom-btn custom-btn-success">
-                    Registrar práctica
-                </a>
+
+                @if (auth()->user()->role->nombre === 'Dirección')
+                    <a href="{{ route('practice.create') }}"
+                       class="btn btn-success custom-btn custom-btn-success">
+                        Registrar práctica
+                    </a>
+                @endif
 
                 <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
                     <i class="fas fa-home me-2"></i>
                     Volver al inicio
                 </a>
+
             </div>
 
         </div>
 
-        <!-- Mensaje de éxito -->
+        <!-- Mensajes -->
         @if (session('success'))
             <div class="alert alert-success">
                 {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert alert-danger">
+                {{ session('error') }}
             </div>
         @endif
 
@@ -122,24 +133,28 @@
                                     <!-- Acciones -->
                                     <td>
 
-                                        <a href="{{ route('practice.edit', $practice->id) }}"
-                                           class="btn btn-primary btn-sm">
-                                            Editar
+                                        <a href="{{ route('practice.show', $practice->id) }}"
+                                           class="btn btn-info btn-sm text-white">
+                                            Ver
                                         </a>
 
-                                        <form action="{{ route('practice.destroy', $practice->id) }}"
-                                              method="POST"
-                                              class="d-inline"
-                                              onsubmit="return confirm('¿Está seguro de que desea eliminar esta práctica?')">
+                                        @if (auth()->user()->role->nombre === 'Dirección')
 
-                                            @csrf
-                                            @method('DELETE')
+                                            <form action="{{ route('practice.destroy', $practice->id) }}"
+                                                  method="POST"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('¿Está seguro de que desea eliminar esta práctica?')">
 
-                                            <button type="submit" class="btn btn-danger btn-sm">
-                                                Eliminar
-                                            </button>
+                                                @csrf
+                                                @method('DELETE')
 
-                                        </form>
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    Eliminar
+                                                </button>
+
+                                            </form>
+
+                                        @endif
 
                                     </td>
 
