@@ -15,7 +15,9 @@
     <link rel="stylesheet" href="{{ asset('assets/css/header-search.css') }}">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/header-index.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body>
@@ -46,20 +48,20 @@
         @endif
 
         <!-- Botones -->
-        <div class="d-flex justify-content-end mb-4">
-            <div class="d-flex flex-column align-items-end gap-2">
+        <div class="index-page-actions mb-4">
 
                 <a href="{{ route('requests.create') }}"
-                    class="btn btn-success custom-btn custom-btn-success">
-                    + Registrar solicitud
+                    class="btn index-action index-action--register">
+                    <i class="fa fa-plus"></i>
+                    Registrar solicitud
                 </a>
 
                 <a href="{{ route('inicio') }}"
-                    class="btn btn-outline-danger rounded-pill px-4">
+                    class="btn index-action index-action--home">
+                    <i class="fa fa-home"></i>
                     Volver al inicio
                 </a>
 
-            </div>
         </div>
 
         <!-- Listado -->
@@ -121,10 +123,10 @@
                                 </p>
                             </div>
 
-                            <div class="d-flex flex-wrap gap-2">
+                            <div class="d-flex flex-wrap gap-2 request-actions">
 
                                 <!-- Desplegar detalles -->
-                                <button class="btn btn-sm btn-info text-white"
+                                <button class="request-action request-action--view"
                                     type="button"
                                     data-bs-toggle="collapse"
                                     data-bs-target="#detalle{{ $requestItem->id }}">
@@ -134,18 +136,19 @@
                                 @if (auth()->user()->role->nombre === 'Dirección')
 
                                     <a href="{{ route('requests.edit', $requestItem->id) }}"
-                                        class="btn btn-sm btn-warning">
+                                        class="request-action request-action--edit">
                                         Editar
                                     </a>
 
                                     <form action="{{ route('requests.destroy', $requestItem->id) }}"
                                         method="POST"
+                                        class="request-action-form"
                                         onsubmit="return confirm('¿Está seguro de eliminar esta solicitud?')">
 
                                         @csrf
                                         @method('DELETE')
 
-                                        <button type="submit" class="btn btn-sm btn-danger">
+                                        <button type="submit" class="request-action request-action--delete">
                                             Eliminar
                                         </button>
 
@@ -220,7 +223,8 @@
                         <p>No hay solicitudes registradas.</p>
 
                         <a href="{{ route('requests.create') }}"
-                            class="btn btn-success">
+                            class="btn index-action index-action--register">
+                            <i class="fa fa-plus"></i>
                             Registrar solicitud
                         </a>
 

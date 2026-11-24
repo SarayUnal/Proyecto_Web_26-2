@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/header-index.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 <body class="is-preload">
     <div id="wrapper">
@@ -29,12 +30,14 @@
                                     <h2 class="font-weight-bold mb-2" style="color: #781d2b;">Roles del sistema</h2>
                                     <p class="mb-0">Administra los roles registrados en la plataforma.</p>
                                   </div>
-                                  <div class="d-flex flex-column align-items-end gap-2 mt-3 mt-md-0">
-                                    <a class="btn text-white"
-                                       style="background-color: #781d2b; border-color: #781d2b;"
-                                       href="{{ route('roles.create') }}">+ Nuevo rol</a>
-                                    <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
-                                        <i class="fas fa-home me-2"></i>
+                                  <div class="index-page-actions mt-3 mt-md-0">
+                                    <a class="btn index-action index-action--register"
+                                       href="{{ route('roles.create') }}">
+                                        <i class="fa fa-plus"></i>
+                                        Nuevo rol
+                                    </a>
+                                    <a href="{{ route('inicio') }}" class="btn index-action index-action--home">
+                                        <i class="fa fa-home"></i>
                                         Volver al inicio
                                     </a>
                                   </div>

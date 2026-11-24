@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/form-actions.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body class="is-preload">
@@ -43,8 +45,7 @@
                                     </p>
                                 </div>
 
-                                <a class="btn text-white mt-3 mt-md-0"
-                                    style="background-color: #781d2b; border-color: #781d2b;"
+                                <a class="form-page-action form-page-action--cancel mt-3 mt-md-0"
                                     href="{{ route('roles.index') }}">
                                     Volver a roles
                                 </a>
@@ -90,18 +91,16 @@
                                         <!-- Botones -->
                                         <div class="row">
 
-                                            <div class="col-12 col-md-9 offset-md-3">
+                                            <div class="col-12 col-md-9 offset-md-3 form-page-actions">
 
-                                                <button class="btn text-white"
-                                                    style="background-color: #781d2b; border-color: #781d2b;"
-                                                    type="submit">
-                                                    Guardar rol
-                                                </button>
-
-                                                <a class="btn btn-outline-dark"
+                                                <a class="form-page-action form-page-action--cancel"
                                                     href="{{ route('roles.index') }}">
                                                     Cancelar
                                                 </a>
+                                                <button class="form-page-action form-page-action--submit"
+                                                    type="submit">
+                                                    Guardar rol
+                                                </button>
 
                                             </div>
                                         </div>

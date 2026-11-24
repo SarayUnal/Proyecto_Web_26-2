@@ -12,7 +12,9 @@
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/header-search.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/header-index.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body>
@@ -32,10 +34,12 @@
                     eventos y experiencias interdisciplinarias del estudiante.
                 </p>
 
-                <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4 mt-2">
-                    <i class="fas fa-home me-2"></i>
-                    Volver al inicio
-                </a>
+                <div class="index-page-actions justify-content-start mt-2">
+                    <a href="{{ route('inicio') }}" class="btn index-action index-action--home">
+                        <i class="fa fa-home"></i>
+                        Volver al inicio
+                    </a>
+                </div>
 
             </div>
         </div>
@@ -904,10 +908,12 @@
         @endif
 
 
-        <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
-            <i class="fas fa-home me-2"></i>
-            Volver al inicio
-        </a>
+        <div class="index-page-actions mt-4">
+            <a href="{{ route('inicio') }}" class="btn index-action index-action--home">
+                <i class="fa fa-home"></i>
+                Volver al inicio
+            </a>
+        </div>
 
     </div>
 

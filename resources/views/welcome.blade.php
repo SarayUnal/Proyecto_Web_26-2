@@ -174,6 +174,7 @@
         }
     </style>
 
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body class="is-preload">

@@ -335,6 +335,7 @@
             }
         }
     </style>
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body>
@@ -423,10 +424,16 @@
 
             </div>
 
-            <a href="{{ route('search') }}" class="btn btn-outline-sige">
-                <i class="fa-solid fa-arrow-left me-2"></i>
-                Volver a consultar
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('search') }}" class="btn btn-outline-sige">
+                    <i class="fa-solid fa-arrow-left me-2"></i>
+                    Volver a consultar
+                </a>
+                <a href="{{ route('inicio') }}" class="btn btn-outline-sige">
+                    <i class="fa-solid fa-house me-2"></i>
+                    Volver al inicio
+                </a>
+            </div>
 
         </div>
 

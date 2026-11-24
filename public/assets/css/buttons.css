@@ -1,0 +1,43 @@
+button:not(.owl-dot):not(.btn-close):not(.nav-link),
+.btn:not(.btn-close):not(.nav-link),
+input[type="submit"],
+input[type="button"],
+input[type="reset"],
+input[type="image"],
+[role="button"]:not(.nav-link),
+a[class*="btn"]:not(.nav-link),
+a[class*="button"]:not(.nav-link),
+a[class*="action"]:not(.nav-link),
+div[class*="button"] a:not(.nav-link),
+.page-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    min-height: 42px !important;
+    padding: 0.625rem 1.15rem !important;
+    border-radius: 999px !important;
+    line-height: 1.2 !important;
+}
+
+button.nav-link,
+a.nav-link {
+    border-radius: 999px !important;
+}
+
+.services .service-item .btn-sige {
+    min-width: 0;
+    min-height: 32px !important;
+    padding: 0.35rem 0.85rem !important;
+    gap: 0.25rem !important;
+    font-size: 0.8rem;
+}
+
+.services .service-item .btn-sige .ms-2 {
+    margin-left: 0 !important;
+}
+
+button:disabled,
+input:disabled {
+    cursor: not-allowed;
+}

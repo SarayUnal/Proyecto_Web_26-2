@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/form-actions.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body class="bg-light">
@@ -154,19 +156,17 @@
                     </div>
 
                     <!-- Botones -->
-                    <div class="d-flex flex-wrap gap-2 mt-4">
-
-                        <button
-                            type="submit"
-                            class="btn text-white"
-                            style="background-color: #781d2b; border-color: #781d2b;">
-                            Guardar cambios
-                        </button>
+                    <div class="form-page-actions">
 
                         <a href="{{ route('teachers.index') }}"
-                            class="btn btn-outline-dark">
+                            class="form-page-action form-page-action--cancel">
                             Cancelar
                         </a>
+                        <button
+                            type="submit"
+                            class="form-page-action form-page-action--submit">
+                            Guardar cambios
+                        </button>
 
                     </div>
 

@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/form-actions.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body class="bg-light text-dark">
@@ -454,15 +456,14 @@
 
                     <hr>
 
-                    <div class="d-flex justify-content-end gap-2 mt-4">
+                    <div class="form-page-actions">
 
                         <a href="{{ route('admission.index') }}"
-                            class="btn btn-outline-secondary">
+                            class="form-page-action form-page-action--cancel">
                             Cancelar
                         </a>
 
-                        <button type="submit" class="btn text-white"
-                            style="background-color: #781d2b;">
+                        <button type="submit" class="form-page-action form-page-action--submit">
                             Guardar perfil
                         </button>
 

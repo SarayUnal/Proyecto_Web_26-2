@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/header-index.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body class="bg-light text-dark">
@@ -45,18 +46,18 @@
                 </p>
             </div>
 
-            <div class="d-flex flex-column align-items-end gap-2">
+            <div class="index-page-actions">
 
                 @if ($esDireccion)
                     <a href="{{ route('students.create') }}"
-                       class="btn text-white"
-                       style="background-color: #781d2b; border-color: #781d2b;">
+                       class="btn index-action index-action--register">
+                        <i class="fa fa-plus"></i>
                         Registrar estudiante
                     </a>
                 @endif
 
-                <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
-                    <i class="fas fa-home me-2"></i>
+                <a href="{{ route('inicio') }}" class="btn index-action index-action--home">
+                    <i class="fa fa-home"></i>
                     Volver al inicio
                 </a>
 
@@ -332,14 +333,6 @@
                         @endif
 
                     </p>
-
-                    @if ($esDireccion)
-                        <a href="{{ route('students.create') }}"
-                           class="btn text-white"
-                           style="background-color: #781d2b;">
-                            Registrar estudiante
-                        </a>
-                    @endif
 
                 </div>
             </div>

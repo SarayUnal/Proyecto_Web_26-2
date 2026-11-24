@@ -22,10 +22,17 @@
                 <div class="search-box">
                     <span class="search-box__label">Buscar estudiante</span>
 
-                    <a class="search-box__button" href="{{ route('search') }}">
-                        <i class="fa fa-search" aria-hidden="true"></i>
-                        <span>Buscar</span>
-                    </a>
+                    <div class="search-box__actions">
+                        <a class="search-box__button" href="{{ route('search') }}">
+                            <i class="fa fa-search" aria-hidden="true"></i>
+                            <span>Buscar</span>
+                        </a>
+
+                        <a class="search-box__button" href="{{ route('inicio') }}">
+                            <i class="fa fa-home" aria-hidden="true"></i>
+                            <span>Volver al inicio</span>
+                        </a>
+                    </div>
                 </div>
 
             </div>

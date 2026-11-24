@@ -13,7 +13,9 @@
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/header-search.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/header-index.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body>
@@ -30,21 +32,21 @@
         </div>
 
         <!-- Botones superiores -->
-        <div class="d-flex justify-content-end mb-4">
-            <div class="d-flex flex-column align-items-end gap-2">
+        <div class="index-page-actions mb-4">
 
                 @if (in_array(auth()->user()->role->nombre, ['Profesor', 'Dirección']))
                     <a href="{{ route('interventions.create') }}"
-                       class="btn btn-success custom-btn custom-btn-success">
+                       class="btn index-action index-action--register">
+                        <i class="fa fa-plus"></i>
                         Registrar tutoría
                     </a>
                 @endif
 
-                <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
+                <a href="{{ route('inicio') }}" class="btn index-action index-action--home">
+                    <i class="fa fa-home"></i>
                     Volver al inicio
                 </a>
 
-            </div>
         </div>
 
         <!-- Mensajes -->

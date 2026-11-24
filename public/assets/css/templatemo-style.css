@@ -1775,6 +1775,13 @@ ul.table-pagination li.active a {
     margin: 0;
 }
 
+#header .search-box__actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
 #header .search-box__label {
     flex: 1;
     min-width: 0;
@@ -1792,11 +1799,12 @@ ul.table-pagination li.active a {
     min-height: 38px;
     padding: 7px 12px;
     border: 1px solid rgba(255, 255, 255, 0.72);
-    border-radius: 6px;
+    border-radius: 999px;
     background: rgba(255, 255, 255, 0.12);
     color: var(--sige-white);
     font-size: 0.85rem;
     font-weight: 700;
+    white-space: nowrap;
     text-decoration: none;
     transition: background-color 0.18s ease;
 }
@@ -1821,6 +1829,23 @@ ul.table-pagination li.active a {
         flex-direction: column;
         padding-right: 16px;
         padding-left: 16px;
+    }
+
+    #header .search-box {
+        flex-wrap: wrap;
+    }
+
+    #header .search-box__label,
+    #header .search-box__actions {
+        flex: 1 1 100%;
+    }
+
+    #header .search-box__actions {
+        width: 100%;
+    }
+
+    #header .search-box__button {
+        flex: 1;
     }
 
     #header .search-box {

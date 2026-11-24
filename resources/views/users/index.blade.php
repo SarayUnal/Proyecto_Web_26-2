@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/header-index.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body class="is-preload">
@@ -42,15 +43,15 @@
                                         </p>
                                     </div>
 
-                                    <div class="d-flex flex-column align-items-end gap-2 mt-3 mt-md-0">
-                                        <a class="btn btn-lg text-white"
-                                           style="background-color: #781d2b; border-color: #781d2b;"
+                                    <div class="index-page-actions mt-3 mt-md-0">
+                                        <a class="btn index-action index-action--register"
                                            href="{{ route('users.create') }}">
-                                            + Registrar usuario
+                                            <i class="fa fa-plus"></i>
+                                            Registrar usuario
                                         </a>
 
-                                        <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
-                                            <i class="fas fa-home me-2"></i>
+                                        <a href="{{ route('inicio') }}" class="btn index-action index-action--home">
+                                            <i class="fa fa-home"></i>
                                             Volver al inicio
                                         </a>
                                     </div>
