@@ -86,10 +86,10 @@
 
                                         <thead style="background-color: #50121c; color: #fff;">
                                             <tr>
-                                                <th scope="col" class="py-3 px-4 text-nowrap">ID</th>
-                                                <th scope="col" class="py-3 px-4">Nombre</th>
-                                                <th scope="col" class="py-3 px-4">Correo</th>
-                                                <th scope="col" class="py-3 px-4 text-center text-nowrap">Acciones</th>
+                                                <th scope="col" class="py-3 px-4 text-nowrap text-white">ID</th>
+                                                <th scope="col" class="py-3 px-4 text-white">Nombre</th>
+                                                <th scope="col" class="py-3 px-4 text-white">Correo</th>
+                                                <th scope="col" class="py-3 px-4 text-center text-nowrap text-white">Acciones</th>
                                             </tr>
                                         </thead>
 

@@ -5,11 +5,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
-    <title>SIGE | Registrar perfil de ingreso</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
-    <!-- Estilos -->
+    <title>SIGE | Registrar perfil de ingreso y egreso</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
@@ -20,32 +21,40 @@
 
     @include('partials.header')
 
+    @php
+        $rol = auth()->user()->role->nombre ?? '';
+        $esDireccion = $rol === 'Dirección';
+        $esEstudiante = $rol === 'Estudiante';
+    @endphp
+
     <main class="container-fluid px-3 px-lg-5 py-4">
 
-        <!-- Título -->
         <div class="bg-white rounded shadow-sm p-4 mb-4"
             style="border-left: 8px solid #781d2b;">
 
             <h1 class="h2 fw-bold mb-2" style="color: #781d2b;">
-                Registrar perfil de ingreso
+                Registrar perfil de ingreso y egreso
             </h1>
 
             <p class="text-secondary mb-0">
-                Ingresa la información académica y complementaria del estudiante.
+                Ingresa la información correspondiente al perfil del estudiante.
             </p>
 
         </div>
 
-        <!-- Formulario -->
         <div class="card border-0 shadow-sm">
 
-            <div class="card-header text-white py-3" style="background-color: #50121c;">
-                <h2 class="h5 fw-bold mb-0">Información del perfil</h2>
+            <div class="card-header text-white py-3"
+                style="background-color: #50121c;">
+
+                <h2 class="h5 fw-bold mb-0">
+                    Información del perfil
+                </h2>
+
             </div>
 
             <div class="card-body p-4">
 
-                <!-- Mensajes generales de validación -->
                 @if ($errors->any())
                     <div class="alert alert-danger">
                         <strong>Verifica los siguientes campos:</strong>
@@ -62,375 +71,389 @@
 
                     @csrf
 
-                    <!-- Selección del estudiante -->
-                    <div class="mb-4">
+                    {{-- CAMPOS EXCLUSIVOS DE DIRECCIÓN --}}
 
-                        <label for="student_id" class="form-label fw-bold">
-                            Estudiante <span class="text-danger">*</span>
-                        </label>
+                    @if ($esDireccion)
 
-                        <select name="student_id" id="student_id"
-                            class="form-select @error('student_id') is-invalid @enderror" required>
+                        <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
+                            Estudiante asociado
+                        </h3>
 
-                            <option value="">Seleccione un estudiante</option>
+                        <div class="mb-4">
 
-                            @foreach ($students as $student)
-                                <option value="{{ $student->id }}"
-                                    {{ old('student_id') == $student->id ? 'selected' : '' }}>
-
-                                    {{ $student->nombre }}
-                                    {{ $student->primer_apellido }}
-                                    {{ $student->segundo_apellido }}
-                                    - Documento: {{ $student->documento }}
-
-                                </option>
-                            @endforeach
-
-                        </select>
-
-                        @error('student_id')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-
-                    </div>
-
-                    <hr>
-
-                    <!-- Información académica -->
-                    <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
-                        Información académica de ingreso
-                    </h3>
-
-                    <div class="row g-3">
-
-                        <!-- Colegio -->
-                        <div class="col-md-6">
-
-                            <label for="school" class="form-label">
-                                Colegio
+                            <label for="student_id" class="form-label fw-bold">
+                                Estudiante <span class="text-danger">*</span>
                             </label>
 
-                            <input type="text" name="school" id="school"
-                                class="form-control @error('school') is-invalid @enderror"
-                                maxlength="255"
-                                value="{{ old('school') }}">
+                            <select name="student_id" id="student_id"
+                                class="form-select @error('student_id') is-invalid @enderror"
+                                required>
 
-                            @error('school')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                                <option value="">Seleccione un estudiante</option>
 
-                        </div>
+                                @foreach ($students as $student)
+                                    <option value="{{ $student->id }}"
+                                        {{ old('student_id') == $student->id ? 'selected' : '' }}>
 
-                        <!-- Saber 11 -->
-                        <div class="col-md-6">
+                                        {{ $student->nombre }}
+                                        {{ $student->primer_apellido }}
+                                        {{ $student->segundo_apellido }}
+                                        - Documento: {{ $student->documento }}
 
-                            <label for="saber11_score" class="form-label">
-                                Puntaje Saber 11
-                            </label>
-
-                            <input type="number"
-                                step="0.01"
-                                min="0"
-                                max="500"
-                                name="saber11_score"
-                                id="saber11_score"
-                                class="form-control @error('saber11_score') is-invalid @enderror"
-                                value="{{ old('saber11_score') }}">
-
-                            @error('saber11_score')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-
-                        </div>
-
-                        <!-- Puntaje de admisión -->
-                        <div class="col-md-6">
-
-                            <label for="admission_score" class="form-label">
-                                Puntaje total de admisión
-                            </label>
-
-                            <input type="text" id="admission_score"
-                                class="form-control"
-                                value="Se carga desde Admitidos.xlsx"
-                                readonly>
-
-                        </div>
-
-                        <!-- Puesto de admisión -->
-                        <div class="col-md-6">
-
-                            <label for="admission_rank" class="form-label">
-                                Puesto de admisión
-                            </label>
-
-                            <input type="text" id="admission_rank"
-                                class="form-control"
-                                value="Se carga desde Admitidos.xlsx"
-                                readonly>
-
-                        </div>
-
-                    </div>
-
-                    <hr>
-
-                    <!-- Lugar de procedencia -->
-                    <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
-                        Lugar de procedencia
-                    </h3>
-
-                    <div class="row g-3">
-
-                        <!-- Ciudad -->
-                        <div class="col-md-6">
-
-                            <label for="origin_city" class="form-label">
-                                Ciudad de origen
-                            </label>
-
-                            <input type="text" id="origin_city"
-                                class="form-control"
-                                value="Se carga desde Admitidos.xlsx"
-                                readonly>
-
-                        </div>
-
-                        <!-- Departamento -->
-                        <div class="col-md-6">
-
-                            <label for="origin_department" class="form-label">
-                                Departamento de origen
-                            </label>
-
-                            <input type="text" id="origin_department"
-                                class="form-control"
-                                value="Se carga desde Admitidos.xlsx"
-                                readonly>
-
-                        </div>
-
-                    </div>
-
-                    <hr>
-
-                    <!-- Información complementaria -->
-                    <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
-                        Información complementaria
-                    </h3>
-
-                    <div class="row g-3">
-
-                        <!-- Resultados OSO -->
-                        <div class="col-12">
-
-                            <label for="oso_results" class="form-label">
-                                Resultados OSO
-                            </label>
-
-                            <textarea name="oso_results" id="oso_results"
-                                class="form-control @error('oso_results') is-invalid @enderror"
-                                rows="3">{{ old('oso_results') }}</textarea>
-
-                            @error('oso_results')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-
-                        </div>
-
-                        <!-- Salud mental -->
-                        <div class="col-md-6">
-
-                            <label for="mental_health" class="form-label">
-                                Resultados de salud mental
-                            </label>
-
-                            <textarea name="mental_health" id="mental_health"
-                                class="form-control @error('mental_health') is-invalid @enderror"
-                                rows="3">{{ old('mental_health') }}</textarea>
-
-                            @error('mental_health')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-
-                        </div>
-
-                        <!-- Salud física -->
-                        <div class="col-md-6">
-
-                            <label for="physical_health" class="form-label">
-                                Resultados de salud física
-                            </label>
-
-                            <textarea name="physical_health" id="physical_health"
-                                class="form-control @error('physical_health') is-invalid @enderror"
-                                rows="3">{{ old('physical_health') }}</textarea>
-
-                            @error('physical_health')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-
-                        </div>
-
-                        <!-- Discapacidad -->
-                        <div class="col-md-6">
-
-                            <label for="disability" class="form-label">
-                                Discapacidad
-                            </label>
-
-                            <select name="disability" id="disability"
-                                class="form-select @error('disability') is-invalid @enderror">
-
-                                <option value="">Seleccione una opción</option>
-
-                                <option value="Física" {{ old('disability') == 'Física' ? 'selected' : '' }}>
-                                    Física
-                                </option>
-
-                                <option value="Visual" {{ old('disability') == 'Visual' ? 'selected' : '' }}>
-                                    Visual
-                                </option>
-
-                                <option value="Auditiva" {{ old('disability') == 'Auditiva' ? 'selected' : '' }}>
-                                    Auditiva
-                                </option>
-
-                                <option value="Intelectual" {{ old('disability') == 'Intelectual' ? 'selected' : '' }}>
-                                    Intelectual
-                                </option>
-
-                                <option value="Psicosocial (mental)" {{ old('disability') == 'Psicosocial (mental)' ? 'selected' : '' }}>
-                                    Psicosocial (mental)
-                                </option>
-
-                                <option value="Sordoceguera" {{ old('disability') == 'Sordoceguera' ? 'selected' : '' }}>
-                                    Sordoceguera
-                                </option>
-
-                                <option value="Múltiple" {{ old('disability') == 'Múltiple' ? 'selected' : '' }}>
-                                    Múltiple
-                                </option>
-
-                                <option value="No aplica" {{ old('disability') == 'No aplica' ? 'selected' : '' }}>
-                                    No aplica
-                                </option>
+                                    </option>
+                                @endforeach
 
                             </select>
 
-                            @error('disability')
+                            @error('student_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
 
                         </div>
 
-                        <!-- Patologías -->
-                        <div class="col-md-6">
+                        <hr>
 
-                            <label for="pathologies" class="form-label">
-                                Patologías o enfermedades de base
-                            </label>
+                        <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
+                            Información académica de ingreso
+                        </h3>
 
-                            <textarea name="pathologies" id="pathologies"
-                                class="form-control @error('pathologies') is-invalid @enderror"
-                                rows="3">{{ old('pathologies') }}</textarea>
+                        <div class="row g-3">
 
-                            @error('pathologies')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                            <div class="col-md-6">
 
-                        </div>
+                                <label for="admission_score" class="form-label">
+                                    Puntaje total de admisión
+                                </label>
 
-                        <!-- Fecha de patologías -->
-                        <div class="col-md-6">
+                                <input type="number" step="0.01" min="0"
+                                    name="admission_score" id="admission_score"
+                                    class="form-control @error('admission_score') is-invalid @enderror"
+                                    value="{{ old('admission_score') }}">
 
-                            <label for="pathologies_registration_date" class="form-label">
-                                Fecha de registro de patologías
-                            </label>
+                                @error('admission_score')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
 
-                            <input type="date"
-                                name="pathologies_registration_date"
-                                id="pathologies_registration_date"
-                                class="form-control @error('pathologies_registration_date') is-invalid @enderror"
-                                max="{{ now()->format('Y-m-d') }}"
-                                value="{{ old('pathologies_registration_date') }}">
+                            </div>
 
-                            @error('pathologies_registration_date')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                            <div class="col-md-6">
 
-                        </div>
+                                <label for="admission_rank" class="form-label">
+                                    Puesto de admisión
+                                </label>
 
-                        <!-- Hobby formal -->
-                        <div class="col-md-6">
+                                <input type="number" min="1"
+                                    name="admission_rank" id="admission_rank"
+                                    class="form-control @error('admission_rank') is-invalid @enderror"
+                                    value="{{ old('admission_rank') }}">
 
-                            <label for="formal_hobby" class="form-label">
-                                Hobby formal
-                            </label>
+                                @error('admission_rank')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
 
-                            <textarea name="formal_hobby" id="formal_hobby"
-                                class="form-control @error('formal_hobby') is-invalid @enderror"
-                                rows="3">{{ old('formal_hobby') }}</textarea>
-
-                            @error('formal_hobby')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                            </div>
 
                         </div>
 
-                    </div>
+                        <hr>
+
+                        <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
+                            Lugar de procedencia
+                        </h3>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label for="origin_city" class="form-label">
+                                    Ciudad de origen
+                                </label>
+
+                                <input type="text" name="origin_city" id="origin_city"
+                                    class="form-control @error('origin_city') is-invalid @enderror"
+                                    maxlength="255"
+                                    value="{{ old('origin_city') }}">
+
+                                @error('origin_city')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="origin_department" class="form-label">
+                                    Departamento de origen
+                                </label>
+
+                                <input type="text" name="origin_department" id="origin_department"
+                                    class="form-control @error('origin_department') is-invalid @enderror"
+                                    maxlength="255"
+                                    value="{{ old('origin_department') }}">
+
+                                @error('origin_department')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
+                            Información psicosocial
+                        </h3>
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+
+                                <label for="oso_results" class="form-label">
+                                    Resultados de pruebas OSO
+                                </label>
+
+                                <textarea name="oso_results" id="oso_results"
+                                    class="form-control @error('oso_results') is-invalid @enderror"
+                                    rows="3">{{ old('oso_results') }}</textarea>
+
+                                @error('oso_results')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="mental_health" class="form-label">
+                                    Resultados de salud mental
+                                </label>
+
+                                <textarea name="mental_health" id="mental_health"
+                                    class="form-control @error('mental_health') is-invalid @enderror"
+                                    rows="3">{{ old('mental_health') }}</textarea>
+
+                                @error('mental_health')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="physical_health" class="form-label">
+                                    Resultados de salud física
+                                </label>
+
+                                <textarea name="physical_health" id="physical_health"
+                                    class="form-control @error('physical_health') is-invalid @enderror"
+                                    rows="3">{{ old('physical_health') }}</textarea>
+
+                                @error('physical_health')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                        </div>
+
+                    @endif
+
+                    {{-- CAMPOS EXCLUSIVOS DEL ESTUDIANTE --}}
+
+                    @if ($esEstudiante)
+
+                        <div class="alert alert-info">
+                            Estás registrando tu propio perfil de ingreso y egreso.
+                        </div>
+
+                        <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
+                            Información académica de ingreso
+                        </h3>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label for="school" class="form-label">
+                                    Colegio de procedencia
+                                </label>
+
+                                <input type="text" name="school" id="school"
+                                    class="form-control @error('school') is-invalid @enderror"
+                                    maxlength="255"
+                                    value="{{ old('school') }}">
+
+                                @error('school')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="saber11_score" class="form-label">
+                                    Puntaje Saber 11
+                                </label>
+
+                                <input type="number" step="0.01" min="0" max="500"
+                                    name="saber11_score" id="saber11_score"
+                                    class="form-control @error('saber11_score') is-invalid @enderror"
+                                    value="{{ old('saber11_score') }}">
+
+                                @error('saber11_score')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
+                            Información complementaria
+                        </h3>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label for="disability" class="form-label">
+                                    Discapacidad
+                                </label>
+
+                                <select name="disability" id="disability"
+                                    class="form-select @error('disability') is-invalid @enderror">
+
+                                    <option value="">Seleccione una opción</option>
+
+                                    @foreach ([
+                                        'Física',
+                                        'Visual',
+                                        'Auditiva',
+                                        'Intelectual',
+                                        'Psicosocial (mental)',
+                                        'Sordoceguera',
+                                        'Múltiple',
+                                        'No aplica'
+                                    ] as $disability)
+
+                                        <option value="{{ $disability }}"
+                                            {{ old('disability') == $disability ? 'selected' : '' }}>
+                                            {{ $disability }}
+                                        </option>
+
+                                    @endforeach
+
+                                </select>
+
+                                @error('disability')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="pathologies_registration_date" class="form-label">
+                                    Fecha de registro de patologías
+                                </label>
+
+                                <input type="date"
+                                    name="pathologies_registration_date"
+                                    id="pathologies_registration_date"
+                                    class="form-control @error('pathologies_registration_date') is-invalid @enderror"
+                                    max="{{ now()->format('Y-m-d') }}"
+                                    value="{{ old('pathologies_registration_date') }}">
+
+                                @error('pathologies_registration_date')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label for="pathologies" class="form-label">
+                                    Patologías o enfermedades de base
+                                </label>
+
+                                <textarea name="pathologies" id="pathologies"
+                                    class="form-control @error('pathologies') is-invalid @enderror"
+                                    rows="3">{{ old('pathologies') }}</textarea>
+
+                                @error('pathologies')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label for="formal_hobby" class="form-label">
+                                    Hobby formal
+                                </label>
+
+                                <textarea name="formal_hobby" id="formal_hobby"
+                                    class="form-control @error('formal_hobby') is-invalid @enderror"
+                                    rows="3">{{ old('formal_hobby') }}</textarea>
+
+                                @error('formal_hobby')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
+                            Pruebas Saber PRO
+                        </h3>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label for="saberpro_date" class="form-label">
+                                    Fecha de presentación
+                                </label>
+
+                                <input type="date" name="saberpro_date" id="saberpro_date"
+                                    class="form-control @error('saberpro_date') is-invalid @enderror"
+                                    max="{{ now()->format('Y-m-d') }}"
+                                    value="{{ old('saberpro_date') }}">
+
+                                @error('saberpro_date')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="saberpro_results" class="form-label">
+                                    Resultados Saber PRO
+                                </label>
+
+                                <textarea name="saberpro_results" id="saberpro_results"
+                                    class="form-control @error('saberpro_results') is-invalid @enderror"
+                                    rows="3">{{ old('saberpro_results') }}</textarea>
+
+                                @error('saberpro_results')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+
+                            </div>
+
+                        </div>
+
+                    @endif
 
                     <hr>
 
-                    <!-- Pruebas Saber PRO -->
-                    <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
-                        Pruebas Saber PRO
-                    </h3>
-
-                    <div class="row g-3">
-
-                        <!-- Fecha de presentación -->
-                        <div class="col-md-6">
-
-                            <label for="saberpro_date" class="form-label">
-                                Fecha de presentación
-                            </label>
-
-                            <input type="date"
-                                name="saberpro_date"
-                                id="saberpro_date"
-                                class="form-control @error('saberpro_date') is-invalid @enderror"
-                                max="{{ now()->format('Y-m-d') }}"
-                                value="{{ old('saberpro_date') }}">
-
-                            @error('saberpro_date')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-
-                        </div>
-
-                        <!-- Resultados -->
-                        <div class="col-md-6">
-
-                            <label for="saberpro_results" class="form-label">
-                                Resultados Saber PRO
-                            </label>
-
-                            <textarea name="saberpro_results" id="saberpro_results"
-                                class="form-control @error('saberpro_results') is-invalid @enderror"
-                                rows="3">{{ old('saberpro_results') }}</textarea>
-
-                            @error('saberpro_results')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-
-                        </div>
-
-                    </div>
-
-                    <hr>
-
-                    <!-- Botones -->
                     <div class="d-flex justify-content-end gap-2 mt-4">
 
                         <a href="{{ route('admission.index') }}"

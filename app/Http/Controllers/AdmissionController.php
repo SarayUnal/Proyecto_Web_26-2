@@ -4,215 +4,409 @@ namespace App\Http\Controllers;
 
 use App\Models\Admission;
 use App\Models\Student;
+use App\Models\Role;
+use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class AdmissionController extends Controller
 {
-    // Mostrar todos los perfiles de admisión
+    // =====================================================
+    // VERIFICAR ROLES
+    // =====================================================
+
+    private function esDireccion()
+    {
+        $rol = Role::where('nombre', 'Dirección')->first();
+
+        return auth()->check()
+            && $rol
+            && auth()->user()->id_rol == $rol->id;
+    }
+
+    private function esEstudiante()
+    {
+        $rol = Role::where('nombre', 'Estudiante')->first();
+
+        return auth()->check()
+            && $rol
+            && auth()->user()->id_rol == $rol->id;
+    }
+
+    private function esProfesor()
+    {
+        $rol = Role::where('nombre', 'Profesor')->first();
+
+        return auth()->check()
+            && $rol
+            && auth()->user()->id_rol == $rol->id;
+    }
+
+    private function profesorActual()
+    {
+        return Teacher::where('id_usuario', auth()->id())->first();
+    }
+
+    private function estudianteAsignadoAlProfesor($student)
+    {
+        $profesor = $this->profesorActual();
+
+        if (!$profesor) {
+            return false;
+        }
+
+        return $student->thesis()
+            ->where(function ($consulta) use ($profesor) {
+                $consulta->where('director_id', $profesor->id)
+                    ->orWhere('co_director_id', $profesor->id);
+            })
+            ->exists();
+    }
+
+    // =====================================================
+    // MOSTRAR PERFILES DE INGRESO Y EGRESO
+    // =====================================================
+
     public function index()
     {
-        $admission = Admission::with('student')->get();
+        if ($this->esDireccion()) {
+
+            // Dirección consulta todos los perfiles.
+            $admission = Admission::with('student')->get();
+
+        } elseif ($this->esEstudiante()) {
+
+            // Estudiante consulta únicamente su perfil.
+            $admission = Admission::with('student')
+                ->whereHas('student', function ($consulta) {
+                    $consulta->where('id_usuario', auth()->id());
+                })
+                ->get();
+
+        } elseif ($this->esProfesor()) {
+
+            // Profesor consulta perfiles de estudiantes asignados.
+            $profesor = $this->profesorActual();
+
+            if (!$profesor) {
+                abort(403, 'No tiene un perfil de profesor asociado.');
+            }
+
+            // Se limita la consulta a campos académicos.
+            $admission = Admission::select(
+                'id',
+                'student_id',
+                'school',
+                'saber11_score',
+                'admission_score',
+                'admission_rank'
+            )
+                ->with('student')
+                ->whereHas('student.thesis', function ($consulta) use ($profesor) {
+                    $consulta->where('director_id', $profesor->id)
+                        ->orWhere('co_director_id', $profesor->id);
+                })
+                ->get();
+
+        } else {
+            abort(403, 'No tiene permiso para consultar estos perfiles.');
+        }
 
         return view('admission.index', compact('admission'));
     }
 
-    // Mostrar el formulario para registrar un perfil
+    // =====================================================
+    // MOSTRAR FORMULARIO DE CREACIÓN
+    // =====================================================
+
     public function create()
     {
-        // Solo estudiantes que todavía no tienen perfil de admisión
-        $students = Student::whereDoesntHave('admission')->get();
+        if ($this->esDireccion()) {
 
-        return view('admission.create', compact('students'));
+            // Dirección puede seleccionar estudiantes sin perfil.
+            $students = Student::whereDoesntHave('admission')->get();
+
+            return view('admission.create', compact('students'));
+
+        } elseif ($this->esEstudiante()) {
+
+            // El estudiante solo puede crear su propio perfil.
+            $student = Student::where('id_usuario', auth()->id())
+                ->first();
+
+            if (!$student) {
+                abort(403, 'No tienes un perfil estudiantil asociado.');
+            }
+
+            if ($student->admission) {
+                return redirect()->route('admission.index')
+                    ->with('error', 'Ya tienes un perfil de ingreso y egreso registrado.');
+            }
+
+            $students = collect([$student]);
+
+            return view('admission.create', compact('students'));
+        }
+
+        abort(403, 'No tienes permiso para registrar perfiles.');
     }
 
-    // Guardar un nuevo perfil de admisión
+    // =====================================================
+    // REGISTRAR UN PERFIL
+    // =====================================================
+
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        if (!$this->esDireccion() && !$this->esEstudiante()) {
+            abort(403, 'No tienes permiso para registrar perfiles.');
+        }
 
-            // Estudiante asociado al perfil
-            'student_id' => 'required|exists:students,id|unique:admission_profiles,student_id',
+        if ($this->esDireccion()) {
 
-            // Información académica
-            'school' => 'nullable|string|max:255',
-            'saber11_score' => 'nullable|numeric|min:0|max:500',
-            'admission_score' => 'nullable|numeric|min:0',
-            'admission_rank' => 'nullable|integer|min:1',
+            $datos = $request->validate([
+                'student_id' => 'required|exists:students,id|unique:admission_profiles,student_id',
 
-            // Información de procedencia
-            'origin_city' => 'nullable|string|max:255',
-            'origin_department' => 'nullable|string|max:255',
+                'admission_score' => 'nullable|numeric|min:0',
+                'admission_rank' => 'nullable|integer|min:1',
 
-            // Información psicosocial
-            'oso_results' => 'nullable|string|max:5000',
-            'mental_health' => 'nullable|string|max:5000',
-            'physical_health' => 'nullable|string|max:5000',
+                'origin_city' => 'nullable|string|max:255',
+                'origin_department' => 'nullable|string|max:255',
 
-            // Tipos de discapacidad permitidos
-            'disability' => [
-                'nullable',
-                Rule::in([
-                    'Física',
-                    'Visual',
-                    'Auditiva',
-                    'Intelectual',
-                    'Psicosocial (mental)',
-                    'Sordoceguera',
-                    'Múltiple',
-                    'No aplica'
-                ])
-            ],
+                'oso_results' => 'nullable|string|max:5000',
+                'mental_health' => 'nullable|string|max:5000',
+                'physical_health' => 'nullable|string|max:5000',
+            ], [
+                'student_id.required' => 'Debes seleccionar un estudiante.',
+                'student_id.exists' => 'El estudiante seleccionado no existe.',
+                'student_id.unique' => 'Este estudiante ya tiene un perfil de ingreso y egreso.',
+                'admission_score.numeric' => 'El puntaje de admisión debe ser un número.',
+                'admission_score.min' => 'El puntaje de admisión no puede ser negativo.',
+                'admission_rank.integer' => 'El puesto de admisión debe ser un número entero.',
+                'admission_rank.min' => 'El puesto de admisión debe ser como mínimo 1.',
+            ]);
 
-            'pathologies' => 'nullable|string|max:5000',
-            'pathologies_registration_date' => 'nullable|date|before_or_equal:today',
-            'formal_hobby' => 'nullable|string|max:5000',
+            $student = Student::findOrFail($datos['student_id']);
 
-            // Información Saber PRO
-            'saberpro_date' => 'nullable|date|before_or_equal:today',
-            'saberpro_results' => 'nullable|string|max:5000',
+        } else {
 
-        ], [
+            $student = Student::where('id_usuario', auth()->id())
+                ->first();
 
-            'student_id.required' => 'Debes seleccionar un estudiante.',
-            'student_id.exists' => 'El estudiante seleccionado no existe.',
-            'student_id.unique' => 'Este estudiante ya tiene un perfil de admisión.',
+            if (!$student) {
+                abort(403, 'No tienes un perfil estudiantil asociado.');
+            }
 
-            'school.max' => 'El nombre del colegio no puede superar los 255 caracteres.',
+            if ($student->admission) {
+                return back()->with('error', 'Ya tienes un perfil registrado.');
+            }
 
-            'saber11_score.numeric' => 'El puntaje Saber 11 debe ser un número.',
-            'saber11_score.min' => 'El puntaje Saber 11 no puede ser negativo.',
-            'saber11_score.max' => 'El puntaje Saber 11 no puede superar los 500 puntos.',
+            $datos = $request->validate([
+                'school' => 'nullable|string|max:255',
+                'saber11_score' => 'nullable|numeric|min:0|max:500',
 
-            'admission_score.numeric' => 'El puntaje de admisión debe ser un número.',
-            'admission_score.min' => 'El puntaje de admisión no puede ser negativo.',
+                'disability' => [
+                    'nullable',
+                    Rule::in([
+                        'Física',
+                        'Visual',
+                        'Auditiva',
+                        'Intelectual',
+                        'Psicosocial (mental)',
+                        'Sordoceguera',
+                        'Múltiple',
+                        'No aplica'
+                    ])
+                ],
 
-            'admission_rank.integer' => 'El puesto de admisión debe ser un número entero.',
-            'admission_rank.min' => 'El puesto de admisión debe ser como mínimo 1.',
+                'pathologies' => 'nullable|string|max:5000',
+                'pathologies_registration_date' => 'nullable|date|before_or_equal:today',
+                'formal_hobby' => 'nullable|string|max:5000',
 
-            'disability.in' => 'Selecciona un tipo de discapacidad válido.',
+                'saberpro_date' => 'nullable|date|before_or_equal:today',
+                'saberpro_results' => 'nullable|string|max:5000',
+            ], [
+                'school.max' => 'El nombre del colegio no puede superar los 255 caracteres.',
+                'saber11_score.numeric' => 'El puntaje Saber 11 debe ser un número.',
+                'saber11_score.min' => 'El puntaje Saber 11 no puede ser negativo.',
+                'saber11_score.max' => 'El puntaje Saber 11 no puede superar los 500 puntos.',
+                'disability.in' => 'Selecciona un tipo de discapacidad válido.',
+                'pathologies_registration_date.date' => 'La fecha de registro de patologías no es válida.',
+                'pathologies_registration_date.before_or_equal' => 'La fecha de registro no puede ser futura.',
+                'saberpro_date.date' => 'La fecha de presentación de Saber PRO no es válida.',
+                'saberpro_date.before_or_equal' => 'La fecha de Saber PRO no puede ser futura.',
+            ]);
+        }
 
-            'pathologies_registration_date.date' => 'La fecha de registro de patologías no es válida.',
-            'pathologies_registration_date.before_or_equal' => 'La fecha de registro no puede ser futura.',
+        $datos['student_id'] = $student->id;
 
-            'saberpro_date.date' => 'La fecha de presentación de Saber PRO no es válida.',
-            'saberpro_date.before_or_equal' => 'La fecha de Saber PRO no puede ser futura.',
-
-        ]);
-
-        Admission::create($validated);
+        Admission::create($datos);
 
         return redirect()->route('admission.index')
-            ->with('success', 'El perfil de admisión se registró correctamente.');
+    ->with('success', 'Perfil de ingreso registrado correctamente.');
     }
 
-    // Mostrar un perfil de admisión específico
-  public function show(string $id)
-{
-    // Buscar el perfil de ingreso
-    $admission = Admission::with('student')->findOrFail($id);
+    // =====================================================
+    // MOSTRAR UN PERFIL
+    // =====================================================
 
-    // Redirigir a la ficha única del estudiante
-    return redirect()->route('summary', [
-        'id' => $admission->student_id
-    ]);
-}
+    public function show(string $id)
+    {
+        $admission = Admission::with('student')->findOrFail($id);
 
-    // Mostrar el formulario para editar un perfil
-   public function edit(string $id)
-{
-    // Buscar el perfil de ingreso
-    $admission = Admission::with('student')->findOrFail($id);
+        $student = $admission->student;
 
-    // Obtener los estudiantes registrados
-    $students = Student::all();
+        if ($this->esDireccion()) {
+            return redirect()->route('summary', [
+                'id' => $student->id
+            ]);
+        }
 
-    // Enviar los datos a la vista
-    return view('admission.edit', compact('admission', 'students'));
-}
-    // Actualizar un perfil de admisión
+        if ($this->esEstudiante() && $student->id_usuario == auth()->id()) {
+            return redirect()->route('summary', [
+                'id' => $student->id
+            ]);
+        }
+
+        if ($this->esProfesor() && $this->estudianteAsignadoAlProfesor($student)) {
+            return redirect()->route('summary', [
+                'id' => $student->id
+            ]);
+        }
+
+        abort(403, 'No tienes permiso para consultar este perfil.');
+    }
+
+    // =====================================================
+    // MOSTRAR FORMULARIO DE EDICIÓN
+    // =====================================================
+
+    public function edit(string $id)
+    {
+        $admission = Admission::with('student')->findOrFail($id);
+
+        $student = $admission->student;
+
+        if ($this->esDireccion()) {
+
+            // Se conserva el estudiante asociado al perfil.
+            $students = collect([$student]);
+
+        } elseif ($this->esEstudiante() && $student->id_usuario == auth()->id()) {
+
+            // El estudiante solo puede modificar su propio perfil.
+            $students = collect([$student]);
+
+        } else {
+            abort(403, 'No tienes permiso para modificar este perfil.');
+        }
+
+        return view('admission.edit', compact('admission', 'students'));
+    }
+
+    // =====================================================
+    // ACTUALIZAR UN PERFIL
+    // =====================================================
+
     public function update(Request $request, string $id)
     {
-        $admission = Admission::findOrFail($id);
+        $admission = Admission::with('student')->findOrFail($id);
 
-        $validated = $request->validate([
+        $student = $admission->student;
 
-            // Se excluye el perfil actual para permitir conservar el mismo estudiante
-            'student_id' => [
-                'required',
-                'exists:students,id',
-                Rule::unique('admission_profiles', 'student_id')->ignore($admission->id)
-            ],
+        if ($this->esDireccion()) {
 
-            // Información académica
-            'school' => 'nullable|string|max:255',
-            'saber11_score' => 'nullable|numeric|min:0|max:500',
-            'admission_score' => 'nullable|numeric|min:0',
-            'admission_rank' => 'nullable|integer|min:1',
+            // Dirección puede modificar los campos editables
+            // institucionales y complementarios del perfil.
+            $datos = $request->validate([
+                'school' => 'nullable|string|max:255',
+                'saber11_score' => 'nullable|numeric|min:0|max:500',
 
-            // Información de procedencia
-            'origin_city' => 'nullable|string|max:255',
-            'origin_department' => 'nullable|string|max:255',
+                'disability' => [
+                    'nullable',
+                    Rule::in([
+                        'Física',
+                        'Visual',
+                        'Auditiva',
+                        'Intelectual',
+                        'Psicosocial (mental)',
+                        'Sordoceguera',
+                        'Múltiple',
+                        'No aplica'
+                    ])
+                ],
 
-            // Información psicosocial
-            'oso_results' => 'nullable|string|max:5000',
-            'mental_health' => 'nullable|string|max:5000',
-            'physical_health' => 'nullable|string|max:5000',
+                'pathologies' => 'nullable|string|max:5000',
+                'pathologies_registration_date' => 'nullable|date|before_or_equal:today',
+                'formal_hobby' => 'nullable|string|max:5000',
 
-            // Tipos de discapacidad permitidos
-            'disability' => [
-                'nullable',
-                Rule::in([
-                    'Física',
-                    'Visual',
-                    'Auditiva',
-                    'Intelectual',
-                    'Psicosocial (mental)',
-                    'Sordoceguera',
-                    'Múltiple',
-                    'No aplica'
-                ])
-            ],
+                'saberpro_date' => 'nullable|date|before_or_equal:today',
+                'saberpro_results' => 'nullable|string|max:5000',
 
-            'pathologies' => 'nullable|string|max:5000',
-            'pathologies_registration_date' => 'nullable|date|before_or_equal:today',
-            'formal_hobby' => 'nullable|string|max:5000',
+                'oso_results' => 'nullable|string|max:5000',
+                'mental_health' => 'nullable|string|max:5000',
+                'physical_health' => 'nullable|string|max:5000',
 
-            // Información Saber PRO
-            'saberpro_date' => 'nullable|date|before_or_equal:today',
-            'saberpro_results' => 'nullable|string|max:5000',
+            ], [
+                'school.max' => 'El nombre del colegio no puede superar los 255 caracteres.',
+                'saber11_score.numeric' => 'El puntaje Saber 11 debe ser un número.',
+                'saber11_score.min' => 'El puntaje Saber 11 no puede ser negativo.',
+                'saber11_score.max' => 'El puntaje Saber 11 no puede superar los 500 puntos.',
+                'disability.in' => 'Selecciona un tipo de discapacidad válido.',
+                'pathologies_registration_date.date' => 'La fecha de registro de patologías no es válida.',
+                'pathologies_registration_date.before_or_equal' => 'La fecha de registro no puede ser futura.',
+                'saberpro_date.date' => 'La fecha de presentación de Saber PRO no es válida.',
+                'saberpro_date.before_or_equal' => 'La fecha de Saber PRO no puede ser futura.',
+            ]);
 
-        ], [
+        } elseif ($this->esEstudiante() && $student->id_usuario == auth()->id()) {
 
-            'student_id.required' => 'Debes seleccionar un estudiante.',
-            'student_id.exists' => 'El estudiante seleccionado no existe.',
-            'student_id.unique' => 'Este estudiante ya tiene un perfil de admisión.',
+            // Estudiante actualiza únicamente sus propios datos.
+            $datos = $request->validate([
+                'school' => 'nullable|string|max:255',
+                'saber11_score' => 'nullable|numeric|min:0|max:500',
 
-            'school.max' => 'El nombre del colegio no puede superar los 255 caracteres.',
+                'disability' => [
+                    'nullable',
+                    Rule::in([
+                        'Física',
+                        'Visual',
+                        'Auditiva',
+                        'Intelectual',
+                        'Psicosocial (mental)',
+                        'Sordoceguera',
+                        'Múltiple',
+                        'No aplica'
+                    ])
+                ],
 
-            'saber11_score.numeric' => 'El puntaje Saber 11 debe ser un número.',
-            'saber11_score.min' => 'El puntaje Saber 11 no puede ser negativo.',
-            'saber11_score.max' => 'El puntaje Saber 11 no puede superar los 500 puntos.',
+                'pathologies' => 'nullable|string|max:5000',
+                'pathologies_registration_date' => 'nullable|date|before_or_equal:today',
+                'formal_hobby' => 'nullable|string|max:5000',
 
-            'admission_score.numeric' => 'El puntaje de admisión debe ser un número.',
-            'admission_score.min' => 'El puntaje de admisión no puede ser negativo.',
+                'saberpro_date' => 'nullable|date|before_or_equal:today',
+                'saberpro_results' => 'nullable|string|max:5000',
 
-            'admission_rank.integer' => 'El puesto de admisión debe ser un número entero.',
-            'admission_rank.min' => 'El puesto de admisión debe ser como mínimo 1.',
+            ], [
+                'school.max' => 'El nombre del colegio no puede superar los 255 caracteres.',
+                'saber11_score.numeric' => 'El puntaje Saber 11 debe ser un número.',
+                'saber11_score.min' => 'El puntaje Saber 11 no puede ser negativo.',
+                'saber11_score.max' => 'El puntaje Saber 11 no puede superar los 500 puntos.',
+                'disability.in' => 'Selecciona un tipo de discapacidad válido.',
+                'pathologies_registration_date.date' => 'La fecha de registro de patologías no es válida.',
+                'pathologies_registration_date.before_or_equal' => 'La fecha de registro no puede ser futura.',
+                'saberpro_date.date' => 'La fecha de presentación de Saber PRO no es válida.',
+                'saberpro_date.before_or_equal' => 'La fecha de Saber PRO no puede ser futura.',
+            ]);
 
-            'disability.in' => 'Selecciona un tipo de discapacidad válido.',
+        } else {
+            abort(403, 'No tienes permiso para modificar este perfil.');
+        }
 
-            'pathologies_registration_date.date' => 'La fecha de registro de patologías no es válida.',
-            'pathologies_registration_date.before_or_equal' => 'La fecha de registro no puede ser futura.',
+        // No se permite cambiar el estudiante asociado.
+        // Tampoco se modifican los datos provenientes de Admitidos.xlsx.
+        $admission->update($datos);
 
-            'saberpro_date.date' => 'La fecha de presentación de Saber PRO no es válida.',
-            'saberpro_date.before_or_equal' => 'La fecha de Saber PRO no puede ser futura.',
-
-        ]);
-
-        $admission->update($validated);
-
-        return redirect()->route('admission.show', $admission->id)
-            ->with('success', 'El perfil de admisión se actualizó correctamente.');
+        return redirect()->route('admission.index')
+    ->with('success', 'Perfil de ingreso actualizado correctamente.');
     }
 }

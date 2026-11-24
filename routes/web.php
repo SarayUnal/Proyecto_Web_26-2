@@ -32,10 +32,6 @@ Route::get('/resumen/{id}', [StudentController::class, 'summary'])
 Route::get('/buscar-estudiante', [StudentController::class, 'search'])
     ->name('search');
 
-Route::get('/mi-perfil', [StudentController::class, 'miPerfil'])
-    ->middleware('auth')
-    ->name('miPerfil');
-
 
 
 Route::resource('roles', RolController::class);

@@ -65,10 +65,10 @@
                                     <table class="table table-hover table-striped mb-0">
                                         <thead style="background-color: #50121c; color: #fff;">
                                             <tr>
-                                                <th scope="col" class="py-3 px-4 text-nowrap">ID</th>
-                                                <th scope="col" class="py-3 px-4">Nombre del rol</th>
-                                                <th scope="col" class="py-3 px-4 text-nowrap">Fecha de creación</th>
-                                                <th scope="col" class="py-3 px-4 text-center text-nowrap">Acciones</th>
+                                                <th scope="col" class="py-3 px-4 text-nowrap text-white">ID</th>
+                                                <th scope="col" class="py-3 px-4 text-white">Nombre del rol</th>
+                                                <th scope="col" class="py-3 px-4 text-nowrap text-white">Fecha de creación</th>
+                                                <th scope="col" class="py-3 px-4 text-center text-nowrap text-white">Acciones</th>
                                             </tr>
                                         </thead>
                                         <tbody>
