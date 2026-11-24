@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Student;
 use App\Models\User;
 use App\Models\Role;
+use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -46,6 +47,59 @@ class StudentController extends Controller
         'No aplica'
     ];
 
+    // =====================================================
+    // VERIFICAR ROLES
+    // =====================================================
+
+    private function esDireccion()
+    {
+        $rol = Role::where('nombre', 'Dirección')->first();
+
+        return auth()->check()
+            && $rol
+            && auth()->user()->id_rol == $rol->id;
+    }
+
+    private function esEstudiante()
+    {
+        $rol = Role::where('nombre', 'Estudiante')->first();
+
+        return auth()->check()
+            && $rol
+            && auth()->user()->id_rol == $rol->id;
+    }
+
+    private function esProfesor()
+    {
+        $rol = Role::where('nombre', 'Profesor')->first();
+
+        return auth()->check()
+            && $rol
+            && auth()->user()->id_rol == $rol->id;
+    }
+
+    // Obtener el profesor del usuario autenticado
+    private function profesorActual()
+    {
+        return Teacher::where('id_usuario', auth()->id())->first();
+    }
+
+    // Comprobar si el profesor tiene asignado al estudiante
+    private function estudianteAsignadoAlProfesor($student)
+    {
+        $profesor = $this->profesorActual();
+
+        if (!$profesor) {
+            return false;
+        }
+
+        return $student->thesis()
+            ->where(function ($consulta) use ($profesor) {
+                $consulta->where('director_id', $profesor->id)
+                    ->orWhere('co_director_id', $profesor->id);
+            })
+            ->exists();
+    }
 
     // =====================================================
     // MOSTRAR LISTADO DE ESTUDIANTES
@@ -53,13 +107,40 @@ class StudentController extends Controller
 
     public function index()
     {
-        // Consultar los estudiantes junto con sus usuarios
-        $students = Student::with('user')->get();
+        // Dirección puede consultar todos los estudiantes
+        if ($this->esDireccion()) {
 
-        // Enviar los estudiantes a la vista
+            $students = Student::with('user')->get();
+
+        }
+        // El estudiante solamente puede consultar su registro
+        elseif ($this->esEstudiante()) {
+
+            $students = Student::with('user')
+                ->where('id_usuario', auth()->id())
+                ->get();
+
+        }
+        // Los profesores no pueden consultar el listado general
+        else {
+            abort(403, 'No tiene permiso para consultar este listado.');
+        }
+
         return view('students.index', compact('students'));
     }
 
+    // =====================================================
+    // ACCEDER AL LISTADO DEL ESTUDIANTE AUTENTICADO
+    // =====================================================
+
+    public function miPerfil()
+    {
+        if (!$this->esEstudiante()) {
+            abort(403, 'No tiene permiso para acceder a esta sección.');
+        }
+
+        return redirect()->route('students.index');
+    }
 
     // =====================================================
     // MOSTRAR FORMULARIO DE CREACIÓN
@@ -67,11 +148,12 @@ class StudentController extends Controller
 
     public function create()
     {
-        // Calcular la fecha máxima de nacimiento permitida
-        // El estudiante debe tener mínimo 15 años
+        if (!$this->esDireccion()) {
+            abort(403, 'No tiene permiso para registrar estudiantes.');
+        }
+
         $fechaMaxima = now()->subYears(15)->format('Y-m-d');
 
-        // Enviar las opciones y la fecha máxima a la vista
         return view('students.create', [
             'fechaMaxima' => $fechaMaxima,
             'sexos' => $this->sexos,
@@ -80,122 +162,84 @@ class StudentController extends Controller
         ]);
     }
 
-
     // =====================================================
     // REGISTRAR UN ESTUDIANTE
     // =====================================================
 
     public function store(Request $request)
     {
-        // Calcular la fecha máxima para que el estudiante tenga mínimo 15 años
+        if (!$this->esDireccion()) {
+            abort(403, 'No tiene permiso para registrar estudiantes.');
+        }
+
         $fechaMaxima = now()->subYears(15)->format('Y-m-d');
 
-        // Validar los datos recibidos del formulario
         $datos = $request->validate([
-
             'documento' => 'required|string|min:5|max:30|unique:students,documento',
-
             'nombre' => 'required|string|min:2|max:255',
-
             'primer_apellido' => 'required|string|min:2|max:255',
-
             'segundo_apellido' => 'nullable|string|max:255',
-
             'fecha_nacimiento' => 'required|date|before_or_equal:' . $fechaMaxima,
-
             'sexo' => ['required', Rule::in($this->sexos)],
-
             'genero' => ['nullable', Rule::in($this->generos)],
-
             'acceso' => 'required|in:Examen de Admisión,Traslado',
-
             'subacceso' => ['nullable', Rule::in($this->subaccesos)],
-
             'estrato' => 'nullable|integer|min:1|max:6',
-
-            // El PBM debe estar entre 0 y 100
             'PBM' => 'nullable|numeric|min:0|max:100',
-
             'matriculas' => 'nullable|integer|min:0',
-
             'tipo_colegio' => 'nullable|in:OFI,PRV',
-
             'ano_terminacion_colegio' => 'nullable|integer|min:1900|max:' . date('Y'),
-
         ], [
-
-            // Mensajes de validación en español
             'documento.required' => 'El documento es obligatorio.',
             'documento.min' => 'El documento debe tener mínimo 5 caracteres.',
             'documento.max' => 'El documento no puede superar los 30 caracteres.',
             'documento.unique' => 'Este documento ya se encuentra registrado.',
-
             'nombre.required' => 'El nombre es obligatorio.',
             'nombre.min' => 'El nombre debe tener mínimo 2 caracteres.',
-
             'primer_apellido.required' => 'El primer apellido es obligatorio.',
             'primer_apellido.min' => 'El primer apellido debe tener mínimo 2 caracteres.',
-
             'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
             'fecha_nacimiento.date' => 'Ingrese una fecha de nacimiento válida.',
             'fecha_nacimiento.before_or_equal' => 'El estudiante debe tener mínimo 15 años.',
-
             'sexo.required' => 'Seleccione una opción para el sexo.',
             'sexo.in' => 'La opción de sexo seleccionada no es válida.',
             'genero.in' => 'La opción de género seleccionada no es válida.',
-
             'acceso.required' => 'Seleccione el tipo de acceso.',
             'acceso.in' => 'El tipo de acceso seleccionado no es válido.',
             'subacceso.in' => 'El subacceso seleccionado no es válido.',
-
             'estrato.integer' => 'El estrato debe ser un número entero.',
             'estrato.min' => 'El estrato mínimo es 1.',
             'estrato.max' => 'El estrato máximo es 6.',
-
             'PBM.numeric' => 'El PBM debe ser un valor numérico.',
             'PBM.min' => 'El PBM no puede ser negativo.',
             'PBM.max' => 'El PBM máximo permitido es 100.',
-
             'matriculas.integer' => 'La cantidad de matrículas debe ser un número entero.',
             'matriculas.min' => 'La cantidad de matrículas no puede ser negativa.',
-
             'tipo_colegio.in' => 'Seleccione un tipo de colegio válido.',
-
             'ano_terminacion_colegio.integer' => 'El año de terminación debe ser un número entero.',
             'ano_terminacion_colegio.min' => 'El año de terminación no puede ser anterior a 1900.',
             'ano_terminacion_colegio.max' => 'El año de terminación no puede ser futuro.',
         ]);
 
-        // Buscar el rol correspondiente a los estudiantes
         $rol = Role::where('nombre', 'Estudiante')->firstOrFail();
 
-        // Buscar si ya existe un usuario con el documento como login
         $usuario = User::where('login', $datos['documento'])->first();
 
-        // Comprobar que el usuario existente tenga el rol de Estudiante
         if ($usuario && $usuario->id_rol != $rol->id) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'documento' => 'Ya existe un usuario con este documento y tiene otro rol.'
-                ]);
+            return back()->withInput()->withErrors([
+                'documento' => 'Ya existe un usuario con este documento y tiene otro rol.'
+            ]);
         }
 
-        // Si el usuario no existe, crearlo
         if (!$usuario) {
             $usuario = User::create([
                 'id_rol' => $rol->id,
                 'login' => $datos['documento'],
-
-                // Correo provisional mientras se implementa la importación del Excel
                 'email' => $datos['documento'] . '@unal.edu.co',
-
-                // Contraseña inicial provisional
                 'password' => Hash::make($datos['documento']),
             ]);
         }
 
-        // Crear el registro del estudiante
         Student::create([
             'id_usuario' => $usuario->id,
             'documento' => $datos['documento'],
@@ -212,16 +256,12 @@ class StudentController extends Controller
             'matriculas' => $datos['matriculas'] ?? null,
             'tipo_colegio' => $datos['tipo_colegio'] ?? null,
             'ano_terminacion_colegio' => $datos['ano_terminacion_colegio'] ?? null,
-
-            // Todo estudiante nuevo queda activo
             'estado' => 'Activo',
         ]);
 
-        // Regresar al listado con un mensaje de confirmación
         return redirect()->route('students.index')
             ->with('success', 'Estudiante registrado correctamente.');
     }
-
 
     // =====================================================
     // MOSTRAR FORMULARIO DE EDICIÓN
@@ -229,24 +269,21 @@ class StudentController extends Controller
 
     public function edit(Student $student)
     {
-        // Cargar los datos del usuario relacionado
-        $student->load('user');
+        $esDireccion = $this->esDireccion();
+        $esEstudiante = $this->esEstudiante();
 
-        // Calcular la fecha máxima para que el estudiante tenga mínimo 15 años
-        $fechaMaxima = now()->subYears(15)->format('Y-m-d');
-
-        // Comprobar si el usuario pertenece a Dirección
-        $esDireccion = false;
-
-        if (auth()->check()) {
-            $rolDireccion = Role::where('nombre', 'Dirección')->first();
-
-            if ($rolDireccion && auth()->user()->id_rol == $rolDireccion->id) {
-                $esDireccion = true;
+        // Dirección puede modificar cualquier estudiante
+        // El estudiante solamente puede modificar su propio registro
+        if (!$esDireccion) {
+            if (!$esEstudiante || $student->id_usuario != auth()->id()) {
+                abort(403, 'No tiene permiso para modificar este estudiante.');
             }
         }
 
-        // Enviar toda la información necesaria a la vista
+        $student->load('user');
+
+        $fechaMaxima = now()->subYears(15)->format('Y-m-d');
+
         return view('students.edit', [
             'student' => $student,
             'fechaMaxima' => $fechaMaxima,
@@ -254,9 +291,9 @@ class StudentController extends Controller
             'generos' => $this->generos,
             'subaccesos' => $this->subaccesos,
             'esDireccion' => $esDireccion,
+            'esEstudiante' => $esEstudiante,
         ]);
     }
-
 
     // =====================================================
     // ACTUALIZAR LOS DATOS DE UN ESTUDIANTE
@@ -264,23 +301,72 @@ class StudentController extends Controller
 
     public function update(Request $request, Student $student)
     {
-        // Calcular la fecha máxima para que el estudiante tenga mínimo 15 años
-        $fechaMaxima = now()->subYears(15)->format('Y-m-d');
+        $esDireccion = $this->esDireccion();
+        $esEstudiante = $this->esEstudiante();
 
-        // Comprobar si el usuario que realiza la modificación es Dirección
-        $esDireccion = false;
-
-        if (auth()->check()) {
-            $rolDireccion = Role::where('nombre', 'Dirección')->first();
-
-            if ($rolDireccion && auth()->user()->id_rol == $rolDireccion->id) {
-                $esDireccion = true;
+        // Verificar permisos
+        if (!$esDireccion) {
+            if (!$esEstudiante || $student->id_usuario != auth()->id()) {
+                abort(403, 'No tiene permiso para modificar este estudiante.');
             }
         }
 
-        // Definir las reglas de validación
-        $reglas = [
+        $usuario = User::findOrFail($student->id_usuario);
 
+        // ACTUALIZACIÓN REALIZADA POR EL ESTUDIANTE
+        if ($esEstudiante) {
+
+            $datos = $request->validate([
+                'nombre' => 'required|string|min:2|max:255',
+                'primer_apellido' => 'required|string|min:2|max:255',
+                'segundo_apellido' => 'nullable|string|max:255',
+                'sexo' => ['required', Rule::in($this->sexos)],
+                'genero' => ['nullable', Rule::in($this->generos)],
+                'estrato' => 'nullable|integer|min:1|max:6',
+                'correo' => [
+                    'required',
+                    'email',
+                    'max:255',
+                    Rule::unique('users', 'email')->ignore($usuario->id),
+                ],
+            ], [
+                'nombre.required' => 'El nombre es obligatorio.',
+                'nombre.min' => 'El nombre debe tener mínimo 2 caracteres.',
+                'primer_apellido.required' => 'El primer apellido es obligatorio.',
+                'primer_apellido.min' => 'El primer apellido debe tener mínimo 2 caracteres.',
+                'sexo.required' => 'Seleccione una opción para el sexo.',
+                'sexo.in' => 'La opción de sexo seleccionada no es válida.',
+                'genero.in' => 'La opción de género seleccionada no es válida.',
+                'estrato.integer' => 'El estrato debe ser un número entero.',
+                'estrato.min' => 'El estrato mínimo es 1.',
+                'estrato.max' => 'El estrato máximo es 6.',
+                'correo.required' => 'El correo electrónico es obligatorio.',
+                'correo.email' => 'Ingrese un correo electrónico válido.',
+                'correo.unique' => 'Este correo electrónico ya está registrado.',
+            ]);
+
+            $student->update([
+                'nombre' => $datos['nombre'],
+                'primer_apellido' => $datos['primer_apellido'],
+                'segundo_apellido' => $datos['segundo_apellido'] ?? null,
+                'sexo' => $datos['sexo'],
+                'genero' => $datos['genero'] ?? null,
+                'estrato' => $datos['estrato'] ?? null,
+            ]);
+
+            $usuario->update([
+                'email' => $datos['correo'],
+            ]);
+
+            return redirect()->route('students.index')
+                ->with('success', 'Tus datos personales se actualizaron correctamente.');
+        }
+
+        // ACTUALIZACIÓN REALIZADA POR DIRECCIÓN
+
+        $fechaMaxima = now()->subYears(15)->format('Y-m-d');
+
+        $datos = $request->validate([
             'documento' => [
                 'required',
                 'string',
@@ -288,113 +374,71 @@ class StudentController extends Controller
                 'max:30',
                 Rule::unique('students', 'documento')->ignore($student->id),
             ],
-
             'nombre' => 'required|string|min:2|max:255',
-
             'primer_apellido' => 'required|string|min:2|max:255',
-
             'segundo_apellido' => 'nullable|string|max:255',
-
             'fecha_nacimiento' => 'required|date|before_or_equal:' . $fechaMaxima,
-
             'sexo' => ['required', Rule::in($this->sexos)],
-
             'genero' => ['nullable', Rule::in($this->generos)],
-
             'acceso' => 'required|in:Examen de Admisión,Traslado',
-
             'subacceso' => ['nullable', Rule::in($this->subaccesos)],
-
             'estrato' => 'nullable|integer|min:1|max:6',
-
             'PBM' => 'nullable|numeric|min:0|max:100',
-
             'matriculas' => 'nullable|integer|min:0',
-
             'tipo_colegio' => 'nullable|in:OFI,PRV',
-
             'ano_terminacion_colegio' => 'nullable|integer|min:1900|max:' . date('Y'),
-
-            // Validar que el login sea único
             'login' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('users', 'login')->ignore($student->id_usuario),
+                Rule::unique('users', 'login')->ignore($usuario->id),
             ],
-
-            // Validar que el correo sea único
             'correo' => [
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($student->id_usuario),
+                Rule::unique('users', 'email')->ignore($usuario->id),
             ],
-        ];
-
-        // Solo Dirección puede enviar y modificar el estado
-        if ($esDireccion) {
-            $reglas['estado'] = 'required|in:Activo,Inactivo';
-        }
-
-        // Mensajes de validación en español
-        $mensajes = [
-
+            'estado' => 'required|in:Activo,Inactivo',
+        ], [
             'documento.required' => 'El documento es obligatorio.',
             'documento.min' => 'El documento debe tener mínimo 5 caracteres.',
             'documento.max' => 'El documento no puede superar los 30 caracteres.',
             'documento.unique' => 'Este documento ya se encuentra registrado.',
-
             'nombre.required' => 'El nombre es obligatorio.',
             'nombre.min' => 'El nombre debe tener mínimo 2 caracteres.',
-
             'primer_apellido.required' => 'El primer apellido es obligatorio.',
             'primer_apellido.min' => 'El primer apellido debe tener mínimo 2 caracteres.',
-
             'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
             'fecha_nacimiento.date' => 'Ingrese una fecha de nacimiento válida.',
             'fecha_nacimiento.before_or_equal' => 'El estudiante debe tener mínimo 15 años.',
-
             'sexo.required' => 'Seleccione una opción para el sexo.',
             'sexo.in' => 'La opción de sexo seleccionada no es válida.',
             'genero.in' => 'La opción de género seleccionada no es válida.',
-
             'acceso.required' => 'Seleccione el tipo de acceso.',
             'acceso.in' => 'El tipo de acceso seleccionado no es válido.',
             'subacceso.in' => 'El subacceso seleccionado no es válido.',
-
             'estrato.integer' => 'El estrato debe ser un número entero.',
             'estrato.min' => 'El estrato mínimo es 1.',
             'estrato.max' => 'El estrato máximo es 6.',
-
             'PBM.numeric' => 'El PBM debe ser un valor numérico.',
             'PBM.min' => 'El PBM no puede ser negativo.',
             'PBM.max' => 'El PBM máximo permitido es 100.',
-
             'matriculas.integer' => 'La cantidad de matrículas debe ser un número entero.',
             'matriculas.min' => 'La cantidad de matrículas no puede ser negativa.',
-
             'tipo_colegio.in' => 'Seleccione un tipo de colegio válido.',
-
             'ano_terminacion_colegio.integer' => 'El año de terminación debe ser un número entero.',
             'ano_terminacion_colegio.min' => 'El año de terminación no puede ser anterior a 1900.',
             'ano_terminacion_colegio.max' => 'El año de terminación no puede ser futuro.',
-
             'login.required' => 'El nombre de usuario es obligatorio.',
             'login.unique' => 'Este nombre de usuario ya está registrado.',
-
             'correo.required' => 'El correo electrónico es obligatorio.',
             'correo.email' => 'Ingrese un correo electrónico válido.',
             'correo.unique' => 'Este correo electrónico ya está registrado.',
-
             'estado.required' => 'El estado es obligatorio.',
             'estado.in' => 'Seleccione un estado válido.',
-        ];
+        ]);
 
-        // Ejecutar las validaciones
-        $datos = $request->validate($reglas, $mensajes);
-
-        // Actualizar los datos generales del estudiante
         $student->update([
             'documento' => $datos['documento'],
             'nombre' => $datos['nombre'],
@@ -410,29 +454,17 @@ class StudentController extends Controller
             'matriculas' => $datos['matriculas'] ?? null,
             'tipo_colegio' => $datos['tipo_colegio'] ?? null,
             'ano_terminacion_colegio' => $datos['ano_terminacion_colegio'] ?? null,
+            'estado' => $datos['estado'],
         ]);
 
-        // Si el usuario pertenece a Dirección, puede modificar el estado
-        if ($esDireccion) {
-            $student->update([
-                'estado' => $datos['estado'],
-            ]);
-        }
-
-        // Buscar el usuario relacionado con el estudiante
-        $usuario = User::findOrFail($student->id_usuario);
-
-        // Actualizar el login y el correo del usuario
         $usuario->update([
             'login' => $datos['login'],
             'email' => $datos['correo'],
         ]);
 
-        // Regresar al listado con un mensaje de confirmación
         return redirect()->route('students.index')
             ->with('success', 'Datos del estudiante actualizados correctamente.');
     }
-
 
     // =====================================================
     // BUSCAR ESTUDIANTES
@@ -440,24 +472,22 @@ class StudentController extends Controller
 
     public function search(Request $request)
     {
-        // Obtener el documento ingresado en el buscador
+        if (!$this->esDireccion()) {
+            abort(403, 'No tiene permiso para buscar estudiantes.');
+        }
+
         $documento = $request->input('documento');
 
-        // Iniciar la consulta de estudiantes junto con sus usuarios
         $consulta = Student::with('user');
 
-        // Si se escribió un documento, buscar coincidencias
         if ($documento) {
             $consulta->where('documento', 'like', '%' . $documento . '%');
         }
 
-        // Obtener los resultados
         $students = $consulta->get();
 
-        // Enviar los resultados a la vista de búsqueda
         return view('search', compact('students', 'documento'));
     }
-
 
     // =====================================================
     // MOSTRAR RESUMEN DEL ESTUDIANTE
@@ -465,7 +495,6 @@ class StudentController extends Controller
 
     public function summary($id)
     {
-        // Buscar el estudiante y cargar sus relaciones
         $student = Student::with([
             'user',
             'interventions.teacher',
@@ -477,7 +506,25 @@ class StudentController extends Controller
             'thesis.coDirector'
         ])->findOrFail($id);
 
-        // Mostrar el perfil consolidado del estudiante
-        return view('summary', compact('student'));
+        $esProfesor = $this->esProfesor();
+        $esDireccion = $this->esDireccion();
+        $esEstudiante = $this->esEstudiante();
+
+        // Dirección puede consultar cualquier estudiante
+        if ($esDireccion) {
+            return view('summary', compact('student', 'esProfesor'));
+        }
+
+        // El estudiante solamente puede consultar su propio resumen
+        if ($esEstudiante && $student->id_usuario == auth()->id()) {
+            return view('summary', compact('student', 'esProfesor'));
+        }
+
+        // El profesor solamente puede consultar estudiantes asignados
+        if ($esProfesor && $this->estudianteAsignadoAlProfesor($student)) {
+            return view('summary_profesor', compact('student'));
+        }
+
+        abort(403, 'No tiene permiso para consultar este perfil estudiantil.');
     }
 }

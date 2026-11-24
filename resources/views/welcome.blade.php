@@ -8,7 +8,7 @@
 
     <title>SIGE | Sistema Integral de Gestión Estudiantil</title>
     <link rel="icon" type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700" rel="stylesheet">
@@ -181,6 +181,12 @@
 
 <body class="is-preload">
 
+    @php
+        $usuario = auth()->user();
+        $esProfesor = $usuario->role && $usuario->role->nombre == 'Profesor';
+        $esDireccion = $usuario->role && $usuario->role->nombre == 'Dirección';
+    @endphp
+
     <!-- Wrapper -->
     <div id="wrapper">
 
@@ -196,6 +202,7 @@
                         <div class="row">
 
                             <!-- Información General -->
+                            @if (!$esProfesor)
                             <div class="col-md-4">
                                 <div class="service-item first-item">
                                     <div class="icon">
@@ -216,8 +223,10 @@
                                     </a>
                                 </div>
                             </div>
+                            @endif
 
                             <!-- Historial Académico -->
+                            @if (!$esProfesor)
                             <div class="col-md-4">
                                 <div class="service-item third-item">
                                     <div class="icon">
@@ -238,8 +247,10 @@
                                     </a>
                                 </div>
                             </div>
+                            @endif
 
                             <!-- Interacción interdisciplinaria -->
+                            @if (!$esProfesor)
                             <div class="col-md-4">
                                 <div class="service-item fivth-item">
                                     <div class="icon">
@@ -260,8 +271,10 @@
                                     </a>
                                 </div>
                             </div>
+                            @endif
 
                             <!-- Perfil de ingreso y egreso -->
+                            @if (!$esProfesor)
                             <div class="col-md-4">
                                 <div class="service-item fourth-item">
                                     <div class="icon">
@@ -282,6 +295,7 @@
                                     </a>
                                 </div>
                             </div>
+                            @endif
 
                             <!-- Tutorías -->
                             <div class="col-md-4">
@@ -305,6 +319,7 @@
                             </div>
 
                             <!-- Solicitudes -->
+                            @if (!$esProfesor)
                             <div class="col-md-4">
                                 <div class="service-item fourth-item">
                                     <div class="icon">
@@ -325,8 +340,10 @@
                                     </a>
                                 </div>
                             </div>
+                            @endif
 
                             <!-- Trabajo de grado -->
+                            @if (!$esProfesor)
                             <div class="col-md-4">
                                 <div class="service-item fivth-item">
                                     <div class="icon">
@@ -347,8 +364,10 @@
                                     </a>
                                 </div>
                             </div>
+                            @endif
 
                             <!-- Práctica empresarial -->
+                            @if (!$esProfesor)
                             <div class="col-md-4">
                                 <div class="service-item fourth-item">
                                     <div class="icon">
@@ -369,6 +388,7 @@
                                     </a>
                                 </div>
                             </div>
+                            @endif
 
                             <!-- Resumen -->
                             <div class="col-md-4">
@@ -397,6 +417,7 @@
                 </section>
 
                 <!-- Gestión del sistema -->
+                @if ($esDireccion)
                 <div class="system-management dropdown">
 
                     <button class="system-management__toggle dropdown-toggle"
@@ -453,6 +474,7 @@
 
                     </ul>
                 </div>
+                @endif
 
                 <!-- Footer original -->
                 @include('partials.footer')

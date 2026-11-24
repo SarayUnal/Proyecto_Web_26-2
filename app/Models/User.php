@@ -34,4 +34,10 @@ class User extends Authenticatable
     {
         return $this->hasOne(Direction::class, 'id_usuario', 'id');
     }
+
+    // Un usuario puede tener un perfil estudiantil
+    public function student()
+    {
+        return $this->hasOne(Student::class, 'id_usuario', 'id');
+    }
 }

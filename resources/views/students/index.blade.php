@@ -5,9 +5,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>SIGE | Información de estudiantes</title>
 
-    <!-- Bootstrap y estilos del proyecto -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
@@ -20,32 +20,45 @@
 
     <main class="container-fluid px-3 px-lg-5 py-4">
 
-        <!-- Título y botón de registro -->
+        @php
+            $rolUsuario = auth()->user()->id_rol;
+            $rolDireccion = \App\Models\Role::where('nombre', 'Dirección')->first();
+            $esDireccion = $rolDireccion && $rolUsuario == $rolDireccion->id;
+        @endphp
+
+        <!-- Título -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 bg-white border-start border-5 rounded shadow-sm p-4 mb-4"
              style="border-color: #781d2b !important;">
 
             <div>
                 <h1 class="h2 fw-bold mb-2" style="color: #781d2b;">
-                    Información de estudiantes
+                    {{ $esDireccion ? 'Información de estudiantes' : 'Mi información estudiantil' }}
                 </h1>
 
                 <p class="text-secondary mb-0">
-                    Consulta toda la información personal, institucional y de admisión.
+                    {{ $esDireccion
+                        ? 'Consulta la información personal, institucional y de admisión de los estudiantes.'
+                        : 'Consulta tu información personal, institucional y de admisión. Si encuentras algún error, puedes solicitar su corrección mediante el botón Modificar.'
+                    }}
                 </p>
             </div>
 
             <div class="d-flex flex-column align-items-end gap-2">
-                <a href="{{ route('students.create') }}" class="btn text-white"
-                   style="background-color: #781d2b; border-color: #781d2b;">
-                    Registrar estudiante
-                </a>
+
+                @if ($esDireccion)
+                    <a href="{{ route('students.create') }}"
+                       class="btn text-white"
+                       style="background-color: #781d2b; border-color: #781d2b;">
+                        Registrar estudiante
+                    </a>
+                @endif
 
                 <a href="{{ route('home') }}" class="btn btn-outline-danger rounded-pill px-4">
                     <i class="fas fa-home me-2"></i>
                     Volver al inicio
                 </a>
-            </div>
 
+            </div>
         </div>
 
         <!-- Mensaje de confirmación -->
@@ -61,12 +74,12 @@
             </div>
         @endif
 
-        <!-- Mostrar los estudiantes registrados -->
+        <!-- Listado de estudiantes -->
         @forelse ($students as $student)
 
             <article class="card border-0 shadow-sm mb-4">
 
-                <!-- Identificación del estudiante -->
+                <!-- Identificación -->
                 <div class="card-header text-white py-3" style="background-color: #50121c;">
 
                     <h2 class="h5 fw-bold mb-0">
@@ -96,12 +109,7 @@
                                         <tbody>
 
                                             <tr>
-                                                <th scope="row" class="w-50">Usuario asociado</th>
-                                                <td>{{ $student->id_usuario }}</td>
-                                            </tr>
-
-                                            <tr>
-                                                <th scope="row">Documento / cédula</th>
+                                                <th scope="row" class="w-50">Documento / cédula</th>
                                                 <td>{{ $student->documento }}</td>
                                             </tr>
 
@@ -234,19 +242,16 @@
                                     <table class="table table-bordered table-striped align-middle mb-0">
 
                                         <thead class="table-light">
-
                                             <tr>
-                                                <th scope="col">Acceso</th>
-                                                <th scope="col">Subacceso</th>
-                                                <th scope="col">Tipo de colegio</th>
-                                                <th scope="col">Año de terminación del colegio</th>
-                                                <th scope="col">Perfil de ingreso</th>
+                                                <th>Acceso</th>
+                                                <th>Subacceso</th>
+                                                <th>Tipo de colegio</th>
+                                                <th>Año de terminación del colegio</th>
+                                                <th>Perfil de ingreso</th>
                                             </tr>
-
                                         </thead>
 
                                         <tbody>
-
                                             <tr>
 
                                                 <td>{{ $student->acceso ?? 'No registrado' }}</td>
@@ -275,7 +280,6 @@
                                                 </td>
 
                                             </tr>
-
                                         </tbody>
 
                                     </table>
@@ -286,11 +290,12 @@
 
                     </div>
 
-                    <!-- Botón para modificar -->
+                    <!-- BOTÓN MODIFICAR -->
                     <div class="d-flex justify-content-end mt-3">
 
                         <a href="{{ route('students.edit', $student->id) }}"
-                           class="btn btn-outline-dark">
+                           class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit me-1"></i>
                             Modificar
                         </a>
 
@@ -301,23 +306,38 @@
 
         @empty
 
-            <!-- Mensaje cuando no hay estudiantes -->
+            <!-- No hay registros -->
             <div class="card border-0 shadow-sm">
 
                 <div class="card-body text-center py-5">
 
                     <h2 class="h5 fw-bold" style="color: #781d2b;">
-                        No hay estudiantes registrados
+
+                        @if ($esDireccion)
+                            No hay estudiantes registrados
+                        @else
+                            No se encontró tu perfil estudiantil
+                        @endif
+
                     </h2>
 
                     <p class="text-secondary">
-                        Todavía no hay estudiantes para mostrar.
+
+                        @if ($esDireccion)
+                            Todavía no hay estudiantes para mostrar.
+                        @else
+                            Tu usuario no tiene un registro de estudiante asociado. Comunícate con Dirección para verificar tu información.
+                        @endif
+
                     </p>
 
-                    <a href="{{ route('students.create') }}" class="btn text-white"
-                       style="background-color: #781d2b; border-color: #781d2b;">
-                        Registrar estudiante
-                    </a>
+                    @if ($esDireccion)
+                        <a href="{{ route('students.create') }}"
+                           class="btn text-white"
+                           style="background-color: #781d2b;">
+                            Registrar estudiante
+                        </a>
+                    @endif
 
                 </div>
             </div>
