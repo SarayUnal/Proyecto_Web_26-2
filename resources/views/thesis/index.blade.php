@@ -9,6 +9,7 @@
     <title>SIGE | Trabajo de Grado</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
@@ -16,6 +17,14 @@
 <body>
 
     @include('partials.header')
+
+    @php
+        $rol = auth()->user()->role->nombre ?? '';
+
+        $esDireccion = $rol === 'Dirección';
+        $esEstudiante = $rol === 'Estudiante';
+        $esProfesor = $rol === 'Profesor';
+    @endphp
 
     <div class="container py-5 interaction-page">
 
@@ -38,17 +47,23 @@
             </div>
         @endif
 
-        <!-- Registrar trabajo -->
+        <!-- Botones superiores -->
         <div class="d-flex justify-content-end mb-4">
             <div class="d-flex flex-column align-items-end gap-2">
-                <a href="{{ route('thesis.create') }}" class="btn btn-success custom-btn custom-btn-success">
-                    Registrar trabajo de grado
-                </a>
 
-                <a href="{{ route('inicio') }}" class="btn btn-outline-danger rounded-pill px-4">
+                @if($esDireccion)
+                    <a href="{{ route('thesis.create') }}"
+                        class="btn btn-success custom-btn custom-btn-success">
+                        Registrar trabajo de grado
+                    </a>
+                @endif
+
+                <a href="{{ route('inicio') }}"
+                    class="btn btn-outline-danger rounded-pill px-4">
                     <i class="fas fa-home me-2"></i>
                     Volver al inicio
                 </a>
+
             </div>
         </div>
 
@@ -99,7 +114,9 @@
 
                                     <!-- Modalidad -->
                                     <td>
-                                        {{ str_replace('_', ' ', $thesis->modalidad) }}
+                                        {{ $thesis->modalidad
+                                            ? ucfirst(str_replace('_', ' ', $thesis->modalidad))
+                                            : 'Sin modalidad' }}
                                     </td>
 
                                     <!-- Título -->
@@ -135,7 +152,9 @@
 
                                     <!-- Estado -->
                                     <td>
-                                        {{ str_replace('_', ' ', $thesis->estado ?? 'Sin estado') }}
+                                        {{ $thesis->estado
+                                            ? ucfirst(str_replace('_', ' ', $thesis->estado))
+                                            : 'Sin estado' }}
                                     </td>
 
                                     <!-- Periodo -->
@@ -147,24 +166,40 @@
                                     <td>
                                         <div class="d-flex gap-2">
 
-                                            <a href="{{ route('thesis.edit', $thesis->id) }}"
-                                                class="btn btn-sm btn-warning">
-                                                Editar
+                                            <!-- Consultar -->
+                                            <a href="{{ route('thesis.show', $thesis->id) }}"
+                                                class="btn btn-sm btn-info">
+                                                Ver
                                             </a>
 
-                                            <form
-                                                action="{{ route('thesis.destroy', $thesis->id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('¿Está seguro de eliminar este trabajo de grado?')">
+                                            <!-- Editar -->
+                                            @if($esDireccion || $esEstudiante || $esProfesor)
 
-                                                @csrf
-                                                @method('DELETE')
+                                                <a href="{{ route('thesis.edit', $thesis->id) }}"
+                                                    class="btn btn-sm btn-warning">
+                                                    Editar
+                                                </a>
 
-                                                <button type="submit" class="btn btn-sm btn-danger">
-                                                    Eliminar
-                                                </button>
+                                            @endif
 
-                                            </form>
+                                            <!-- Eliminar: solo Dirección -->
+                                            @if($esDireccion)
+
+                                                <form
+                                                    action="{{ route('thesis.destroy', $thesis->id) }}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('¿Está seguro de eliminar este trabajo de grado?')">
+
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button type="submit" class="btn btn-sm btn-danger">
+                                                        Eliminar
+                                                    </button>
+
+                                                </form>
+
+                                            @endif
 
                                         </div>
                                     </td>

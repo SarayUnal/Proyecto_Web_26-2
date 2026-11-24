@@ -5,9 +5,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
-    <title>SIGE | Trabajo de Grado</title>
+    <title>SIGE | Registrar Trabajo de Grado</title>
 
     <link rel="stylesheet" href="{{ asset('assets/css/student-form.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -19,17 +20,16 @@
 
     <div class="container py-5 interaction-page">
 
-        <h1 class="page-title">Trabajo de Grado</h1>
+        <h1 class="page-title">Registrar Trabajo de Grado</h1>
 
         <p class="subtitle">
-            Registro y seguimiento de la información relacionada con el trabajo de grado del estudiante.
+            Registra la información inicial y la aprobación de la propuesta del trabajo de grado.
         </p>
 
         <form action="{{ route('thesis.store') }}" method="POST">
 
             @csrf
 
-            <!-- Mostrar errores generales -->
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <strong>Verifica los siguientes campos:</strong>
@@ -64,8 +64,8 @@
                                 <option value="{{ $student->id }}"
                                     {{ old('student_id') == $student->id ? 'selected' : '' }}>
                                     {{ $student->nombre }}
-                                    | Primer apellido: {{ $student->primer_apellido }}
-                                    | Segundo apellido: {{ $student->segundo_apellido ?? 'Vacío' }}
+                                    {{ $student->primer_apellido }}
+                                    {{ $student->segundo_apellido }}
                                 </option>
                             @endforeach
 
@@ -112,55 +112,14 @@
                         @enderror
                     </div>
 
-                    <!-- Estado -->
-                    <div class="mb-3">
-                        <label class="form-label" for="estado">Estado</label>
-
-                        <select name="estado" id="estado"
-                            class="form-select @error('estado') is-invalid @enderror">
-
-                            <option value="">Seleccione un estado</option>
-
-                            <option value="propuesta"
-                                {{ old('estado') == 'propuesta' ? 'selected' : '' }}>
-                                Propuesta
-                            </option>
-
-                            <option value="aprobado"
-                                {{ old('estado') == 'aprobado' ? 'selected' : '' }}>
-                                Aprobado
-                            </option>
-
-                            <option value="en_desarrollo"
-                                {{ old('estado') == 'en_desarrollo' ? 'selected' : '' }}>
-                                En desarrollo
-                            </option>
-
-                            <option value="finalizado"
-                                {{ old('estado') == 'finalizado' ? 'selected' : '' }}>
-                                Finalizado
-                            </option>
-
-                            <option value="sustentado"
-                                {{ old('estado') == 'sustentado' ? 'selected' : '' }}>
-                                Sustentado
-                            </option>
-
-                        </select>
-
-                        @error('estado')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
                     <!-- Título -->
                     <div class="mb-3">
-                        <label class="form-label" for="titulo">Título</label>
+                        <label class="form-label" for="titulo">Título de la propuesta</label>
 
                         <input type="text" name="titulo" id="titulo"
                             class="form-control @error('titulo') is-invalid @enderror"
                             value="{{ old('titulo') }}"
-                            placeholder="Ingrese el título del trabajo de grado"
+                            placeholder="Ingrese el título aprobado"
                             minlength="3" maxlength="255" required>
 
                         @error('titulo')
@@ -184,24 +143,12 @@
                         @enderror
                     </div>
 
-                </div>
-            </div>
-
-            <!-- Seguimiento del trabajo -->
-            <div class="card mb-4 student-card">
-
-                <div class="card-header student-card-header">
-                    <h5 class="mb-0">Seguimiento del Trabajo de Grado</h5>
-                </div>
-
-                <div class="card-body">
-
                     <!-- Director -->
                     <div class="mb-3">
                         <label class="form-label" for="director_id">Director</label>
 
                         <select name="director_id" id="director_id"
-                            class="form-select @error('director_id') is-invalid @enderror">
+                            class="form-select @error('director_id') is-invalid @enderror" required>
 
                             <option value="">Seleccione un director</option>
 
@@ -221,67 +168,10 @@
                         @enderror
                     </div>
 
-                    <!-- Codirector -->
-                    <div class="mb-3">
-                        <label class="form-label" for="co_director_id">
-                            Codirector (opcional)
-                        </label>
-
-                        <select name="co_director_id" id="co_director_id"
-                            class="form-select @error('co_director_id') is-invalid @enderror">
-
-                            <option value="">Sin codirector</option>
-
-                            @foreach($teachers as $teacher)
-                                <option value="{{ $teacher->id }}"
-                                    {{ old('co_director_id') == $teacher->id ? 'selected' : '' }}>
-                                    {{ $teacher->first_name }}
-                                    {{ $teacher->last_name }}
-                                    {{ $teacher->second_name }}
-                                </option>
-                            @endforeach
-
-                        </select>
-
-                        @error('co_director_id')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <!-- Periodo -->
-                    <div class="mb-3">
-                        <label class="form-label" for="periodo">Periodo cursado</label>
-
-                        <input type="text" name="periodo" id="periodo"
-                            class="form-control @error('periodo') is-invalid @enderror"
-                            value="{{ old('periodo') }}"
-                            placeholder="Ejemplo: 2026-1"
-                            maxlength="6">
-
-                        @error('periodo')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <!-- Repositorio -->
-                    <div class="mb-3">
-                        <label class="form-label" for="repositorio">Enlace al repositorio</label>
-
-                        <input type="url" name="repositorio" id="repositorio"
-                            class="form-control @error('repositorio') is-invalid @enderror"
-                            value="{{ old('repositorio') }}"
-                            maxlength="2000"
-                            placeholder="https://...">
-
-                        @error('repositorio')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
                 </div>
             </div>
 
-            <!-- Opción de grado -->
+            <!-- Información de posgrado -->
             <div class="card mb-4 student-card">
 
                 <div class="card-header student-card-header">
@@ -289,6 +179,10 @@
                 </div>
 
                 <div class="card-body">
+
+                    <p class="text-muted">
+                        Estos campos se diligencian cuando el estudiante realiza su opción de grado mediante asignaturas de posgrado.
+                    </p>
 
                     <!-- Posgrado -->
                     <div class="mb-3">
@@ -322,23 +216,6 @@
                         @enderror
                     </div>
 
-                    <!-- Créditos cursados -->
-                    <div class="mb-3">
-                        <label class="form-label" for="creditos_cursados">
-                            Cantidad de créditos cursados
-                        </label>
-
-                        <input type="number" name="creditos_cursados" id="creditos_cursados"
-                            class="form-control @error('creditos_cursados') is-invalid @enderror"
-                            min="0" step="1"
-                            value="{{ old('creditos_cursados') }}"
-                            placeholder="Ingrese la cantidad de créditos">
-
-                        @error('creditos_cursados')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
                 </div>
             </div>
 
@@ -350,7 +227,7 @@
                 </a>
 
                 <button type="submit" class="btn btn-success custom-btn custom-btn-success">
-                    Guardar trabajo de grado
+                    Registrar trabajo de grado
                 </button>
 
             </div>

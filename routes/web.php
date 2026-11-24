@@ -13,6 +13,7 @@ use App\Http\Controllers\ThesisController;
 use App\Http\Controllers\PracticeController;
 use App\Http\Controllers\RequestController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\AcademicHistoryController;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
@@ -20,9 +21,8 @@ Route::get('/', function () {
 })->middleware('auth')->name('inicio');
 
 
-Route::get('/historial-academico', function () {
-    return view('academic_history');
-})->name('academic_history');
+Route::get('/historial-academico', [AcademicHistoryController::class, 'index'])
+    ->name('academic_history');
 
 // Mostrar el resumen consolidado de un estudiante
 Route::get('/resumen/{id}', [StudentController::class, 'summary'])
