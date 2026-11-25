@@ -3,7 +3,7 @@
 <header id="header" class="sige-page-header">
 
     <div class="logo">
-        <a href="{{ route('home') }}" class="sige-logo">
+        <a href="{{ route('inicio') }}" class="sige-logo">
             <span class="sige-logo__monogram">S</span>
             <span>SIGE</span>
         </a>

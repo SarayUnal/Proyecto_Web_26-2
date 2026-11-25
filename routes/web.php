@@ -19,83 +19,69 @@ use App\Http\Controllers\SupportController;
 use App\Http\Controllers\AcademicHistoryController;
 use App\Http\Controllers\StudentReportController;
 
-// RUTAS DE AUTENTICACIÓN
-// El registro público permanece deshabilitado.
+// Autenticación
 Auth::routes(['register' => false]);
+Route::get('/home', function () {
+    return redirect()->route('inicio');
+})->middleware(['auth', 'no.cache']);
 
-// RUTAS PRIVADAS: requieren iniciar sesión
-Route::middleware(['auth'])->group(function () {
+// Todas las rutas requieren iniciar sesión
+Route::middleware(['auth', 'no.cache'])->group(function () {
 
-    // Página principal
     Route::get('/', function () {
         return view('welcome');
     })->name('inicio');
-
-    Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])
-        ->name('home');
 
     // Historial académico
     Route::get('/historial-academico', [AcademicHistoryController::class, 'index'])
         ->name('academic_history');
 
-    // Resumen estudiantil
+    // Resumen consolidado
     Route::get('/resumen/{id}', [StudentController::class, 'summary'])
         ->name('summary');
 
-    // Búsqueda de estudiantes
+    // Buscar estudiantes
     Route::get('/buscar-estudiante', [StudentController::class, 'search'])
         ->name('search');
 
-    // Administración
+    // CRUD
     Route::resource('roles', RolController::class);
     Route::resource('users', UserController::class);
     Route::resource('directions', DirectionController::class);
     Route::resource('students', StudentController::class);
     Route::resource('teachers', TeacherController::class);
 
-    // Perfil de ingreso
     Route::resource('admission', AdmissionController::class)
         ->except(['destroy']);
 
-    // Interacción interdisciplinar
     Route::resource(
         'interdisciplinary-interactions',
         InterdisciplinaryInteractionController::class
     );
 
-    // Tutorías
     Route::resource('interventions', InterventionController::class);
 
-    // Trabajo de grado
     Route::resource('thesis', ThesisController::class)
         ->parameters(['thesis' => 'id']);
 
-    // Prácticas
     Route::resource('practice', PracticeController::class);
-
-    // Solicitudes
     Route::resource('requests', RequestController::class);
 
     // Soportes de solicitudes
-    Route::post(
-        '/requests/{requestId}/supports',
-        [SupportController::class, 'store']
-    )->name('requests.supports.store');
+    Route::post('/requests/{requestId}/supports', [SupportController::class, 'store'])
+        ->name('requests.supports.store');
 
-    Route::delete(
-        '/requests/{requestId}/supports/{supportId}',
-        [SupportController::class, 'destroy']
-    )->name('requests.supports.destroy');
+    Route::delete('/requests/{requestId}/supports/{supportId}', [SupportController::class, 'destroy'])
+        ->name('requests.supports.destroy');
 
-    // Descarga de reportes
-    Route::get(
-        '/estudiante/{id}/reporte/pdf',
-        [StudentReportController::class, 'pdf']
-    )->name('student.report.pdf');
+    // Página principal
 
-    Route::get(
-        '/estudiante/{id}/reporte/excel',
-        [StudentReportController::class, 'excel']
-    )->name('student.report.excel');
+
+    // Reportes PDF y Excel
+    Route::get('/estudiante/{id}/reporte/pdf', [StudentReportController::class, 'pdf'])
+        ->name('student.report.pdf');
+
+    Route::get('/estudiante/{id}/reporte/excel', [StudentReportController::class, 'excel'])
+        ->name('student.report.excel');
 
 });
