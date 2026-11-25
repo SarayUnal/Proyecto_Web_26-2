@@ -14,7 +14,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/css/fontawesome.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/header-index.css') }}">
-   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
 </head>
 
 <body>
@@ -61,6 +61,76 @@
                 </ul>
             </div>
         @endif
+
+
+        <!-- ESTADÍSTICAS DE PARTICIPACIÓN: SOLO DIRECCIÓN -->
+        @if ($rol === 'Dirección')
+
+            <div class="card mb-4 student-card">
+
+                <div class="card-header student-card-header">
+                    <h4 class="mb-0">Participación en actividades interdisciplinarias</h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <p class="text-muted mb-4">
+                        Distribución de las participaciones registradas por categoría.
+                    </p>
+
+                    <!-- TOTAL Y ANIMACIÓN -->
+                    <div class="row align-items-center mb-4">
+
+                        <!-- TOTAL DE PARTICIPACIONES -->
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <div class="p-3 rounded text-white h-100"
+                                 style="background-color: #b87982;">
+
+                                <p class="mb-1">Total de participaciones</p>
+
+                                <h2 class="mb-0 fw-bold">
+                                    {{ $estadisticas->sum('cantidad') }}
+                                </h2>
+
+                            </div>
+                        </div>
+
+                        <!-- ANIMACIÓN -->
+                        <div class="col-md-8">
+                            <div class="interaction-animation">
+
+                                <div class="animated-element ball">
+                                    <i class="fa fa-futbol"></i>
+                                </div>
+
+                                <div class="animated-element magnifier">
+                                    <i class="fa fa-search"></i>
+                                </div>
+
+                                <div class="animated-element books">
+                                    <i class="fa fa-book"></i>
+                                </div>
+
+                                <div class="animation-text">
+                                    <h5>Estadísticas</h5>
+                                    <p>Deporte, investigación y experiencias interdisciplinarias.</p>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- GRÁFICO -->
+                    <div style="position: relative; height: 350px;">
+                        <canvas id="participacionChart"></canvas>
+                    </div>
+
+                </div>
+            </div>
+
+        @endif
+
 
         <!-- SELECTOR PARA DIRECCIÓN Y PROFESOR -->
         @if ($rol === 'Dirección' || $rol === 'Profesor')
@@ -749,9 +819,7 @@
                                             <a href="{{ asset('storage/' . $archivo) }}"
                                                target="_blank"
                                                class="btn btn-outline-primary btn-sm">
-
                                                 Ver archivo
-
                                             </a>
 
                                         </li>
@@ -908,6 +976,7 @@
         @endif
 
 
+        <!-- BOTÓN VOLVER AL INICIO -->
         <div class="index-page-actions mt-4">
             <a href="{{ route('inicio') }}" class="btn index-action index-action--home">
                 <i class="fa fa-home"></i>
@@ -917,7 +986,75 @@
 
     </div>
 
+
+    <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    @if ($rol === 'Dirección')
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+        <script>
+            const categorias = @json($estadisticas->pluck('nombre')->values());
+            const cantidades = @json($estadisticas->pluck('cantidad')->values());
+
+            const ctx = document.getElementById('participacionChart');
+
+            new Chart(ctx, {
+                type: 'bar',
+
+                data: {
+                    labels: categorias,
+
+                    datasets: [{
+                        label: 'Participaciones registradas',
+                        data: cantidades,
+                        backgroundColor: '#781d2b',
+                        hoverBackgroundColor: '#50121c',
+                        borderRadius: 7,
+                        barThickness: 30
+                    }]
+                },
+
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.raw + ' participaciones';
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0,
+                                stepSize: 1
+                            }
+                        },
+
+                        y: {
+                            ticks: {
+                                autoSkip: false
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+
+    @endif
 
     @include('partials.footer')
 

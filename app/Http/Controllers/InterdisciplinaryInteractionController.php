@@ -49,65 +49,99 @@ class InterdisciplinaryInteractionController extends Controller
         );
     }
 
-    public function index(Request $request)
-    {
-        $interactions = InterdisciplinaryInteraction::with('student');
-        $rol = $this->rolUsuario();
 
-        $tipoSeleccionado = $request->tipo_seccion;
+public function index(Request $request)
+{
+    $interactions = InterdisciplinaryInteraction::with('student');
+    $rol = $this->rolUsuario();
 
-        if ($this->esEstudiante()) {
-            $estudiante = $this->estudianteActual();
+    $tipoSeleccionado = $request->tipo_seccion;
 
-            if (!$estudiante) {
-                abort(403, 'No tienes un registro de estudiante asociado.');
-            }
+    // Estadísticas para Dirección
+    $estadisticas = collect();
 
-            $interactions->where('student_id', $estudiante->id);
-        } elseif ($this->esDireccion()) {
-            if ($tipoSeleccionado) {
-                $interactions->where('tipo_seccion', $tipoSeleccionado);
-            } else {
-                $interactions->whereRaw('1 = 0');
-            }
-        } elseif ($this->esProfesor()) {
-            $profesor = $this->profesorActual();
+    if ($this->esDireccion()) {
+        $categorias = [
+            'internships' => 'Pasantías y SUMA',
+            'research' => 'Investigación y extensión',
+            'sports_culture' => 'Deporte y cultura',
+            'events' => 'Eventos',
+            'publications' => 'Publicaciones y certificaciones',
+            'affiliations' => 'Vinculaciones',
+        ];
 
-            if (!$profesor) {
-                abort(403, 'No tienes un registro de profesor asociado.');
-            }
+        $conteos = InterdisciplinaryInteraction::selectRaw(
+            'tipo_seccion, COUNT(*) as cantidad'
+        )
+            ->groupBy('tipo_seccion')
+            ->pluck('cantidad', 'tipo_seccion');
 
-            $nombre = $this->nombreProfesor($profesor);
-
-            if ($tipoSeleccionado) {
-                $interactions
-                    ->where('tipo_seccion', $tipoSeleccionado)
-                    ->where('docente_relacionado', $nombre);
-            } else {
-                $interactions->whereRaw('1 = 0');
-            }
-        } else {
-            abort(403);
+        foreach ($categorias as $clave => $nombre) {
+            $estadisticas->push([
+                'nombre' => $nombre,
+                'cantidad' => (int) ($conteos[$clave] ?? 0),
+            ]);
         }
-
-        $interactions = $interactions->orderBy('fecha_inicio', 'desc')->get();
-
-        foreach ($interactions as $interaccion) {
-            $interaccion->archivos = [];
-
-            if ($interaccion->tipo_seccion === 'publications') {
-                $carpeta = 'interacciones/' . $interaccion->id;
-
-                $interaccion->archivos = Storage::disk('public')->files($carpeta);
-            }
-        }
-
-        return view('interdisciplinary_interactions.index', compact(
-            'interactions',
-            'rol',
-            'tipoSeleccionado'
-        ));
     }
+
+    // Consulta de interacciones según el rol
+    if ($this->esEstudiante()) {
+        $estudiante = $this->estudianteActual();
+
+        if (!$estudiante) {
+            abort(403, 'No tienes un registro de estudiante asociado.');
+        }
+
+        $interactions->where('student_id', $estudiante->id);
+
+    } elseif ($this->esDireccion()) {
+        if ($tipoSeleccionado) {
+            $interactions->where('tipo_seccion', $tipoSeleccionado);
+        } else {
+            $interactions->whereRaw('1 = 0');
+        }
+
+    } elseif ($this->esProfesor()) {
+        $profesor = $this->profesorActual();
+
+        if (!$profesor) {
+            abort(403, 'No tienes un registro de profesor asociado.');
+        }
+
+        $nombre = $this->nombreProfesor($profesor);
+
+        if ($tipoSeleccionado) {
+            $interactions
+                ->where('tipo_seccion', $tipoSeleccionado)
+                ->where('docente_relacionado', $nombre);
+        } else {
+            $interactions->whereRaw('1 = 0');
+        }
+
+    } else {
+        abort(403);
+    }
+
+    $interactions = $interactions->orderBy('fecha_inicio', 'desc')->get();
+
+    foreach ($interactions as $interaccion) {
+        $interaccion->archivos = [];
+
+        if ($interaccion->tipo_seccion === 'publications') {
+            $carpeta = 'interacciones/' . $interaccion->id;
+
+            $interaccion->archivos = Storage::disk('public')->files($carpeta);
+        }
+    }
+
+    return view('interdisciplinary_interactions.index', compact(
+        'interactions',
+        'rol',
+        'tipoSeleccionado',
+        'estadisticas'
+    ));
+}
+
 
     public function create()
     {
