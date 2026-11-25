@@ -13,7 +13,13 @@ class RequestController extends Controller
     // Verificar si el usuario pertenece a Dirección.
     private function esDireccion()
     {
-        return auth()->user()->role->nombre === 'Dirección';
+        return (auth()->user()->role->nombre ?? '') === 'Dirección';
+    }
+
+    // Verificar si el usuario es estudiante.
+    private function esEstudiante()
+    {
+        return (auth()->user()->role->nombre ?? '') === 'Estudiante';
     }
 
     // Obtener el estudiante asociado al usuario autenticado.
@@ -56,79 +62,80 @@ class RequestController extends Controller
     }
 
     // Mostrar las solicitudes.
+    public function index()
+    {
+        $esDireccion = $this->esDireccion();
 
+        if ($esDireccion) {
 
-public function index()
-{
-    $esDireccion = $this->esDireccion();
+            $requests = RequestModel::with([
+                'student',
+                'supports'
+            ])->get();
 
-    if ($esDireccion) {
-
-        $requests = RequestModel::with([
-            'student',
-            'supports'
-        ])->get();
-
-        $tiposPermitidos = [
-            'Carga mínima',
-            'Carga máxima',
-            'Homologación de asignaturas',
-            'Convalidación de asignaturas',
-            'Reingreso',
-            'Traslado',
-            'Doble Titulación',
-            'Cancelación de asignaturas',
-            'Cancelación de periodo académico',
-        ];
-
-        $conteos = RequestModel::selectRaw('tipo, COUNT(*) as cantidad')
-            ->whereNotNull('tipo')
-            ->groupBy('tipo')
-            ->get()
-            ->keyBy('tipo');
-
-        $estadisticas = collect($tiposPermitidos)->map(function ($tipo) use ($conteos) {
-            return (object) [
-                'tipo' => $tipo,
-                'cantidad' => (int) ($conteos->get($tipo)->cantidad ?? 0),
+            $tiposPermitidos = [
+                'Carga mínima',
+                'Carga máxima',
+                'Homologación de asignaturas',
+                'Convalidación de asignaturas',
+                'Reingreso',
+                'Traslado',
+                'Doble Titulación',
+                'Cancelación de asignaturas',
+                'Cancelación de periodo académico',
             ];
-        })->sortByDesc('cantidad')->values();
 
-        $totalSolicitudes = RequestModel::count();
+            $conteos = RequestModel::selectRaw('tipo, COUNT(*) as cantidad')
+                ->whereNotNull('tipo')
+                ->groupBy('tipo')
+                ->get()
+                ->keyBy('tipo');
 
-    } else {
+            $estadisticas = collect($tiposPermitidos)->map(function ($tipo) use ($conteos) {
+                return (object) [
+                    'tipo' => $tipo,
+                    'cantidad' => (int) ($conteos->get($tipo)->cantidad ?? 0),
+                ];
+            })->sortByDesc('cantidad')->values();
 
-        $student = $this->estudianteActual();
+            $totalSolicitudes = RequestModel::count();
 
-        if (!$student) {
-            abort(403);
+        } else {
+
+            if (!$this->esEstudiante()) {
+                abort(403);
+            }
+
+            $student = $this->estudianteActual();
+
+            if (!$student) {
+                abort(403);
+            }
+
+            $requests = RequestModel::with('supports')
+                ->where('student_id', $student->id)
+                ->get();
+
+            $estadisticas = collect();
+            $totalSolicitudes = 0;
         }
 
-        $requests = RequestModel::with('supports')
-            ->where('student_id', $student->id)
-            ->get();
-
-        $estadisticas = collect();
-        $totalSolicitudes = 0;
+        return view('requests.index', compact(
+            'requests',
+            'esDireccion',
+            'estadisticas',
+            'totalSolicitudes'
+        ));
     }
-
-    return view('requests.index', compact(
-        'requests',
-        'esDireccion',
-        'estadisticas',
-        'totalSolicitudes'
-    ));
-}
-
 
     // Mostrar formulario de creación.
     public function create()
     {
-        if (!$this->esDireccion() && !auth()->user()->role) {
+        if (!$this->esDireccion() && !$this->esEstudiante()) {
             abort(403);
         }
 
-        if (!$this->esDireccion() && auth()->user()->role->nombre !== 'Estudiante') {
+        if ($this->esEstudiante() && !$this->estudianteActual()) {
             abort(403);
         }
 
@@ -147,7 +154,7 @@ public function index()
     // Registrar una solicitud.
     public function store(Request $request)
     {
-        if (!$this->esDireccion() && auth()->user()->role->nombre !== 'Estudiante') {
+        if (!$this->esDireccion() && !$this->esEstudiante()) {
             abort(403);
         }
 
@@ -170,10 +177,11 @@ public function index()
             'acta' => 'nullable|string|max:255',
 
             'observaciones' => 'nullable|string|max:5000',
+
         ]);
 
         // Asignar automáticamente el estudiante.
-        if (!$this->esDireccion()) {
+        if ($this->esEstudiante()) {
 
             $student = $this->estudianteActual();
 
@@ -181,6 +189,7 @@ public function index()
                 abort(403);
             }
 
+            // No confiar en el student_id enviado desde el formulario.
             $validated['student_id'] = $student->id;
 
             // El estudiante no puede registrar respuestas.
@@ -194,7 +203,7 @@ public function index()
         // Los soportes solamente los puede adjuntar el estudiante.
         $archivos = [];
 
-        if (!$this->esDireccion()) {
+        if ($this->esEstudiante()) {
             $archivos = $request->file('soportes', []);
         }
 
@@ -251,6 +260,7 @@ public function index()
             'acta' => 'nullable|string|max:255',
 
             'observaciones' => 'nullable|string|max:5000',
+
         ]);
 
         $solicitud->update($validated);
@@ -271,9 +281,18 @@ public function index()
 
         foreach ($solicitud->supports as $soporte) {
 
-            Storage::disk('public')->delete($soporte->nombre);
+            // Retirar primero la relación con esta solicitud.
+            $solicitud->supports()->detach($soporte->id);
 
-            $soporte->delete();
+            // No eliminar el soporte si está asociado a otra solicitud.
+            if (!$soporte->requests()->exists()) {
+
+                if ($soporte->nombre && Storage::disk('public')->exists($soporte->nombre)) {
+                    Storage::disk('public')->delete($soporte->nombre);
+                }
+
+                $soporte->delete();
+            }
         }
 
         $solicitud->delete();
