@@ -1,130 +1,356 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Resumen del estudiante</title>
+    <title>Perfil estudiantil SIGE</title>
 
     <style>
-        body {
-            font-family: DejaVu Sans, sans-serif;
-            font-size: 12px;
-            color: #333;
+        @page {
+            margin: 100px 35px 65px 35px;
         }
 
-        h1 {
-            color: #781d2b;
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 9px;
+            color: #333;
+            line-height: 1.35;
+        }
+
+        header {
+            position: fixed;
+            top: -78px;
+            left: 0;
+            right: 0;
+            height: 65px;
+            border-bottom: 3px solid #781D2B;
+        }
+
+        .brand {
+            color: #781D2B;
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .subtitle {
+            font-size: 9px;
+            color: #666;
+        }
+
+        footer {
+            position: fixed;
+            bottom: -43px;
+            left: 0;
+            right: 0;
+            border-top: 1px solid #ddd;
+            padding-top: 7px;
+            color: #777;
+            font-size: 8px;
             text-align: center;
         }
 
-        h2 {
-            color: #781d2b;
-            border-bottom: 1px solid #781d2b;
-            padding-bottom: 5px;
+        .student-card {
+            background: #f5f1f2;
+            border-left: 4px solid #781D2B;
+            padding: 10px 12px;
+            margin-bottom: 14px;
         }
 
-        table {
+        .student-name {
+            font-size: 15px;
+            font-weight: bold;
+            color: #50121C;
+            margin-bottom: 5px;
+        }
+
+        .student-info {
             width: 100%;
             border-collapse: collapse;
         }
 
-        td {
-            padding: 8px;
-            border: 1px solid #ddd;
+        .student-info td {
+            padding: 3px 8px 3px 0;
+            width: 50%;
         }
 
-        td:first-child {
+        .section {
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            background: #781D2B;
+            color: white;
+            padding: 6px 8px;
+            font-size: 10px;
             font-weight: bold;
-            width: 35%;
+            margin-bottom: 6px;
+        }
+
+        .record-title {
+            color: #781D2B;
+            font-weight: bold;
+            font-size: 9px;
+            margin: 7px 0 4px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 3px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 5px;
+        }
+
+        .data-table td {
+            padding: 4px 6px;
+            border-bottom: 1px solid #e8e8e8;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+
+        .data-table td:first-child {
+            width: 38%;
+            color: #555;
+            font-weight: bold;
+        }
+
+        .data-table tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        /* DISTRIBUCIÓN EN DOS COLUMNAS */
+        .two-columns {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 10px 0;
+            margin-left: -10px;
+        }
+
+        .two-columns td {
+            width: 50%;
+            vertical-align: top;
+        }
+
+        .column-section {
+            margin-bottom: 12px;
+        }
+
+        /* INTERACCIONES UNA AL LADO DE LA OTRA */
+        .interaction-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 7px;
+        }
+
+        .interaction-table td {
+            width: 50%;
+            vertical-align: top;
+            border: 1px solid #e5e5e5;
+            padding: 7px;
+            background: #fafafa;
+        }
+
+        .interaction-table .record-title {
+            margin-top: 0;
+        }
+
+        .page-number:after {
+            content: counter(page);
         }
     </style>
 </head>
+
 <body>
 
-    <h1>SIGE - Perfil estudiantil</h1>
+<header>
+    <div class="brand">SIGE</div>
+    <div class="subtitle">
+        SISTEMA INTEGRAL DE GESTIÓN ESTUDIANTIL
+    </div>
+</header>
 
-    <h2>Información general</h2>
+<footer>
+    Sistema Integral de Gestión Estudiantil
+    &nbsp; | &nbsp;
+    Página <span class="page-number"></span>
+</footer>
 
-    <table>
-        <tr>
-            <td>Nombre</td>
-            <td>{{ $student->nombre }}</td>
-        </tr>
+<main>
 
-        <tr>
-            <td>Primer apellido</td>
-            <td>{{ $student->primer_apellido }}</td>
-        </tr>
+    <div class="student-card">
+        <div class="student-name">
+            {{ trim($student->nombre . ' ' . $student->primer_apellido . ' ' . $student->segundo_apellido) }}
+        </div>
 
-        <tr>
-            <td>Segundo apellido</td>
-            <td>{{ $student->segundo_apellido }}</td>
-        </tr>
+        <table class="student-info">
+            <tr>
+                <td>
+                    <strong>Documento:</strong>
+                    {{ $student->documento }}
+                </td>
+                <td>
+                    <strong>Correo:</strong>
+                    {{ $student->user->email ?? '' }}
+                </td>
+            </tr>
+        </table>
+    </div>
 
-        <tr>
-            <td>Documento</td>
-            <td>{{ $student->documento }}</td>
-        </tr>
+    {{-- INFORMACIÓN GENERAL Y PERFIL DE INGRESO --}}
+    @if(!empty($sections['Información general']) || !empty($sections['Perfil de ingreso']))
 
-        <tr>
-            <td>Correo</td>
-            <td>{{ $student->user->email ?? 'No registrado' }}</td>
-        </tr>
+        <table class="two-columns">
+            <tr>
 
-        <tr>
-            <td>Fecha de nacimiento</td>
-            <td>{{ $student->fecha_nacimiento ?? 'No registrado' }}</td>
-        </tr>
+                <td>
+                    @if(!empty($sections['Información general']))
+                        <div class="column-section">
+                            <div class="section-title">INFORMACIÓN GENERAL</div>
 
-        <tr>
-            <td>Sexo</td>
-            <td>{{ $student->sexo ?? 'No registrado' }}</td>
-        </tr>
+                            <table class="data-table">
+                                @foreach($sections['Información general'] as $field => $value)
+                                    <tr>
+                                        <td>{{ $field }}</td>
+                                        <td>{{ $value }}</td>
+                                    </tr>
+                                @endforeach
+                            </table>
+                        </div>
+                    @endif
+                </td>
 
-        <tr>
-            <td>Género</td>
-            <td>{{ $student->genero ?? 'No registrado' }}</td>
-        </tr>
+                <td>
+                    @if(!empty($sections['Perfil de ingreso']))
+                        <div class="column-section">
+                            <div class="section-title">PERFIL DE INGRESO</div>
 
-        <tr>
-            <td>Acceso</td>
-            <td>{{ $student->acceso ?? 'No registrado' }}</td>
-        </tr>
+                            <table class="data-table">
+                                @foreach($sections['Perfil de ingreso'] as $field => $value)
+                                    <tr>
+                                        <td>{{ $field }}</td>
+                                        <td>{{ $value }}</td>
+                                    </tr>
+                                @endforeach
+                            </table>
+                        </div>
+                    @endif
+                </td>
 
-        <tr>
-            <td>Subacceso</td>
-            <td>{{ $student->subacceso ?? 'No registrado' }}</td>
-        </tr>
+            </tr>
+        </table>
 
-        <tr>
-            <td>Estrato</td>
-            <td>{{ $student->estrato ?? 'No registrado' }}</td>
-        </tr>
+    @endif
 
-        <tr>
-            <td>PBM</td>
-            <td>{{ $student->PBM ?? 'No registrado' }}</td>
-        </tr>
+    {{-- INTERACCIÓN INTERDISCIPLINAR --}}
+    @if(!empty($sections['Interacción interdisciplinar']))
 
-        <tr>
-            <td>Matrículas</td>
-            <td>{{ $student->matriculas ?? 'No registrado' }}</td>
-        </tr>
+        <div class="section">
+            <div class="section-title">INTERACCIÓN INTERDISCIPLINAR</div>
 
-        <tr>
-            <td>Tipo de colegio</td>
-            <td>{{ $student->tipo_colegio ?? 'No registrado' }}</td>
-        </tr>
+            @php
+                $interacciones = array_chunk(
+                    $sections['Interacción interdisciplinar'],
+                    2,
+                    true
+                );
+            @endphp
 
-        <tr>
-            <td>Año de terminación del colegio</td>
-            <td>{{ $student->ano_terminacion_colegio ?? 'No registrado' }}</td>
-        </tr>
+            <table class="interaction-table">
+                @foreach($interacciones as $fila)
+                    <tr>
+                        @foreach($fila as $recordName => $recordData)
+                            <td>
+                                <div class="record-title">{{ $recordName }}</div>
 
-        <tr>
-            <td>Estado</td>
-            <td>{{ $student->estado ?? 'No registrado' }}</td>
-        </tr>
-    </table>
+                                <table class="data-table">
+                                    @foreach($recordData as $field => $value)
+                                        <tr>
+                                            <td>{{ $field }}</td>
+                                            <td>{{ $value }}</td>
+                                        </tr>
+                                    @endforeach
+                                </table>
+                            </td>
+                        @endforeach
+
+                        @if(count($fila) == 1)
+                            <td></td>
+                        @endif
+                    </tr>
+                @endforeach
+            </table>
+        </div>
+
+    @endif
+
+    {{-- DEMÁS SECCIONES --}}
+    @foreach($sections as $sectionName => $sectionData)
+
+        @if(!in_array($sectionName, [
+            'Información general',
+            'Perfil de ingreso',
+            'Interacción interdisciplinar'
+        ]) && !empty($sectionData))
+
+            <div class="section">
+                <div class="section-title">
+                    {{ strtoupper($sectionName) }}
+                </div>
+
+                @php
+                    $multiple = false;
+
+                    foreach ($sectionData as $value) {
+                        if (is_array($value)) {
+                            $multiple = true;
+                            break;
+                        }
+                    }
+                @endphp
+
+                @if($multiple)
+
+                    @foreach($sectionData as $recordName => $recordData)
+                        @if(!empty($recordData))
+
+                            <div class="record-title">{{ $recordName }}</div>
+
+                            <table class="data-table">
+                                @foreach($recordData as $field => $value)
+                                    @if($value !== null && $value !== '')
+                                        <tr>
+                                            <td>{{ $field }}</td>
+                                            <td>{{ $value }}</td>
+                                        </tr>
+                                    @endif
+                                @endforeach
+                            </table>
+
+                        @endif
+                    @endforeach
+
+                @else
+
+                    <table class="data-table">
+                        @foreach($sectionData as $field => $value)
+                            @if($value !== null && $value !== '')
+                                <tr>
+                                    <td>{{ $field }}</td>
+                                    <td>{{ $value }}</td>
+                                </tr>
+                            @endif
+                        @endforeach
+                    </table>
+
+                @endif
+            </div>
+
+        @endif
+
+    @endforeach
+
+</main>
 
 </body>
 </html>
