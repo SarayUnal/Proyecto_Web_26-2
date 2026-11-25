@@ -104,58 +104,82 @@ class UserController extends Controller
     }
 
     // Actualizar un usuario
-    public function update(Request $request, User $user)
-    {
-        // Validar los datos recibidos del formulario
-        $request->validate([
-            'id_rol' => 'required|exists:roles,id',
 
-            'login' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('users', 'login')->ignore($user->id),
-            ],
+// Actualizar un usuario
+public function update(Request $request, User $user)
+{
+    // Verificar si el usuario tiene un perfil asociado
+    $tienePerfil = \App\Models\Student::where('id_usuario', $user->id)->exists()
+        || \App\Models\Teacher::where('id_usuario', $user->id)->exists()
+        || \App\Models\Direction::where('id_usuario', $user->id)->exists();
 
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-
-        ], [
-            'id_rol.required' => 'Debe seleccionar un rol.',
-            'id_rol.exists' => 'El rol seleccionado no es válido.',
-
-            'login.required' => 'El login es obligatorio.',
-            'login.string' => 'El login debe ser un texto válido.',
-            'login.max' => 'El login no puede superar los 255 caracteres.',
-            'login.unique' => 'Este login ya está registrado.',
-
-            'email.required' => 'El correo electrónico es obligatorio.',
-            'email.email' => 'Ingrese un correo electrónico válido.',
-            'email.max' => 'El correo electrónico no puede superar los 255 caracteres.',
-            'email.unique' => 'Este correo electrónico ya está registrado.',
-        ]);
-
-        // Actualizar los datos del usuario
-        $user->id_rol = $request->id_rol;
-        $user->login = $request->login;
-        $user->email = $request->email;
-
-        $user->save();
-
-        return redirect()->route('users.index')
-            ->with('success', 'Usuario actualizado correctamente.');
+    // Si tiene un perfil, no permitir cambiar su rol
+    if ($tienePerfil && $request->id_rol != $user->id_rol) {
+        return back()->with('error', 'No se puede cambiar el rol de un usuario que tiene un perfil asociado.');
     }
+
+    $request->validate([
+        'id_rol' => 'required|exists:roles,id',
+        'login' => [
+            'required',
+            'string',
+            'max:255',
+            Rule::unique('users', 'login')->ignore($user->id),
+        ],
+        'email' => [
+            'required',
+            'email',
+            'max:255',
+            Rule::unique('users', 'email')->ignore($user->id),
+        ],
+    ], [
+        'id_rol.required' => 'Debe seleccionar un rol.',
+        'id_rol.exists' => 'El rol seleccionado no es válido.',
+        'login.required' => 'El login es obligatorio.',
+        'login.string' => 'El login debe ser un texto válido.',
+        'login.max' => 'El login no puede superar los 255 caracteres.',
+        'login.unique' => 'Este login ya está registrado.',
+        'email.required' => 'El correo electrónico es obligatorio.',
+        'email.email' => 'Ingrese un correo electrónico válido.',
+        'email.max' => 'El correo electrónico no puede superar los 255 caracteres.',
+        'email.unique' => 'Este correo electrónico ya está registrado.',
+    ]);
+
+    $user->id_rol = $request->id_rol;
+    $user->login = $request->login;
+    $user->email = $request->email;
+
+    $user->save();
+
+    return redirect()->route('users.index')
+        ->with('success', 'Usuario actualizado correctamente.');
+}
 
     // Eliminar un usuario
-    public function destroy(User $user)
-    {
-        $user->delete();
 
+// Eliminar un usuario
+public function destroy(User $user)
+{
+    // Evitar que Dirección elimine su propia cuenta
+    if ($user->id == auth()->id()) {
         return redirect()->route('users.index')
-            ->with('success', 'Usuario eliminado correctamente.');
+            ->with('error', 'No puedes eliminar tu propio usuario.');
     }
+
+    // Verificar si tiene un perfil asociado
+    $tienePerfil = \App\Models\Student::where('id_usuario', $user->id)->exists()
+        || \App\Models\Teacher::where('id_usuario', $user->id)->exists()
+        || \App\Models\Direction::where('id_usuario', $user->id)->exists();
+
+    if ($tienePerfil) {
+        return redirect()->route('users.index')
+            ->with('error', 'No se puede eliminar este usuario porque tiene un perfil asociado.');
+    }
+
+    $user->delete();
+
+    return redirect()->route('users.index')
+        ->with('success', 'Usuario eliminado correctamente.');
+}
+
 }

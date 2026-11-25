@@ -10,52 +10,46 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class StudentReportController extends Controller
 {
+    // Obtener el estudiante según los permisos del usuario.
     private function getStudent($id)
-{
-    $user = auth()->user();
+    {
+        $user = auth()->user();
 
-    if (!$user) {
+        if (!$user) {
+            abort(403);
+        }
+
+        $rol = $user->role->nombre ?? '';
+
+        $relaciones = [
+            'user',
+            'interventions.teacher',
+            'requests.direction',
+            'requests.supports',
+            'thesis.director',
+            'thesis.coDirector',
+            'practices.teacher',
+            'interdisciplinaryInteractions',
+            'admission',
+        ];
+
+        // Dirección puede consultar cualquier estudiante.
+        if ($rol === 'Dirección') {
+            return Student::with($relaciones)->findOrFail($id);
+        }
+
+        // El estudiante solamente puede consultar su propio reporte.
+        if ($rol === 'Estudiante') {
+            return Student::with($relaciones)
+                ->where('id', $id)
+                ->where('id_usuario', $user->id)
+                ->firstOrFail();
+        }
+
         abort(403);
     }
 
-    $rol = $user->role->nombre ?? '';
-
-    // Dirección puede consultar cualquier estudiante
-    if ($rol == 'Dirección') {
-        return Student::with([
-            'user',
-            'interventions.teacher',
-            'requests.direction',
-            'requests.supports',
-            'thesis.director',
-            'thesis.coDirector',
-            'practices.teacher',
-            'interdisciplinaryInteractions',
-            'admission',
-        ])->findOrFail($id);
-    }
-
-    // El estudiante solamente puede consultar su propio resumen
-    if ($rol == 'Estudiante') {
-        return Student::with([
-            'user',
-            'interventions.teacher',
-            'requests.direction',
-            'requests.supports',
-            'thesis.director',
-            'thesis.coDirector',
-            'practices.teacher',
-            'interdisciplinaryInteractions',
-            'admission',
-        ])
-        ->where('id', $id)
-        ->where('id_usuario', $user->id)
-        ->firstOrFail();
-    }
-
-    abort(403);
-}
-
+    // Generar reporte PDF.
     public function pdf($id)
     {
         $student = $this->getStudent($id);
@@ -72,6 +66,7 @@ class StudentReportController extends Controller
         );
     }
 
+    // Generar reporte Excel.
     public function excel($id)
     {
         $student = $this->getStudent($id);

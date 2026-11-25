@@ -193,17 +193,13 @@ class TeacherController extends Controller
     }
 
     // Eliminar un profesor
-    public function destroy(string $id)
-    {
-        $this->verificarDireccion();
+public function destroy(string $id)
+{
+    $this->verificarDireccion();
 
-        $teacher = Teacher::findOrFail($id);
-
-        $teacher->delete();
-
-        return redirect()->route('teachers.index')
-            ->with('success', 'Profesor eliminado correctamente.');
-    }
+    return redirect()->route('teachers.index')
+        ->with('error', 'No se pueden eliminar profesores porque pueden estar relacionados con trabajos de grado, prácticas o intervenciones.');
+}
 
     // Verificar permisos de Dirección
     private function verificarDireccion()

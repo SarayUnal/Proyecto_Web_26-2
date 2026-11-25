@@ -52,8 +52,8 @@ class SupportController extends Controller
 
         $studentRequest->supports()->attach($support->id);
 
-        return redirect()->route('requests.show', $requestId)
-            ->with('success', 'Soporte registrado correctamente.');
+        return redirect()->route('requests.index')
+    ->with('success', 'Operación realizada correctamente.');
     }
 
     // Quitar un soporte de una solicitud
@@ -71,7 +71,7 @@ class SupportController extends Controller
 
         $studentRequest->supports()->detach($supportId);
 
-        return redirect()->route('requests.show', $requestId)
-            ->with('success', 'Soporte retirado de la solicitud correctamente.');
+        return redirect()->route('requests.index')
+    ->with('success', 'Operación realizada correctamente.');
     }
 }
