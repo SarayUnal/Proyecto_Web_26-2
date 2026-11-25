@@ -8,12 +8,12 @@ class RequestStatisticsController extends Controller
 {
     public function index()
     {
-        // SOLAMENTE DIRECCIÓN PUEDE CONSULTAR ESTAS ESTADÍSTICAS.
+        // Solamente Dirección puede consultar estas estadísticas.
         if (!auth()->user()->role || auth()->user()->role->nombre !== 'Dirección') {
             abort(403, 'No tiene permiso para consultar estas estadísticas.');
         }
 
-        // TIPOS DE SOLICITUD DISPONIBLES EN SIGE.
+        // Tipos de solicitud disponibles en SIGE.
         $tiposPermitidos = [
             'Carga mínima',
             'Carga máxima',
@@ -26,14 +26,14 @@ class RequestStatisticsController extends Controller
             'Cancelación de periodo académico',
         ];
 
-        // CONTAR LAS SOLICITUDES REGISTRADAS POR TIPO.
+        // Contar las solicitudes registradas por tipo.
         $conteos = RequestModel::selectRaw('tipo, COUNT(*) as cantidad')
             ->whereNotNull('tipo')
             ->groupBy('tipo')
             ->get()
             ->keyBy('tipo');
 
-        // INCLUIR TAMBIÉN LOS TIPOS QUE TIENEN CERO SOLICITUDES.
+        // Incluir también los tipos que tienen cero solicitudes.
         $estadisticas = collect($tiposPermitidos)->map(function ($tipo) use ($conteos) {
             return (object) [
                 'tipo' => $tipo,
@@ -46,7 +46,8 @@ class RequestStatisticsController extends Controller
 
         $totalSolicitudes = RequestModel::count();
 
-        return view('requests.statistics', compact(
+        // Enviar las estadísticas a la vista principal de solicitudes.
+        return view('requests.index', compact(
             'estadisticas',
             'tipos',
             'cantidades',
