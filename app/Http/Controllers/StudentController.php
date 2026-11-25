@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use App\Models\Request as StudentRequest;
 
 class StudentController extends Controller
 {
@@ -507,26 +508,25 @@ private function esProfesor()
     // BUSCAR ESTUDIANTES
     // =====================================================
 
-   // =====================================================
-// BUSCAR ESTUDIANTES
-// =====================================================
-
 public function search(Request $request)
 {
     $documento = $request->input('documento');
+    $estado = $request->input('estado');
+    $semestre = $request->input('semestre');
+    $tipoSolicitud = $request->input('tipo_solicitud');
 
-    // DIRECCIÓN PUEDE BUSCAR A TODOS LOS ESTUDIANTES.
+    // DIRECCIÓN PUEDE BUSCAR TODOS LOS ESTUDIANTES.
     if ($this->esDireccion()) {
 
         $consulta = Student::with('user');
 
-    // EL PROFESOR SOLO BUSCA ESTUDIANTES RELACIONADOS CON ÉL.
+    // EL PROFESOR SOLO PUEDE BUSCAR SUS ESTUDIANTES RELACIONADOS.
     } elseif ($this->esProfesor()) {
 
         $consulta = $this->estudiantesDelProfesor()
             ->with('user');
 
-    // EL ESTUDIANTE ACCEDE DIRECTAMENTE A SU PROPIO RESUMEN.
+    // EL ESTUDIANTE ACCEDE A SU PROPIO RESUMEN.
     } elseif ($this->esEstudiante()) {
 
         $student = Student::where('id_usuario', auth()->id())
@@ -539,20 +539,59 @@ public function search(Request $request)
         abort(403, 'No tiene permiso para buscar estudiantes.');
     }
 
+    // FILTRAR POR DOCUMENTO.
     if ($documento) {
         $consulta->where('documento', 'like', '%' . $documento . '%');
     }
 
-    $students = $consulta->get();
+    // FILTRAR POR ESTADO.
+    if ($estado) {
+        $consulta->where('estado', $estado);
+    }
 
-    return view('search', compact('students', 'documento'));
+    // FILTRAR POR SEMESTRE, CALCULADO SEGÚN LAS MATRÍCULAS.
+    if ($semestre !== null && $semestre !== '') {
+        $consulta->where('matriculas', $semestre);
+    }
+
+    // FILTRAR POR TIPO DE SOLICITUD.
+    if ($tipoSolicitud) {
+
+    $consulta->whereIn('id', function ($subconsulta) use ($tipoSolicitud) {
+
+        $subconsulta->select('student_id')
+            ->from('requests')
+            ->where('tipo', trim($tipoSolicitud));
+
+    });
+
 }
+    // OBTENER RESULTADOS.
+    $students = $consulta
+        ->orderBy('documento')
+        ->get();
 
-    // =====================================================
-    // MOSTRAR RESUMEN DEL ESTUDIANTE
-    // ESTE MÉTODO SE DEJA EXACTAMENTE COMO ESTABA
-    // =====================================================
-
+    // OBTENER LOS TIPOS DE SOLICITUD REGISTRADOS.
+    $tiposSolicitud = [
+    'Carga mínima',
+    'Carga máxima',
+    'Homologación de asignaturas',
+    'Convalidación de asignaturas',
+    'Reingreso',
+    'Traslado',
+    'Doble Titulación',
+    'Cancelación de asignaturas',
+    'Cancelación de periodo académico',
+];
+    return view('search', compact(
+        'students',
+        'documento',
+        'estado',
+        'semestre',
+        'tipoSolicitud',
+        'tiposSolicitud'
+    ));
+}
 
 public function summary($id)
 {
