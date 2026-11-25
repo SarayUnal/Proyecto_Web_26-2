@@ -64,6 +64,52 @@
 
         </div>
 
+@if ($esDireccion)
+
+    <!-- ESTADÍSTICAS DE SOLICITUDES -->
+    <div class="card student-card mb-4">
+
+        <div class="card-header student-card-header">
+            <h4 class="mb-0">
+                Estadísticas de solicitudes
+            </h4>
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="row mb-4">
+
+                <div class="col-md-4">
+
+            <h5 class="mb-3" style="color: #781d2b;">
+               Número de Solicitudes
+            </h5>
+                        <h2 class="mb-0 fw-bold">
+                            {{ $totalSolicitudes }}
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <h5 class="mb-3" style="color: #781d2b;">
+                Solicitudes más frecuentes
+            </h5>
+
+            <div style="position: relative; height: 390px;">
+
+                <canvas id="solicitudesChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+@endif
+
         <!-- Listado -->
         <div class="card student-card">
 
@@ -240,6 +286,73 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     @include('partials.footer')
+
+@if ($esDireccion)
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const tipos = @json($estadisticas->pluck('tipo')->values());
+        const cantidades = @json($estadisticas->pluck('cantidad')->values());
+
+        const ctx = document.getElementById('solicitudesChart');
+
+        new Chart(ctx, {
+            type: 'bar',
+
+            data: {
+                labels: tipos,
+
+                datasets: [{
+                    label: 'Cantidad de solicitudes',
+                    data: cantidades,
+                    backgroundColor: '#781d2b',
+                    hoverBackgroundColor: '#50121c',
+                    borderRadius: 6,
+                    barThickness: 24
+                }]
+            },
+
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ' ' + context.raw + ' solicitudes';
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0,
+                            stepSize: 1
+                        }
+                    },
+
+                    y: {
+                        ticks: {
+                            autoSkip: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+@endif
 
 </body>
 </html>

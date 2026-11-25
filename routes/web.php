@@ -18,6 +18,7 @@ use App\Http\Controllers\RequestController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\AcademicHistoryController;
 use App\Http\Controllers\StudentReportController;
+use App\Http\Controllers\RequestStatisticsController;
 
 // Autenticación
 Auth::routes(['register' => false]);
@@ -27,6 +28,10 @@ Route::get('/home', function () {
 
 // Todas las rutas requieren iniciar sesión
 Route::middleware(['auth', 'no.cache'])->group(function () {
+
+// Estadísticas de solicitudes
+Route::get('/estadisticas-solicitudes', [RequestStatisticsController::class, 'index'])
+    ->name('requests.statistics');
 
     Route::get('/', function () {
         return view('welcome');

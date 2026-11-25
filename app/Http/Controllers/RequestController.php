@@ -56,30 +56,70 @@ class RequestController extends Controller
     }
 
     // Mostrar las solicitudes.
-    public function index()
-    {
-        if ($this->esDireccion()) {
 
-            $requests = RequestModel::with([
-                'student',
-                'supports'
-            ])->get();
 
-        } else {
+public function index()
+{
+    $esDireccion = $this->esDireccion();
 
-            $student = $this->estudianteActual();
+    if ($esDireccion) {
 
-            if (!$student) {
-                abort(403);
-            }
+        $requests = RequestModel::with([
+            'student',
+            'supports'
+        ])->get();
 
-            $requests = RequestModel::with('supports')
-                ->where('student_id', $student->id)
-                ->get();
+        $tiposPermitidos = [
+            'Carga mínima',
+            'Carga máxima',
+            'Homologación de asignaturas',
+            'Convalidación de asignaturas',
+            'Reingreso',
+            'Traslado',
+            'Doble Titulación',
+            'Cancelación de asignaturas',
+            'Cancelación de periodo académico',
+        ];
+
+        $conteos = RequestModel::selectRaw('tipo, COUNT(*) as cantidad')
+            ->whereNotNull('tipo')
+            ->groupBy('tipo')
+            ->get()
+            ->keyBy('tipo');
+
+        $estadisticas = collect($tiposPermitidos)->map(function ($tipo) use ($conteos) {
+            return (object) [
+                'tipo' => $tipo,
+                'cantidad' => (int) ($conteos->get($tipo)->cantidad ?? 0),
+            ];
+        })->sortByDesc('cantidad')->values();
+
+        $totalSolicitudes = RequestModel::count();
+
+    } else {
+
+        $student = $this->estudianteActual();
+
+        if (!$student) {
+            abort(403);
         }
 
-        return view('requests.index', compact('requests'));
+        $requests = RequestModel::with('supports')
+            ->where('student_id', $student->id)
+            ->get();
+
+        $estadisticas = collect();
+        $totalSolicitudes = 0;
     }
+
+    return view('requests.index', compact(
+        'requests',
+        'esDireccion',
+        'estadisticas',
+        'totalSolicitudes'
+    ));
+}
+
 
     // Mostrar formulario de creación.
     public function create()
