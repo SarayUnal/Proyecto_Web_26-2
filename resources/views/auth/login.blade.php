@@ -444,24 +444,6 @@
                         @enderror
                     </div>
 
-                    <div class="sige-login__options">
-                        <label class="sige-login__remember" for="remember">
-                            <input
-                                class="sige-login__checkbox"
-                                type="checkbox"
-                                name="remember"
-                                id="remember"
-                                {{ old('remember') ? 'checked' : '' }}
-                            >
-                            <span>Recordarme</span>
-                        </label>
-
-                        @if (Route::has('password.request'))
-                            <a class="sige-login__forgot" href="{{ route('password.request') }}">
-                                ¿Olvidaste tu contraseña?
-                            </a>
-                        @endif
-                    </div>
 
                     <button type="submit" class="sige-login__submit">
                         <span>Iniciar sesión</span>
