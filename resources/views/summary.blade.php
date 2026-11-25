@@ -1317,15 +1317,17 @@
 
                             <div class="d-flex flex-wrap gap-3">
 
-                                <button type="button" class="btn btn-outline-danger" disabled>
-                                    <i class="fa-solid fa-file-pdf me-2"></i>
-                                    Descargar PDF
-                                </button>
+<a href="{{ route('student.report.pdf', $student->id) }}"
+   class="btn btn-outline-danger">
+    <i class="fa-solid fa-file-pdf me-2"></i>
+    Descargar PDF
+</a>
 
-                                <button type="button" class="btn btn-outline-success" disabled>
-                                    <i class="fa-solid fa-file-excel me-2"></i>
-                                    Descargar Excel
-                                </button>
+<a href="{{ route('student.report.excel', $student->id) }}"
+   class="btn btn-outline-success">
+    <i class="fa-solid fa-file-excel me-2"></i>
+    Descargar Excel
+</a>
 
                             </div>
 

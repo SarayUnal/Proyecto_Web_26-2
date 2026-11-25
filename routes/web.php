@@ -15,6 +15,7 @@ use App\Http\Controllers\RequestController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\AcademicHistoryController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\StudentReportController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -57,3 +58,6 @@ Route::delete('/requests/{requestId}/supports/{supportId}', [SupportController::
 Auth::routes(['register' => false]);
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/estudiante/{id}/reporte/pdf', [StudentReportController::class, 'pdf'])->name('student.report.pdf');
+
+Route::get('/estudiante/{id}/reporte/excel', [StudentReportController::class, 'excel'])->name('student.report.excel');
