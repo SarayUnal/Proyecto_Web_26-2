@@ -3,35 +3,56 @@
 namespace App\Http\Controllers;
 
 use App\Models\Student;
+use App\Services\StudentReportData;
 use App\Exports\StudentExport;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 
 class StudentReportController extends Controller
 {
-    public function pdf($id)
+    private function getStudent($id)
     {
         if (auth()->user()->role->nombre != 'Dirección') {
             abort(403);
         }
 
-        $student = Student::with('user')->findOrFail($id);
+        return Student::with([
+            'user',
+            'interventions.teacher',
+            'requests.direction',
+            'requests.supports',
+            'thesis.director',
+            'thesis.coDirector',
+            'practices.teacher',
+            'interdisciplinaryInteractions',
+            'admission',
+        ])->findOrFail($id);
+    }
 
-        $pdf = Pdf::loadView('student-report', compact('student'));
+    public function pdf($id)
+    {
+        $student = $this->getStudent($id);
 
-        return $pdf->download('Resumen_Estudiante_' . $student->documento . '.pdf');
+        $sections = StudentReportData::build($student);
+
+        $pdf = Pdf::loadView(
+            'student-report',
+            compact('student', 'sections')
+        );
+
+        return $pdf->download(
+            'Resumen_Estudiante_' . $student->documento . '.pdf'
+        );
     }
 
     public function excel($id)
     {
-        if (auth()->user()->role->nombre != 'Dirección') {
-            abort(403);
-        }
+        $student = $this->getStudent($id);
 
-        $student = Student::with('user')->findOrFail($id);
+        $sections = StudentReportData::build($student);
 
         return Excel::download(
-            new StudentExport($student),
+            new StudentExport($sections),
             'Resumen_Estudiante_' . $student->documento . '.xlsx'
         );
     }
