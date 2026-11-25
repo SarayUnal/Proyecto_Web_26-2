@@ -1317,17 +1317,20 @@
 
                             <div class="d-flex flex-wrap gap-3">
 
-<a href="{{ route('student.report.pdf', $student->id) }}"
-   class="btn btn-outline-danger">
-    <i class="fa-solid fa-file-pdf me-2"></i>
-    Descargar PDF
-</a>
+@if(auth()->user()->role->nombre == 'Dirección' ||
+    auth()->user()->role->nombre == 'Estudiante')
 
-<a href="{{ route('student.report.excel', $student->id) }}"
-   class="btn btn-outline-success">
-    <i class="fa-solid fa-file-excel me-2"></i>
-    Descargar Excel
-</a>
+    <a href="{{ route('student.report.pdf', $student->id) }}"
+       class="btn btn-outline-danger">
+        Descargar PDF
+    </a>
+
+    <a href="{{ route('student.report.excel', $student->id) }}"
+       class="btn btn-outline-success">
+        Descargar Excel
+    </a>
+
+@endif
 
                             </div>
 

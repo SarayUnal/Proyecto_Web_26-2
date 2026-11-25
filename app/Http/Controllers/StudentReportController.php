@@ -11,11 +11,17 @@ use Maatwebsite\Excel\Facades\Excel;
 class StudentReportController extends Controller
 {
     private function getStudent($id)
-    {
-        if (auth()->user()->role->nombre != 'Dirección') {
-            abort(403);
-        }
+{
+    $user = auth()->user();
 
+    if (!$user) {
+        abort(403);
+    }
+
+    $rol = $user->role->nombre ?? '';
+
+    // Dirección puede consultar cualquier estudiante
+    if ($rol == 'Dirección') {
         return Student::with([
             'user',
             'interventions.teacher',
@@ -28,6 +34,27 @@ class StudentReportController extends Controller
             'admission',
         ])->findOrFail($id);
     }
+
+    // El estudiante solamente puede consultar su propio resumen
+    if ($rol == 'Estudiante') {
+        return Student::with([
+            'user',
+            'interventions.teacher',
+            'requests.direction',
+            'requests.supports',
+            'thesis.director',
+            'thesis.coDirector',
+            'practices.teacher',
+            'interdisciplinaryInteractions',
+            'admission',
+        ])
+        ->where('id', $id)
+        ->where('id_usuario', $user->id)
+        ->firstOrFail();
+    }
+
+    abort(403);
+}
 
     public function pdf($id)
     {
