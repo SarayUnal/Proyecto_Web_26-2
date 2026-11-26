@@ -10,10 +10,11 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
-use App\Models\Request as StudentRequest;
-use Illuminate\Support\Facades\Http;
 use App\Imports\StudentImport;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use Maatwebsite\Excel\Imports\HeadingRowFormatter;
+use Illuminate\Support\Str;
 
 class StudentController extends Controller
 {
@@ -638,16 +639,15 @@ public function summary($id)
 
     abort(403, 'No tiene permiso para consultar este perfil estudiantil.');
 }
-// =====================================================
-// IMPORTAR ESTUDIANTES DESDE EXCEL
-// =====================================================
 
 public function import(Request $request)
 {
+    // Solo Dirección puede importar estudiantes
     if (!$this->esDireccion()) {
         abort(403, 'No tiene permiso para importar estudiantes.');
     }
 
+    // Validar que se haya seleccionado un archivo Excel
     $request->validate([
         'archivo' => 'required|file|mimes:xlsx,xls|max:5120',
     ], [
@@ -657,9 +657,106 @@ public function import(Request $request)
         'archivo.max' => 'El archivo no puede superar los 5 MB.',
     ]);
 
-    Excel::import(new StudentImport, $request->file('archivo'));
+    $archivo = $request->file('archivo');
 
-    return redirect()->route('students.index')
-        ->with('success', 'Los estudiantes del archivo Excel se importaron correctamente.');
+    /*
+    |--------------------------------------------------------------------------
+    | 1. Verificar los encabezados del Excel
+    |--------------------------------------------------------------------------
+    */
+
+    try {
+
+        $documentoExcel = IOFactory::load($archivo->getRealPath());
+
+        $hoja = $documentoExcel->getActiveSheet();
+
+        $ultimaColumna = $hoja->getHighestColumn();
+
+        $encabezados = $hoja->rangeToArray(
+            'A1:' . $ultimaColumna . '1',
+            null,
+            true,
+            true,
+            false
+        )[0] ?? [];
+
+        // Normalizar los nombres de las columnas
+        $encabezados = array_map(function ($encabezado) {
+            return Str::slug(trim((string) $encabezado), '_');
+        }, $encabezados);
+
+        // Liberar memoria
+        $documentoExcel->disconnectWorksheets();
+        unset($documentoExcel);
+
+    } catch (\Throwable $e) {
+
+        return back()->with(
+            'error',
+            'No fue posible leer el archivo Excel. Verifica que sea un archivo válido.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 2. Comprobar las columnas obligatorias
+    |--------------------------------------------------------------------------
+    */
+
+    $columnasRequeridas = [
+        'documento',
+        'nombre_legal',
+        'apellido1_legal',
+    ];
+
+    $faltantes = array_diff($columnasRequeridas, $encabezados);
+
+    if (!empty($faltantes)) {
+
+        return back()->with(
+            'error',
+            'El archivo Excel no contiene todas las columnas requeridas. Faltan: '
+            . implode(', ', $faltantes)
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 3. Importar los estudiantes
+    |--------------------------------------------------------------------------
+    */
+
+    try {
+
+        // Configurar los encabezados para Laravel Excel
+        HeadingRowFormatter::default('slug');
+
+        $importacion = new StudentImport();
+
+        Excel::import($importacion, $archivo);
+
+        /*
+        |--------------------------------------------------------------------------
+        | 4. Mostrar el resumen de la importación
+        |--------------------------------------------------------------------------
+        */
+
+        return redirect()->route('students.index')
+            ->with('import_resumen', [
+                'creados' => $importacion->creados,
+                'actualizados' => $importacion->actualizados,
+                'rechazados' => $importacion->rechazados,
+            ])
+            ->with('import_errores', $importacion->errores);
+
+    } catch (\Throwable $e) {
+
+        return redirect()->route('students.index')->with(
+            'error',
+            'Ocurrió un problema al procesar el archivo Excel. Verifica su contenido e inténtalo nuevamente.'
+        );
+    }
 }
+
 }
