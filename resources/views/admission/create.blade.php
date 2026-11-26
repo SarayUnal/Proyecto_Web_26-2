@@ -16,7 +16,34 @@
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/form-actions.css') }}">
-   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
+
+    <style>
+        .import-box {
+            background: #fff8f9;
+            border: 1px dashed #781d2b;
+            border-radius: 10px;
+            padding: 22px;
+        }
+
+        .import-title {
+            color: #781d2b;
+            font-weight: 700;
+        }
+
+        .btn-import {
+            background-color: #781d2b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+        }
+
+        .btn-import:hover {
+            background-color: #50121c;
+            color: white;
+        }
+    </style>
 </head>
 
 <body class="bg-light text-dark">
@@ -41,9 +68,127 @@
             <p class="text-secondary mb-0">
                 Ingresa la información correspondiente al perfil del estudiante.
             </p>
-
         </div>
 
+        {{-- IMPORTACIÓN DE EXCEL EXCLUSIVA DE DIRECCIÓN --}}
+        @if ($esDireccion)
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header text-white py-3"
+                    style="background-color: #50121c;">
+
+                    <h2 class="h5 fw-bold mb-0">
+                        <i class="fa fa-file-excel me-2"></i>
+                        Cargar información desde Excel
+                    </h2>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="import-box">
+
+                        <h3 class="h5 import-title">
+                            Importar archivo Admitidos.xlsx
+                        </h3>
+
+                        <p class="text-secondary">
+                            Selecciona el archivo Excel que contiene la información
+                            de ingreso de los estudiantes. El sistema utilizará el
+                            documento para asociar cada registro con el estudiante correspondiente.
+                        </p>
+
+                        <form action="{{ route('admission.import') }}"
+                            method="POST"
+                            enctype="multipart/form-data">
+
+                            @csrf
+
+                            <div class="row align-items-end g-3">
+
+                                <div class="col-md-8">
+
+                                    <label for="archivo_excel" class="form-label fw-bold">
+                                        Archivo Excel
+                                    </label>
+
+                                    <input type="file"
+                                        name="archivo_excel"
+                                        id="archivo_excel"
+                                        class="form-control @error('archivo_excel') is-invalid @enderror"
+                                        accept=".xlsx,.xls,.csv"
+                                        required>
+
+                                    @error('archivo_excel')
+                                        <div class="invalid-feedback">
+                                            {{ $message }}
+                                        </div>
+                                    @enderror
+
+                                </div>
+
+                                <div class="col-md-4">
+
+                                    <button type="submit"
+                                        class="btn-import w-100"
+                                        onclick="return confirm('¿Deseas importar la información del archivo seleccionado?')">
+
+                                        <i class="fa fa-upload me-2"></i>
+                                        Importar datos
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </form>
+
+                        <div class="alert alert-info mt-3 mb-0">
+                            <i class="fa fa-info-circle me-2"></i>
+                            Los campos vacíos del archivo permanecerán disponibles
+                            para completarse posteriormente desde la edición del perfil.
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        @endif
+
+        {{-- MENSAJES --}}
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <strong>Verifica los siguientes campos:</strong>
+
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        {{-- FORMULARIO MANUAL --}}
         <div class="card border-0 shadow-sm">
 
             <div class="card-header text-white py-3"
@@ -52,29 +197,15 @@
                 <h2 class="h5 fw-bold mb-0">
                     Información del perfil
                 </h2>
-
             </div>
 
             <div class="card-body p-4">
-
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <strong>Verifica los siguientes campos:</strong>
-
-                        <ul class="mb-0">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
 
                 <form action="{{ route('admission.store') }}" method="POST">
 
                     @csrf
 
                     {{-- CAMPOS EXCLUSIVOS DE DIRECCIÓN --}}
-
                     @if ($esDireccion)
 
                         <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
@@ -122,7 +253,6 @@
                         <div class="row g-3">
 
                             <div class="col-md-6">
-
                                 <label for="admission_score" class="form-label">
                                     Puntaje total de admisión
                                 </label>
@@ -135,11 +265,9 @@
                                 @error('admission_score')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <label for="admission_rank" class="form-label">
                                     Puesto de admisión
                                 </label>
@@ -152,7 +280,6 @@
                                 @error('admission_rank')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                         </div>
@@ -166,7 +293,6 @@
                         <div class="row g-3">
 
                             <div class="col-md-6">
-
                                 <label for="origin_city" class="form-label">
                                     Ciudad de origen
                                 </label>
@@ -179,11 +305,9 @@
                                 @error('origin_city')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <label for="origin_department" class="form-label">
                                     Departamento de origen
                                 </label>
@@ -196,7 +320,6 @@
                                 @error('origin_department')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                         </div>
@@ -210,7 +333,6 @@
                         <div class="row g-3">
 
                             <div class="col-12">
-
                                 <label for="oso_results" class="form-label">
                                     Resultados de pruebas OSO
                                 </label>
@@ -222,11 +344,9 @@
                                 @error('oso_results')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <label for="mental_health" class="form-label">
                                     Resultados de salud mental
                                 </label>
@@ -238,11 +358,9 @@
                                 @error('mental_health')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <label for="physical_health" class="form-label">
                                     Resultados de salud física
                                 </label>
@@ -254,7 +372,6 @@
                                 @error('physical_health')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                         </div>
@@ -262,7 +379,6 @@
                     @endif
 
                     {{-- CAMPOS EXCLUSIVOS DEL ESTUDIANTE --}}
-
                     @if ($esEstudiante)
 
                         <div class="alert alert-info">
@@ -276,7 +392,6 @@
                         <div class="row g-3">
 
                             <div class="col-md-6">
-
                                 <label for="school" class="form-label">
                                     Colegio de procedencia
                                 </label>
@@ -289,11 +404,9 @@
                                 @error('school')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <label for="saber11_score" class="form-label">
                                     Puntaje Saber 11
                                 </label>
@@ -306,7 +419,6 @@
                                 @error('saber11_score')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                         </div>
@@ -320,7 +432,6 @@
                         <div class="row g-3">
 
                             <div class="col-md-6">
-
                                 <label for="disability" class="form-label">
                                     Discapacidad
                                 </label>
@@ -353,11 +464,9 @@
                                 @error('disability')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <label for="pathologies_registration_date" class="form-label">
                                     Fecha de registro de patologías
                                 </label>
@@ -372,11 +481,9 @@
                                 @error('pathologies_registration_date')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             <div class="col-12">
-
                                 <label for="pathologies" class="form-label">
                                     Patologías o enfermedades de base
                                 </label>
@@ -388,11 +495,9 @@
                                 @error('pathologies')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             <div class="col-12">
-
                                 <label for="formal_hobby" class="form-label">
                                     Hobby formal
                                 </label>
@@ -404,7 +509,6 @@
                                 @error('formal_hobby')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                         </div>
@@ -418,7 +522,6 @@
                         <div class="row g-3">
 
                             <div class="col-md-6">
-
                                 <label for="saberpro_date" class="form-label">
                                     Fecha de presentación
                                 </label>
@@ -431,11 +534,9 @@
                                 @error('saberpro_date')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                             <div class="col-md-6">
-
                                 <label for="saberpro_results" class="form-label">
                                     Resultados Saber PRO
                                 </label>
@@ -447,7 +548,6 @@
                                 @error('saberpro_results')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
                         </div>
@@ -463,7 +563,8 @@
                             Cancelar
                         </a>
 
-                        <button type="submit" class="form-page-action form-page-action--submit">
+                        <button type="submit"
+                            class="form-page-action form-page-action--submit">
                             Guardar perfil
                         </button>
 

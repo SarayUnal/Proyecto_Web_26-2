@@ -20,6 +20,7 @@ use App\Http\Controllers\AcademicHistoryController;
 use App\Http\Controllers\StudentReportController;
 use App\Http\Controllers\RequestStatisticsController;
 
+
 // Autenticación
 Auth::routes(['register' => false]);
 Route::get('/home', function () {
@@ -91,5 +92,8 @@ Route::get('/estadisticas-solicitudes', [RequestStatisticsController::class, 'in
 
         Route::post('/students/import', [StudentController::class, 'import'])
     ->name('students.import');
+
+    Route::post('/admission/import', [AdmissionController::class, 'import'])
+    ->name('admission.import');
 
 });

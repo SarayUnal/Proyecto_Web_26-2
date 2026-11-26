@@ -8,6 +8,8 @@ use App\Models\Role;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Imports\AdmissionImport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class AdmissionController extends Controller
 {
@@ -409,4 +411,46 @@ class AdmissionController extends Controller
         return redirect()->route('admission.index')
     ->with('success', 'Perfil de ingreso actualizado correctamente.');
     }
+
+// =====================================================
+// IMPORTAR PERFILES DESDE EXCEL
+// =====================================================
+
+public function import(Request $request)
+{
+    // Únicamente Dirección puede importar archivos.
+    if (!$this->esDireccion()) {
+        abort(403, 'No tienes permiso para importar archivos.');
+    }
+
+    $request->validate([
+        'archivo_excel' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+    ], [
+        'archivo_excel.required' => 'Debes seleccionar un archivo.',
+        'archivo_excel.file' => 'El archivo seleccionado no es válido.',
+        'archivo_excel.mimes' => 'El archivo debe tener formato XLSX, XLS o CSV.',
+        'archivo_excel.max' => 'El archivo no puede superar los 10 MB.',
+    ]);
+
+    $importacion = new AdmissionImport();
+
+    Excel::import(
+        $importacion,
+        $request->file('archivo_excel')
+    );
+
+    return redirect()
+        ->route('admission.index')
+        ->with(
+            'success',
+            'Importación completada. Nuevos perfiles: '
+            . $importacion->importados
+            . '. Perfiles actualizados: '
+            . $importacion->actualizados
+            . '. Filas omitidas: '
+            . $importacion->omitidos
+            . '.'
+        );
+}
+
 }

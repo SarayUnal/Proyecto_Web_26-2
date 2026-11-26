@@ -6,7 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
     <title>SIGE | Modificar perfil de ingreso</title>
 
@@ -15,7 +16,19 @@
     <link rel="stylesheet" href="{{ asset('assets/css/templatemo-style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/owl.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/form-actions.css') }}">
-   <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/buttons.css') }}">
+
+    <style>
+        .field-readonly {
+            background-color: #e9ecef !important;
+            cursor: not-allowed;
+        }
+
+        .readonly-note {
+            font-size: 0.82rem;
+            color: #6c757d;
+        }
+    </style>
 </head>
 
 <body class="bg-light text-dark">
@@ -30,7 +43,6 @@
 
     <main class="container-fluid px-3 px-lg-5 py-4">
 
-        <!-- Título -->
         <div class="bg-white rounded shadow-sm p-4 mb-4"
             style="border-left: 8px solid #781d2b;">
 
@@ -44,7 +56,6 @@
 
         </div>
 
-        <!-- Formulario -->
         <div class="card border-0 shadow-sm">
 
             <div class="card-header text-white py-3" style="background-color: #50121c;">
@@ -53,7 +64,6 @@
 
             <div class="card-body p-4">
 
-                <!-- Errores de validación -->
                 @if ($errors->any())
                     <div class="alert alert-danger">
                         <strong>Verifica los siguientes campos:</strong>
@@ -71,7 +81,6 @@
                     @csrf
                     @method('PUT')
 
-                    <!-- Seleccionar estudiante: solo Dirección -->
                     @if ($esDireccion)
 
                         <div class="mb-4">
@@ -86,7 +95,6 @@
                                 <option value="">Seleccione un estudiante</option>
 
                                 @foreach ($students as $student)
-
                                     <option value="{{ $student->id }}"
                                         {{ old('student_id', $admission->student_id) == $student->id ? 'selected' : '' }}>
 
@@ -96,7 +104,6 @@
                                         - Documento: {{ $student->documento }}
 
                                     </option>
-
                                 @endforeach
 
                             </select>
@@ -110,175 +117,150 @@
                     @else
 
                         <div class="alert alert-info">
-                            Estás modificando tu propio perfil de ingreso y egreso.
+                            Estás modificando tu propio perfil. Los datos institucionales y los importados
+                            desde Admitidos.xlsx son únicamente de consulta.
                         </div>
 
                     @endif
 
                     <hr>
 
-                    <!-- Información académica -->
                     <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
                         Información académica de ingreso
                     </h3>
 
                     <div class="row g-3">
 
-                        <!-- Campos del estudiante -->
-                        @if ($esEstudiante)
+                        {{-- Colegio: estudiante puede modificarlo --}}
+                        <div class="col-md-6">
 
-                            <div class="col-md-6">
+                            <label for="school" class="form-label">Colegio</label>
 
-                                <label for="school" class="form-label">
-                                    Colegio
-                                </label>
+                            <input type="text" name="school" id="school"
+                                class="form-control @error('school') is-invalid @enderror"
+                                maxlength="255"
+                                value="{{ old('school', $admission->school) }}"
+                                {{ !$esEstudiante ? 'readonly' : '' }}
+                                {{ !$esEstudiante ? 'class=field-readonly' : '' }}>
 
-                                <input type="text" name="school" id="school"
-                                    class="form-control @error('school') is-invalid @enderror"
-                                    maxlength="255"
-                                    value="{{ old('school', $admission->school) }}">
+                            @error('school')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
 
-                                @error('school')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                        </div>
 
-                            </div>
+                        {{-- Saber 11: estudiante puede modificarlo --}}
+                        <div class="col-md-6">
 
-                            <div class="col-md-6">
+                            <label for="saber11_score" class="form-label">
+                                Puntaje Saber 11
+                            </label>
 
-                                <label for="saber11_score" class="form-label">
-                                    Puntaje Saber 11
-                                </label>
+                            <input type="number" step="0.01" min="0" max="500"
+                                name="saber11_score" id="saber11_score"
+                                class="form-control @error('saber11_score') is-invalid @enderror"
+                                value="{{ old('saber11_score', $admission->saber11_score) }}"
+                                {{ !$esEstudiante ? 'readonly' : '' }}>
 
-                                <input type="number" step="0.01" min="0" max="500"
-                                    name="saber11_score" id="saber11_score"
-                                    class="form-control @error('saber11_score') is-invalid @enderror"
-                                    value="{{ old('saber11_score', $admission->saber11_score) }}">
+                            @error('saber11_score')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
 
-                                @error('saber11_score')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                        </div>
 
-                            </div>
+                        {{-- Puntaje de admisión: solo Dirección --}}
+                        <div class="col-md-6">
 
-                        @endif
+                            <label for="admission_score" class="form-label">
+                                Puntaje total de admisión
+                            </label>
 
-                        <!-- Campos institucionales: solo Dirección -->
-                        @if ($esDireccion)
+                            <input type="number" step="0.01" min="0"
+                                id="admission_score"
+                                class="form-control field-readonly"
+                                value="{{ $admission->admission_score }}"
+                                readonly>
 
-                            <div class="col-md-6">
+                            <small class="readonly-note">
+                                Dato institucional proveniente de Admitidos.xlsx.
+                                Solo Dirección puede modificarlo.
+                            </small>
 
-                                <label for="admission_score" class="form-label">
-                                    Puntaje total de admisión
-                                </label>
+                        </div>
 
-                                <input type="number" step="0.01"
-                                    id="admission_score"
-                                    class="form-control"
-                                    value="{{ $admission->admission_score }}"
-                                    readonly>
+                        {{-- Puesto: solo Dirección --}}
+                        <div class="col-md-6">
 
-                                <small class="text-secondary">
-                                    Información proveniente de Admitidos.xlsx.
-                                </small>
+                            <label for="admission_rank" class="form-label">
+                                Puesto de admisión
+                            </label>
 
-                            </div>
+                            <input type="number" min="1"
+                                id="admission_rank"
+                                class="form-control field-readonly"
+                                value="{{ $admission->admission_rank }}"
+                                readonly>
 
-                            <div class="col-md-6">
+                            <small class="readonly-note">
+                                Dato institucional proveniente de Admitidos.xlsx.
+                            </small>
 
-                                <label for="admission_rank" class="form-label">
-                                    Puesto de admisión
-                                </label>
-
-                                <input type="number"
-                                    id="admission_rank"
-                                    class="form-control"
-                                    value="{{ $admission->admission_rank }}"
-                                    readonly>
-
-                                <small class="text-secondary">
-                                    Información proveniente de Admitidos.xlsx.
-                                </small>
-
-                            </div>
-
-                        @endif
+                        </div>
 
                     </div>
 
-                    <!-- Botón futuro de carga Excel: solo Dirección -->
+                    <hr>
+
+                    {{-- Lugar de procedencia: solo lectura para todos desde este formulario --}}
+                    <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
+                        Lugar de procedencia
+                    </h3>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label for="origin_city" class="form-label">
+                                Ciudad de origen
+                            </label>
+
+                            <input type="text" id="origin_city"
+                                class="form-control field-readonly"
+                                value="{{ $admission->origin_city ?? '' }}"
+                                readonly>
+
+                            <small class="readonly-note">
+                                Información proveniente de Admitidos.xlsx.
+                            </small>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label for="origin_department" class="form-label">
+                                Departamento de origen
+                            </label>
+
+                            <input type="text" id="origin_department"
+                                class="form-control field-readonly"
+                                value="{{ $admission->origin_department ?? '' }}"
+                                readonly>
+
+                            <small class="readonly-note">
+                                Información proveniente de Admitidos.xlsx.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    {{-- Información psicosocial: solo Dirección --}}
                     @if ($esDireccion)
 
-                        <div class="d-flex justify-content-end mt-4 mb-3">
-
-                            <button type="button"
-                                class="btn text-white"
-                                style="background-color: #781d2b;"
-                                disabled
-                                title="Funcionalidad pendiente de implementación">
-
-                                <i class="fa fa-file-excel-o me-2"></i>
-                                Cargar archivo Admitidos.xlsx
-
-                            </button>
-
-                        </div>
-
-                        <div class="alert alert-info">
-
-                            <i class="fa fa-info-circle me-2"></i>
-
-                            Próximamente, Dirección podrá cargar el archivo
-                            <strong>Admitidos.xlsx</strong> para registrar o actualizar
-                            automáticamente el puntaje de admisión, el puesto y el
-                            lugar de procedencia de los estudiantes.
-
-                        </div>
-
-                        <hr>
-
-                        <!-- Lugar de procedencia -->
                         <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
-                            Lugar de procedencia
-                        </h3>
-
-                        <div class="row g-3">
-
-                            <div class="col-md-6">
-
-                                <label for="origin_city" class="form-label">
-                                    Ciudad de origen
-                                </label>
-
-                                <input type="text"
-                                    id="origin_city"
-                                    class="form-control"
-                                    value="{{ $admission->origin_city }}"
-                                    readonly>
-
-                            </div>
-
-                            <div class="col-md-6">
-
-                                <label for="origin_department" class="form-label">
-                                    Departamento de origen
-                                </label>
-
-                                <input type="text"
-                                    id="origin_department"
-                                    class="form-control"
-                                    value="{{ $admission->origin_department }}"
-                                    readonly>
-
-                            </div>
-
-                        </div>
-
-                        <hr>
-
-                        <!-- Información institucional complementaria -->
-                        <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
-                            Información complementaria institucional
+                            Información institucional y psicosocial
                         </h3>
 
                         <div class="row g-3">
@@ -333,31 +315,63 @@
 
                         </div>
 
+                        <hr>
+
+                    @else
+
+                        {{-- El estudiante puede consultar estos datos, pero no editarlos --}}
+                        <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
+                            Información institucional y psicosocial
+                        </h3>
+
+                        <div class="row g-3">
+
+                            <div class="col-12">
+                                <label class="form-label">Resultados OSO</label>
+                                <textarea class="form-control field-readonly" rows="3"
+                                    readonly>{{ $admission->oso_results }}</textarea>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Resultados de salud mental</label>
+                                <textarea class="form-control field-readonly" rows="3"
+                                    readonly>{{ $admission->mental_health }}</textarea>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Resultados de salud física</label>
+                                <textarea class="form-control field-readonly" rows="3"
+                                    readonly>{{ $admission->physical_health }}</textarea>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
                     @endif
 
-                    <hr>
-
-                    <!-- Información personal y complementaria -->
+                    {{-- Información personal y complementaria --}}
                     <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
                         Información personal y complementaria
                     </h3>
 
                     <div class="row g-3">
 
-                        <!-- Discapacidad -->
+                        {{-- Discapacidad: solo Dirección --}}
                         <div class="col-md-6">
 
                             <label for="disability" class="form-label">
                                 Discapacidad
                             </label>
 
-                            <select name="disability" id="disability"
-                                class="form-select @error('disability') is-invalid @enderror">
+                            @if ($esDireccion)
 
-                                <option value="">Seleccione una opción</option>
+                                <select name="disability" id="disability"
+                                    class="form-select @error('disability') is-invalid @enderror">
 
-                                @php
-                                    $disabilities = [
+                                    <option value="">Seleccione una opción</option>
+
+                                    @foreach ([
                                         'Física',
                                         'Visual',
                                         'Auditiva',
@@ -366,29 +380,37 @@
                                         'Sordoceguera',
                                         'Múltiple',
                                         'No aplica'
-                                    ];
-                                @endphp
+                                    ] as $disability)
 
-                                @foreach ($disabilities as $disability)
+                                        <option value="{{ $disability }}"
+                                            {{ old('disability', $admission->disability) == $disability ? 'selected' : '' }}>
+                                            {{ $disability }}
+                                        </option>
 
-                                    <option value="{{ $disability }}"
-                                        {{ old('disability', $admission->disability) == $disability ? 'selected' : '' }}>
+                                    @endforeach
 
-                                        {{ $disability }}
+                                </select>
 
-                                    </option>
+                                @error('disability')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
 
-                                @endforeach
+                            @else
 
-                            </select>
+                                <input type="text"
+                                    class="form-control field-readonly"
+                                    value="{{ $admission->disability ?? 'No registrado' }}"
+                                    readonly>
 
-                            @error('disability')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                                <small class="readonly-note">
+                                    Información institucional. Solo Dirección puede modificarla.
+                                </small>
+
+                            @endif
 
                         </div>
 
-                        <!-- Patologías -->
+                        {{-- Patologías: estudiante puede modificar --}}
                         <div class="col-md-6">
 
                             <label for="pathologies" class="form-label">
@@ -405,7 +427,7 @@
 
                         </div>
 
-                        <!-- Fecha de registro -->
+                        {{-- Fecha de registro: estudiante puede modificar --}}
                         <div class="col-md-6">
 
                             <label for="pathologies_registration_date" class="form-label">
@@ -425,7 +447,7 @@
 
                         </div>
 
-                        <!-- Hobby formal -->
+                        {{-- Hobby: estudiante puede modificar --}}
                         <div class="col-md-6">
 
                             <label for="formal_hobby" class="form-label">
@@ -446,7 +468,7 @@
 
                     <hr>
 
-                    <!-- Saber PRO -->
+                    {{-- Saber PRO --}}
                     <h3 class="h5 fw-bold mb-3" style="color: #781d2b;">
                         Pruebas Saber PRO
                     </h3>
@@ -492,7 +514,6 @@
 
                     <hr>
 
-                    <!-- Botones -->
                     <div class="form-page-actions">
 
                         <a href="{{ route('admission.index') }}"
@@ -500,10 +521,9 @@
                             Cancelar
                         </a>
 
-                        <button type="submit" class="form-page-action form-page-action--submit">
-
+                        <button type="submit"
+                            class="form-page-action form-page-action--submit">
                             Guardar cambios
-
                         </button>
 
                     </div>
