@@ -89,4 +89,7 @@ Route::get('/estadisticas-solicitudes', [RequestStatisticsController::class, 'in
     Route::get('/estudiante/{id}/reporte/excel', [StudentReportController::class, 'excel'])
         ->name('student.report.excel');
 
+        Route::post('/students/import', [StudentController::class, 'import'])
+    ->name('students.import');
+
 });

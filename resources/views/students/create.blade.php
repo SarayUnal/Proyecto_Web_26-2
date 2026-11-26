@@ -37,7 +37,66 @@
             </p>
 
         </div>
+        {{-- IMPORTAR VARIOS ESTUDIANTES DESDE EXCEL --}}
+        @if(auth()->user()->role->nombre === 'Dirección')
 
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header text-white"
+                     style="background-color: #781d2b;">
+                    <h2 class="h5 fw-bold mb-0">
+                        <i class="fas fa-file-excel me-2"></i>
+                        Registro masivo de estudiantes
+                    </h2>
+                </div>
+
+                <div class="card-body">
+
+                    <p class="text-secondary">
+                        Seleccione un archivo Excel para registrar varios estudiantes
+                        al mismo tiempo.
+                    </p>
+
+                    <form action="{{ route('students.import') }}"
+                          method="POST"
+                          enctype="multipart/form-data">
+
+                        @csrf
+
+                        <div class="mb-3">
+                            <label for="archivo" class="form-label fw-semibold">
+                                Archivo Excel:
+                            </label>
+
+                            <input type="file"
+                                   name="archivo"
+                                   id="archivo"
+                                   class="form-control"
+                                   accept=".xlsx,.xls"
+                                   required>
+
+                            @error('archivo')
+                                <div class="text-danger small mt-2">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+
+                        <button type="submit"
+                                class="btn text-white"
+                                style="background-color: #50121c;">
+
+                            <i class="fas fa-upload me-2"></i>
+                            Subir Excel y registrar estudiantes
+
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        @endif
         <div class="card shadow-sm">
 
             <div class="card-header text-white" style="background-color: #50121c;">

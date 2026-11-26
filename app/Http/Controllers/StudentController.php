@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use App\Models\Request as StudentRequest;
 use Illuminate\Support\Facades\Http;
+use App\Imports\StudentImport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class StudentController extends Controller
 {
@@ -636,5 +638,28 @@ public function summary($id)
 
     abort(403, 'No tiene permiso para consultar este perfil estudiantil.');
 }
+// =====================================================
+// IMPORTAR ESTUDIANTES DESDE EXCEL
+// =====================================================
 
+public function import(Request $request)
+{
+    if (!$this->esDireccion()) {
+        abort(403, 'No tiene permiso para importar estudiantes.');
+    }
+
+    $request->validate([
+        'archivo' => 'required|file|mimes:xlsx,xls|max:5120',
+    ], [
+        'archivo.required' => 'Debe seleccionar un archivo Excel.',
+        'archivo.file' => 'El archivo seleccionado no es válido.',
+        'archivo.mimes' => 'El archivo debe ser Excel (.xlsx o .xls).',
+        'archivo.max' => 'El archivo no puede superar los 5 MB.',
+    ]);
+
+    Excel::import(new StudentImport, $request->file('archivo'));
+
+    return redirect()->route('students.index')
+        ->with('success', 'Los estudiantes del archivo Excel se importaron correctamente.');
+}
 }

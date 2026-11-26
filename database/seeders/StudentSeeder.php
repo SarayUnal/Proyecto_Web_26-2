@@ -50,5 +50,41 @@ class StudentSeeder extends Seeder
                 'created_at' => now(),
             ]
         );
+        // Crear o actualizar el usuario de Luis
+$usuarioLuis = User::firstOrNew([
+    'login' => 'lcrist'
+]);
+
+$usuarioLuis->id_rol = $rol->id;
+$usuarioLuis->email = 'lcrist@unal.edu.co';
+$usuarioLuis->password = Hash::make('35296169814');
+$usuarioLuis->save();
+
+// Crear o actualizar el perfil de Luis
+DB::table('students')->updateOrInsert(
+    ['id_usuario' => $usuarioLuis->id],
+    [
+        'documento' => '35296169814',
+        'nombre' => 'Luis',
+        'primer_apellido' => 'Herman',
+        'segundo_apellido' => 'Crist',
+
+        // Datos personales de ejemplo
+        'fecha_nacimiento' => '2002-03-23',
+        'sexo' => 'Masculino',
+        'genero' => 'Hombre',
+        'acceso' => 'Examen de Admisión',
+        'subacceso' => 'Regular',
+        'estrato' => 3,
+        'PBM' => 0,
+        'matriculas' => 11,
+        'tipo_colegio' => 'OFI',
+        'ano_terminacion_colegio' => 2020,
+        'estado' => 'Activo',
+
+        'updated_at' => now(),
+        'created_at' => now(),
+    ]
+);
     }
 }
