@@ -11,6 +11,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use App\Models\Request as StudentRequest;
+use Illuminate\Support\Facades\Http;
 
 class StudentController extends Controller
 {

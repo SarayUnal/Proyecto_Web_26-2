@@ -5,45 +5,77 @@ namespace App\Http\Controllers;
 use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class AcademicHistoryController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $rol = auth()->user()->role->nombre ?? '';
 
-        // Dirección puede consultar todos los estudiantes.
+        // Obtener el año seleccionado.
+        $request->validate([
+            'anio' => 'nullable|integer|min:2022|max:' . now()->year
+        ]);
+
+        $anio = (int) $request->query('anio', now()->year);
+
+        $anios = range(2022, now()->year);
+
+        // Consultar siempre los dos semestres del año seleccionado.
+        $periodos = [
+            $anio . '_1',
+            $anio . '_2'
+        ];
+
+        // Definir los documentos que puede consultar cada rol.
+        $documentosPermitidos = null;
+
         if ($rol === 'Dirección') {
 
-            $students = Student::with('user')->get();
+            // Dirección puede consultar todos los estudiantes.
+            $documentosPermitidos = null;
 
-        }
+        } elseif ($rol === 'Estudiante') {
 
-        // Estudiante solamente puede consultar su propia información.
-        elseif ($rol === 'Estudiante') {
+            // Buscar el estudiante asociado al usuario autenticado.
+            $estudiante = Student::where(
+                'id_usuario',
+                auth()->id()
+            )->firstOrFail();
 
-            $students = Student::with('user')
-                ->where('id_usuario', auth()->id())
-                ->get();
+            // El estudiante solamente puede consultar su documento.
+            $documentosPermitidos = [
+                (string) $estudiante->documento
+            ];
 
-        }
+        } elseif ($rol === 'Profesor') {
 
-        // Profesor solamente puede consultar estudiantes dirigidos o codirigidos.
-        elseif ($rol === 'Profesor') {
-
-            $profesor = Teacher::where('id_usuario', auth()->id())->first();
+            // Buscar el profesor asociado al usuario autenticado.
+            $profesor = Teacher::where(
+                'id_usuario',
+                auth()->id()
+            )->first();
 
             if ($profesor) {
 
-                $students = Student::with('user')
-                    ->whereHas('thesis', function ($consulta) use ($profesor) {
+                // Obtener estudiantes dirigidos o codirigidos por el profesor.
+                $documentosPermitidos = Student::whereHas(
+                    'thesis',
+                    function ($consulta) use ($profesor) {
+
                         $consulta->where('director_id', $profesor->id)
                             ->orWhere('co_director_id', $profesor->id);
-                    })
-                    ->get();
+
+                    }
+                )->pluck('documento')
+                    ->map(fn ($documento) => (string) $documento)
+                    ->toArray();
 
             } else {
-                $students = collect();
+
+                $documentosPermitidos = [];
+
             }
 
         } else {
@@ -52,6 +84,59 @@ class AcademicHistoryController extends Controller
 
         }
 
-        return view('academic_history', compact('students'));
+
+        // Consultar la API y reunir los registros.
+        $historial = [];
+
+        foreach ($periodos as $periodo) {
+
+            try {
+
+                $response = Http::timeout(20)->get(
+                    'https://gaia.manizales.unal.edu.co/api_web/api/historia_academica/' . $periodo
+                );
+
+                // Si el periodo no responde, continuar con el siguiente.
+                if (!$response->successful()) {
+                    continue;
+                }
+
+                $registros = $response->json('data', []);
+
+                foreach ($registros as $registro) {
+
+                    $documento = (string) ($registro['DOCUMENTO'] ?? '');
+
+                    // Filtrar según los permisos del rol.
+                    if (
+                        $documentosPermitidos !== null &&
+                        !in_array($documento, $documentosPermitidos, true)
+                    ) {
+                        continue;
+                    }
+
+                    // Guardar el periodo consultado.
+                    $registro['PERIODO_CONSULTADO'] = str_replace('_', '-', $periodo);
+
+                    $historial[] = $registro;
+                }
+
+            } catch (\Exception $e) {
+
+                // Si ocurre un error, continuar con el siguiente semestre.
+                continue;
+
+            }
+
+        }
+
+
+        // Enviar los resultados a la vista.
+        return view('academic_history', compact(
+            'historial',
+            'rol',
+            'anio',
+            'anios'
+        ));
     }
 }

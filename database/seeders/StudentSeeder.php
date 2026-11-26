@@ -14,22 +14,26 @@ class StudentSeeder extends Seeder
     {
         $rol = Role::where('nombre', 'Estudiante')->firstOrFail();
 
+        // Crear o actualizar el usuario
         $usuario = User::firstOrNew([
-            'login' => 'estudiante'
+            'login' => 'amalia'
         ]);
 
         $usuario->id_rol = $rol->id;
-        $usuario->email = 'estudiante@sige.com';
+        $usuario->email = 'amalia@sige.com';
         $usuario->password = Hash::make('Sige12345');
         $usuario->save();
 
+        // Crear o actualizar el perfil del estudiante
         DB::table('students')->updateOrInsert(
             ['id_usuario' => $usuario->id],
             [
-                'documento' => '1000000001',
-                'nombre' => 'Laura',
-                'primer_apellido' => 'Martínez',
-                'segundo_apellido' => 'López',
+                'documento' => '83192944485',
+                'nombre' => 'Amalia',
+                'primer_apellido' => 'Torphy',
+                'segundo_apellido' => 'Dooley',
+
+                // Datos personales de ejemplo
                 'fecha_nacimiento' => '2003-05-15',
                 'sexo' => 'Femenino',
                 'genero' => 'Mujer',
@@ -37,10 +41,11 @@ class StudentSeeder extends Seeder
                 'subacceso' => 'No aplica',
                 'estrato' => 3,
                 'PBM' => 45.50,
-                'matriculas' => 5,
+                'matriculas' => 11,
                 'tipo_colegio' => 'OFI',
                 'ano_terminacion_colegio' => 2020,
                 'estado' => 'Activo',
+
                 'updated_at' => now(),
                 'created_at' => now(),
             ]
