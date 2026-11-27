@@ -6,8 +6,6 @@ SIGE (Sistema Integral de Gestión Estudiantil) es una aplicación web desarroll
 
 El sistema busca solucionar los problemas relacionados con la dispersión de información en diferentes documentos, archivos y plataformas institucionales, permitiendo consultar, registrar, actualizar y gestionar la información desde un único entorno.
 
-La aplicación permite administrar estudiantes, usuarios, docentes, solicitudes, tutorías, proyectos de grado, prácticas, interacciones interdisciplinarias e información académica.
-
 ## 2. Problemática
 
 La información de los estudiantes se encuentra distribuida en diferentes sistemas institucionales, archivos de Excel, documentos y registros administrativos.
@@ -18,7 +16,7 @@ SIGE propone una solución centralizada que permite organizar la información, c
 
 ## 3. Objetivo general
 
-Desarrollar una aplicación web que permita centralizar, administrar y consultar la información académica y administrativa de los estudiantes, facilitando los procesos institucionales mediante módulos de gestión, importación de datos, consultas externas y generación de reportes.
+Desarrollar una aplicación web que permita centralizar, administrar y consultar la información académica y administrativa de los estudiantes, facilitando los procesos institucionales mediante funcionalidades de gestión, importación de datos, consultas externas y generación de reportes.
 
 ## 4. Tecnologías utilizadas
 
@@ -30,190 +28,306 @@ Desarrollar una aplicación web que permita centralizar, administrar y consultar
 | HTML5 | Estructura de las vistas. |
 | CSS3 | Estilos de la aplicación. |
 | Bootstrap 5 | Diseño y componentes visuales. |
-| JavaScript | Interactividad de las interfaces. |
+| JavaScript | Interactividad y validaciones del cliente. |
+| Blade | Motor de plantillas de Laravel. |
 | Composer | Gestión de dependencias de PHP. |
 | Node.js y NPM | Gestión de dependencias del frontend. |
 | Laravel UI | Autenticación de usuarios. |
 | Laravel Excel | Importación y exportación de archivos Excel. |
 | DomPDF | Generación de documentos PDF. |
 | Laravel HTTP Client | Comunicación con servicios externos. |
-| Git y GitHub | Control de versiones y trabajo colaborativo. |
+| Git y GitHub | Control de versiones. |
 
-## 5. Requisitos para ejecutar el proyecto
+## 5. Requisitos del entorno
 
-Antes de instalar el sistema, es necesario contar con:
+Antes de instalar y ejecutar SIGE, es necesario contar con:
 
 - PHP 8.1 o superior.
 - Composer.
+- MySQL 8.0 o compatible.
 - Node.js y NPM.
-- MySQL.
-- Un servidor local como XAMPP.
 - Git.
+- Servidor local como XAMPP.
 - Visual Studio Code o cualquier editor de código.
 
-## 6. Instalación del proyecto
+### Extensiones de PHP
+
+Se recomienda tener habilitadas las siguientes extensiones:
+
+- OpenSSL.
+- PDO.
+- PDO MySQL.
+- Mbstring.
+- Tokenizer.
+- XML.
+- Ctype.
+- JSON.
+- BCMath.
+- Fileinfo.
+- GD.
+- ZIP.
+
+Para verificar las versiones instaladas:
+
+```bash
+php -v
+composer -V
+node -v
+npm -v
+```
+
+## 6. Instalación y configuración del proyecto
 
 ### 6.1. Clonar el repositorio
 
-Abrir una terminal y ejecutar:
+```bash
+git clone https://github.com/SarayUnal/Proyecto_Web_26-2.git
+```
 
-    git clone https://github.com/SarayUnal/Proyecto_Web_26-2.git
+Ingresar a la carpeta:
 
-Ingresar a la carpeta del proyecto:
-
-    cd Proyecto_Web_26-2
+```bash
+cd Proyecto_Web_26-2
+```
 
 ### 6.2. Instalar dependencias de PHP
 
-    composer install
+```bash
+composer install
+```
 
 ### 6.3. Instalar dependencias de JavaScript
 
-    npm install
+```bash
+npm install
+```
 
 ### 6.4. Configurar el archivo de entorno
 
+Crear el archivo `.env` a partir del archivo de ejemplo.
+
 En Windows:
 
-    copy .env.example .env
+```bash
+copy .env.example .env
+```
 
 En Linux o macOS:
 
-    cp .env.example .env
+```bash
+cp .env.example .env
+```
 
-### 6.5. Configurar la base de datos
+### 6.5. Crear y configurar la base de datos
 
-Crear una base de datos en MySQL. Por ejemplo:
+Iniciar MySQL y crear una base de datos llamada `SIGE`:
 
-    CREATE DATABASE Proyecto_Web;
+```sql
+CREATE DATABASE SIGE;
+```
 
-Abrir el archivo `.env` y configurar los datos de conexión:
+Configurar los datos de conexión en el archivo `.env`:
 
-    DB_CONNECTION=mysql
-    DB_HOST=127.0.0.1
-    DB_PORT=3306
-    DB_DATABASE=Proyecto_Web
-    DB_USERNAME=root
-    DB_PASSWORD=
+```env
+APP_NAME=SIGE
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=SIGE
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
 Los valores de usuario y contraseña deben coincidir con la configuración local de MySQL.
 
 ### 6.6. Generar la clave de aplicación
 
-    php artisan key:generate
+```bash
+php artisan key:generate
+```
 
 ### 6.7. Ejecutar las migraciones
 
-    php artisan migrate
+```bash
+php artisan migrate
+```
+
+Este comando crea las tablas necesarias para el funcionamiento del sistema.
 
 ### 6.8. Ejecutar los seeders
 
-    php artisan db:seed
+```bash
+php artisan db:seed
+```
 
-Los seeders permiten registrar información inicial necesaria para el funcionamiento del sistema, como roles y usuarios de prueba.
+Los seeders registran los datos iniciales necesarios para el funcionamiento del sistema, incluyendo roles, usuarios y perfiles de prueba.
 
-Entre los seeders del proyecto se encuentran:
+Si se necesita reconstruir completamente la base de datos:
 
-- RoleSeeder
-- UserSeeder
-- DirectionSeeder
-- TeacherSeeder
-- StudentSeeder
+```bash
+php artisan migrate:fresh --seed
+```
 
-Si se necesita reconstruir completamente la base de datos desde cero, se puede ejecutar:
+**Importante:** este último comando elimina los registros existentes antes de volver a crear las tablas y ejecutar los seeders. Utilizarlo únicamente cuando se desee realizar una instalación desde cero.
 
-    php artisan migrate:fresh --seed
+### 6.9. Configurar el almacenamiento
 
-**Importante:** Este último comando elimina todas las tablas y los registros existentes antes de volver a crearlos. No debe ejecutarse si se desea conservar información.
+```bash
+php artisan storage:link
+```
 
-### 6.9. Compilar los recursos del frontend
+Este comando crea el enlace simbólico necesario para acceder a los archivos almacenados en el disco público de Laravel.
 
-Para compilar los archivos CSS y JavaScript:
+### 6.10. Compilar los recursos del frontend
 
-    npm run build
+```bash
+npm run build
+```
 
 Durante el desarrollo también se puede utilizar:
 
-    npm run dev
+```bash
+npm run dev
+```
 
-### 6.10. Ejecutar el servidor
+### 6.11. Limpiar las cachés
 
-    php artisan serve
+```bash
+php artisan optimize:clear
+```
+
+### 6.12. Ejecutar el servidor
+
+```bash
+php artisan serve
+```
 
 Abrir el navegador en:
 
-    http://127.0.0.1:8000
+http://127.0.0.1:8000
 
-## 7. Usuarios de prueba
+## 7. Usuarios y credenciales de prueba
 
-El sistema cuenta con usuarios de prueba para ingresar con diferentes roles y comprobar las restricciones de acceso.
+El sistema dispone de usuarios iniciales creados mediante los seeders para comprobar el funcionamiento de la autenticación y los permisos según el rol.
 
-| Rol | Usuario | Contraseña |
+| Rol | Usuario (login) | Contraseña |
 |---|---|---|
 | Dirección | direccion | Sige12345 |
 | Profesor | profesor | Sige12345 |
-| Estudiante | amalia | Sige12345 |
-| Estudiante | lcrist | 35296169814 |
+| Estudiante | neichmann | 39412482774 |
+| Estudiante | lkeeling | 79203490247 |
 
-**Importante:** El campo de acceso utilizado por el sistema es `login`.
+**Consideraciones:**
 
-Las credenciales anteriores corresponden a los datos de prueba definidos para el proyecto. Si se modifican los seeders, las credenciales pueden cambiar.
+- El campo utilizado para iniciar sesión es `login`.
+- Las contraseñas de los estudiantes corresponden a los documentos configurados en los seeders.
+- Las credenciales son exclusivamente para el entorno de demostración.
+- Se recomienda cambiar las contraseñas en cualquier entorno diferente al de pruebas.
 
-## 8. Roles del sistema
+## 8. Roles y control de acceso
+
+SIGE implementa autenticación y control de acceso mediante tres roles principales.
 
 ### Dirección
 
-Tiene permisos administrativos y puede consultar información general de los estudiantes, gestionar diferentes módulos y acceder a funcionalidades de seguimiento y reportes.
+Cuenta con permisos administrativos para consultar y gestionar la información general de los estudiantes y realizar operaciones administrativas autorizadas.
 
 ### Profesor
 
-Puede acceder a las funcionalidades relacionadas con su labor académica y consultar la información de los estudiantes que tiene asignados, de acuerdo con los permisos establecidos.
+Cuenta con permisos para consultar información relacionada con sus responsabilidades académicas y los estudiantes asociados a sus asignaciones.
 
 ### Estudiante
 
-Puede consultar su propia información y acceder a las funcionalidades habilitadas para su perfil.
+Cuenta con permisos para consultar y gestionar su propia información, así como acceder a los datos y reportes habilitados para su perfil.
 
-El sistema utiliza autenticación y validación de roles para evitar que un usuario acceda a funcionalidades que no le corresponden.
+### Seguridad
 
+El sistema utiliza autenticación, middleware y validaciones en los controladores para controlar el acceso a las funcionalidades.
+
+Las restricciones se aplican tanto a las opciones disponibles en las interfaces como a las rutas y operaciones del backend.
+
+Cuando un usuario intenta acceder a una funcionalidad para la cual no tiene autorización, el sistema impide el acceso.
 
 ## 9. Importación de archivos Excel
 
-El sistema cuenta con funcionalidades para importar información desde archivos Excel, facilitando el registro y la actualización de los datos de los estudiantes.
+SIGE integra dos fuentes externas de información mediante archivos Excel:
 
-Se contemplan dos archivos principales:
+- `EstudiantesActivos.xlsx`.
+- `Admitidos.xlsx`.
 
-### EstudiantesActivos.xlsx
+El proceso de importación permite incorporar y actualizar información institucional.
 
-Contiene información de los estudiantes activos.
+### Estudiantes activos
 
-El proceso de importación permite buscar los registros mediante el documento de identidad y crear o actualizar la información correspondiente.
+El archivo `EstudiantesActivos.xlsx` contiene información de los estudiantes activos.
 
-### Admitidos.xlsx
+El proceso permite:
 
-Contiene información de los estudiantes admitidos.
+1. Seleccionar y cargar el archivo.
+2. Verificar su estructura y las columnas requeridas.
+3. Validar los datos recibidos.
+4. Identificar estudiantes mediante su documento de identidad.
+5. Crear registros cuando el estudiante no existe.
+6. Actualizar información cuando el estudiante ya está registrado.
+7. Identificar registros que no pueden procesarse.
+8. Presentar un resumen del resultado de la importación.
 
-La importación permite registrar y actualizar los perfiles de admisión, evitando la creación de registros duplicados mediante la identificación del documento.
+### Admitidos
 
-Estas funcionalidades permiten reducir el registro manual de información y facilitar la incorporación de datos al sistema.
+El archivo `Admitidos.xlsx` contiene información relacionada con los estudiantes admitidos.
+
+El proceso permite:
+
+1. Seleccionar y cargar el archivo.
+2. Verificar la existencia de la hoja correspondiente.
+3. Identificar los registros mediante el documento del estudiante.
+4. Validar la información recibida.
+5. Registrar o actualizar los perfiles de admisión.
+6. Evitar la creación de registros duplicados.
+7. Identificar los registros que presentan errores.
+8. Presentar un resumen del proceso.
+
+### Consideraciones
+
+Las importaciones están destinadas a los usuarios autorizados.
+
+Los archivos deben conservar la estructura esperada por el sistema para permitir su procesamiento.
+
+Se recomienda utilizar copias de los archivos institucionales para realizar pruebas y evitar modificaciones sobre las fuentes originales.
 
 ## 10. Integración con la API de historia académica
 
 SIGE cuenta con una integración con un servicio externo institucional para consultar la historia académica de los estudiantes.
 
-Endpoint utilizado:
+**Endpoint utilizado:**
 
-    https://gaia.manizales.unal.edu.co/api_web/api/historia_academica/
+```text
+https://gaia.manizales.unal.edu.co/api_web/api/historia_academica/{periodo}
+```
 
-La integración utiliza el cliente HTTP de Laravel para realizar las solicitudes al servicio externo.
+El parámetro `{periodo}` corresponde al periodo académico que se desea consultar.
+
+Ejemplo:
+
+```text
+https://gaia.manizales.unal.edu.co/api_web/api/historia_academica/2025_1
+```
 
 ### Funcionamiento
 
-1. El usuario ingresa al módulo de historia académica.
-2. El sistema identifica el rol del usuario.
-3. Se determina qué información puede consultar.
-4. Se selecciona el año académico que se desea consultar.
+1. El usuario ingresa al apartado de historia académica.
+2. El sistema identifica al usuario autenticado y su rol.
+3. Se determinan los estudiantes cuya información está autorizado a consultar.
+4. Se selecciona el año académico.
 5. El sistema realiza las solicitudes correspondientes a los periodos académicos.
-6. La información recibida se presenta en la interfaz.
+6. La API devuelve la información disponible.
+7. El sistema interpreta los registros y los relaciona mediante el documento del estudiante.
+8. La información se presenta en la interfaz.
 
 Para cada año se consultan los dos periodos:
 
@@ -222,109 +336,160 @@ Para cada año se consultan los dos periodos:
 
 La comunicación con el servicio externo cuenta con un tiempo de espera de 20 segundos.
 
-La historia académica se consulta desde el servicio institucional, por lo que no corresponde a información que el sistema deba modificar directamente.
+### Consideraciones
+
+La historia académica corresponde a información proveniente de una fuente externa institucional.
+
+Por esta razón, los datos obtenidos mediante la API son de consulta y no deben modificarse manualmente desde los formularios de SIGE.
+
+La disponibilidad de la información depende del funcionamiento del servicio externo.
 
 ## 11. Validaciones y seguridad
 
-El sistema implementa diferentes mecanismos para proteger la información y controlar el acceso a las funcionalidades.
+El sistema implementa mecanismos para proteger la información y garantizar la integridad de los registros.
 
 Entre ellos se encuentran:
 
 - Autenticación de usuarios.
 - Control de acceso según el rol.
-- Validaciones en los formularios.
-- Restricciones de acceso desde los controladores.
-- Protección de las rutas.
-- Validación de los datos recibidos.
-- Control de acceso a la información de los estudiantes.
-- Restricción de funcionalidades según los permisos del usuario.
+- Protección de rutas mediante middleware.
+- Validaciones del lado del cliente.
+- Validaciones del lado del servidor.
+- Comprobación de campos obligatorios.
+- Validación de formatos y tipos de datos.
+- Validación de longitudes y rangos.
+- Validación de registros existentes.
+- Comprobación de relaciones entre registros.
+- Restricciones de acceso a la información de los estudiantes.
+- Restricción de operaciones según los permisos del usuario.
 
 Las validaciones del backend se realizan mediante las herramientas proporcionadas por Laravel, especialmente `$request->validate()`.
 
+Esto permite verificar nuevamente los datos recibidos antes de almacenarlos en la base de datos.
+
 ## 12. Reportes y exportaciones
 
-El sistema permite generar reportes para facilitar la consulta y el análisis de la información.
+SIGE permite generar reportes para facilitar la consulta, consolidación y análisis de la información de los estudiantes.
 
 ### Reportes PDF
 
-Se utiliza DomPDF para generar documentos PDF con información del sistema.
+Se utiliza DomPDF para generar documentos PDF con información organizada del perfil integral del estudiante.
 
 ### Reportes Excel
 
 Se utiliza Laravel Excel para exportar información en hojas de cálculo.
 
-Estas funcionalidades permiten obtener información organizada para su revisión y utilización en procesos administrativos.
+Los reportes permiten consultar y descargar información de acuerdo con los permisos del usuario.
 
-## 13. Gráficos estadísticos
+## 13. Gráficas estadísticas
 
-SIGE incorpora gráficos para representar información de los módulos y facilitar su interpretación.
+SIGE incorpora gráficas para representar información y facilitar su interpretación.
 
 Entre los datos que se pueden visualizar se encuentran:
 
-- Información de solicitudes.
-- Interacciones interdisciplinarias.
+- Solicitudes más frecuentes.
+- Participación en actividades interdisciplinares.
 
-Los gráficos permiten observar los registros de manera visual y apoyar el análisis de la información.
+Las gráficas permiten observar los registros de manera visual y apoyar el análisis de la información.
 
+Las estadísticas administrativas están disponibles para el rol Dirección, de acuerdo con los permisos establecidos.
 
-## 14. Control de versiones y trabajo colaborativo
+## 14. Estructura general del proyecto
+
+El proyecto utiliza la estructura convencional de Laravel.
+
+| Directorio | Descripción |
+|---|---|
+| `app/Models` | Modelos y relaciones de la base de datos. |
+| `app/Http/Controllers` | Controladores y lógica del sistema. |
+| `app/Imports` | Clases utilizadas para importar archivos Excel. |
+| `app/Exports` | Clases utilizadas para exportar información. |
+| `database/migrations` | Migraciones para crear las tablas. |
+| `database/seeders` | Datos iniciales y usuarios de prueba. |
+| `resources/views` | Vistas Blade. |
+| `resources/css` | Hojas de estilos. |
+| `resources/js` | Archivos JavaScript. |
+| `routes` | Definición de las rutas. |
+| `public` | Recursos públicos del sistema. |
+| `storage` | Almacenamiento de archivos y registros de Laravel. |
+
+## 15. Control de versiones y trabajo colaborativo
 
 El proyecto utiliza Git y GitHub para administrar el código fuente y llevar un registro de los cambios realizados durante el desarrollo.
 
-Repositorio:
+**Repositorio:**
 
 https://github.com/SarayUnal/Proyecto_Web_26-2.git
 
-Se recomienda trabajar mediante ramas para organizar las funcionalidades y posteriormente integrar los cambios en la rama principal `main`.
+La rama principal de entrega es `main`, donde se integra la versión final del aplicativo.
 
-Ejemplo de creación de una rama:
+Se utilizan ramas para organizar el desarrollo de funcionalidades y facilitar la integración de los cambios.
 
-    git checkout -b feature/nombre-funcionalidad
+### Crear una rama
 
-Agregar los cambios:
+```bash
+git checkout -b feature/nombre-funcionalidad
+```
 
-    git add .
+### Agregar los cambios
 
-Crear un commit:
+```bash
+git add .
+```
 
-    git commit -m "Descripción de los cambios realizados"
+### Crear un commit
 
-Enviar la rama al repositorio:
+```bash
+git commit -m "Descripción de los cambios realizados"
+```
 
-    git push origin feature/nombre-funcionalidad
+### Enviar la rama al repositorio
 
-Después de verificar los cambios, se pueden integrar mediante un Pull Request hacia la rama `main`.
+```bash
+git push origin feature/nombre-funcionalidad
+```
 
-## 15. Documentación del proyecto
+Después de verificar los cambios, se pueden integrar mediante un Pull Request hacia la rama principal `main`.
 
-La documentación correspondiente al análisis y diseño del sistema se encuentra disponible en el siguiente enlace:
+## 16. Documentación del proyecto
+
+La documentación correspondiente al análisis y diseño del sistema se encuentra disponible en:
 
 https://docs.google.com/document/d/18CLIVYCKNhGIRpuL8TcQ9ZWgh3UGAt141fTWvTAbj58/edit?usp=sharing
 
-## 16. Orden recomendado para ejecutar el proyecto
+En este documento se presenta la problemática, los objetivos, los requisitos funcionales y no funcionales, los roles, el modelo de datos, la navegación y el diseño de las interfaces de SIGE.
 
-Para evitar problemas durante la instalación, se recomienda seguir este orden:
+## 17. Ejecución del proyecto
 
-1. Clonar el repositorio.
-2. Ingresar a la carpeta del proyecto.
-3. Ejecutar `composer install`.
-4. Ejecutar `npm install`.
-5. Crear el archivo `.env`.
-6. Configurar la conexión con MySQL.
-7. Ejecutar `php artisan key:generate`.
-8. Ejecutar `php artisan migrate`.
-9. Ejecutar `php artisan db:seed`.
-10. Ejecutar `npm run build`.
-11. Iniciar el servidor con `php artisan serve`.
-12. Ingresar desde el navegador a `http://127.0.0.1:8000`.
+Una vez completada la instalación, se puede ejecutar la aplicación siguiendo estos pasos:
 
-## 17. Estado del proyecto
+1. Iniciar el servicio MySQL.
+2. Abrir una terminal en la carpeta del proyecto.
+3. Ejecutar:
 
-SIGE integra funcionalidades para la gestión de información estudiantil y procesos académicos y administrativos.
+```bash
+php artisan serve
+```
 
-La aplicación cuenta con módulos de administración, autenticación, control de roles, importación de información desde Excel, consulta de historia académica mediante una API externa, generación de reportes y visualización de gráficos.
+4. Abrir el navegador en:
 
-El desarrollo busca ofrecer una herramienta centralizada que facilite la administración de la información y permita mejorar los procesos de consulta y seguimiento de los estudiantes.
+```text
+http://127.0.0.1:8000
+```
+
+5. Iniciar sesión con alguna de las credenciales de prueba disponibles.
+
+Para trabajar en modo desarrollo con los recursos del frontend:
+
+```bash
+npm run dev
+```
+
+## 18. Estado del proyecto
+
+SIGE cuenta con autenticación y control de acceso por roles, gestión de información estudiantil, validaciones del lado del cliente y del servidor, importación de datos desde archivos Excel, integración con la API institucional de historia académica, generación de reportes PDF y Excel, y visualización de gráficas estadísticas.
+
+El desarrollo busca ofrecer una herramienta centralizada que facilite la administración de la información y permita mejorar los procesos de consulta, seguimiento y gestión estudiantil.
 
 ---
 
