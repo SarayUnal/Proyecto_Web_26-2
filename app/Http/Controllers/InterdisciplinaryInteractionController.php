@@ -52,96 +52,188 @@ class InterdisciplinaryInteractionController extends Controller
 
 public function index(Request $request)
 {
-    $interactions = InterdisciplinaryInteraction::with('student');
     $rol = $this->rolUsuario();
 
-    $tipoSeleccionado = $request->tipo_seccion;
+    // Obtener los filtros del formulario
+    $documento = trim((string) $request->input('documento', ''));
+    $tipoSeleccionado = $request->input('tipo_seccion');
 
-    // Estadísticas para Dirección
-    $estadisticas = collect();
+    // Categorías permitidas
+    $categoriasPermitidas = [
+        'internships',
+        'research',
+        'sports_culture',
+        'events',
+        'publications',
+        'affiliations'
+    ];
 
-    if ($this->esDireccion()) {
-        $categorias = [
-            'internships' => 'Pasantías y SUMA',
-            'research' => 'Investigación y extensión',
-            'sports_culture' => 'Deporte y cultura',
-            'events' => 'Eventos',
-            'publications' => 'Publicaciones y certificaciones',
-            'affiliations' => 'Vinculaciones',
-        ];
-
-        $conteos = InterdisciplinaryInteraction::selectRaw(
-            'tipo_seccion, COUNT(*) as cantidad'
-        )
-            ->groupBy('tipo_seccion')
-            ->pluck('cantidad', 'tipo_seccion');
-
-        foreach ($categorias as $clave => $nombre) {
-            $estadisticas->push([
-                'nombre' => $nombre,
-                'cantidad' => (int) ($conteos[$clave] ?? 0),
-            ]);
-        }
+    // Validar que la categoría seleccionada sea válida
+    if (!in_array($tipoSeleccionado, $categoriasPermitidas, true)) {
+        $tipoSeleccionado = null;
     }
 
-    // Consulta de interacciones según el rol
-    if ($this->esEstudiante()) {
-        $estudiante = $this->estudianteActual();
+    // Consulta inicial
+    $interactions = InterdisciplinaryInteraction::with('student');
 
-        if (!$estudiante) {
-            abort(403, 'No tienes un registro de estudiante asociado.');
+    // Estadísticas para Dirección
+$estadisticas = collect();
+
+if ($this->esDireccion()) {
+
+    $estadisticas = InterdisciplinaryInteraction::query()
+        ->whereNotNull('tipo_seccion')
+        ->selectRaw('tipo_seccion, COUNT(*) as cantidad')
+        ->groupBy('tipo_seccion')
+        ->get()
+        ->map(function ($registro) {
+
+            $nombres = [
+                'internships' => 'Pasantías / Convenio SUMA',
+                'research' => 'Investigación / Extensión',
+                'sports_culture' => 'Deporte / Cultura',
+                'events' => 'Participación en eventos',
+                'publications' => 'Publicaciones / Certificaciones',
+                'affiliations' => 'Vinculaciones',
+            ];
+
+            return [
+                'nombre' => $nombres[$registro->tipo_seccion] ?? $registro->tipo_seccion,
+                'cantidad' => (int) $registro->cantidad,
+            ];
+        });
+
+}
+    /*
+    |--------------------------------------------------------------------------
+    | ESTUDIANTE
+    |--------------------------------------------------------------------------
+    | El estudiante solamente consulta sus propias interacciones.
+    */
+
+    if ($this->esEstudiante()) {
+
+        $interactions->whereHas('student', function ($query) {
+            $query->where('id_usuario', auth()->id());
+        });
+
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | DIRECCIÓN
+    |--------------------------------------------------------------------------
+    | Puede filtrar por documento, categoría o ambos.
+    */
+
+    elseif ($this->esDireccion()) {
+
+        // Si seleccionó una categoría, aplicar ese filtro
+        if (!empty($tipoSeleccionado)) {
+            $interactions->where('tipo_seccion', $tipoSeleccionado);
         }
 
-        $interactions->where('student_id', $estudiante->id);
+        // Si escribió un documento, buscar las interacciones del estudiante
+        if ($documento !== '') {
+            $interactions->whereHas('student', function ($query) use ($documento) {
+                $query->where('documento', 'LIKE', '%' . $documento . '%');
+            });
+        }
 
-    } elseif ($this->esDireccion()) {
-        if ($tipoSeleccionado) {
-            $interactions->where('tipo_seccion', $tipoSeleccionado);
-        } else {
+        // Si no seleccionó ningún filtro, no mostrar todos los registros
+        if (empty($tipoSeleccionado) && $documento === '') {
             $interactions->whereRaw('1 = 0');
         }
 
-    } elseif ($this->esProfesor()) {
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | PROFESOR
+    |--------------------------------------------------------------------------
+    | Solamente consulta las interacciones asociadas a su nombre.
+    | Puede filtrar por documento, categoría o ambos.
+    */
+
+    elseif ($this->esProfesor()) {
+
         $profesor = $this->profesorActual();
 
         if (!$profesor) {
-            abort(403, 'No tienes un registro de profesor asociado.');
+            abort(403, 'No tienes un perfil de profesor asociado.');
         }
 
         $nombre = $this->nombreProfesor($profesor);
 
-        if ($tipoSeleccionado) {
-            $interactions
-                ->where('tipo_seccion', $tipoSeleccionado)
-                ->where('docente_relacionado', $nombre);
-        } else {
+        // Mantener la restricción de acceso del profesor
+        $interactions->where('docente_relacionado', $nombre);
+
+        // Filtrar por categoría si fue seleccionada
+        if (!empty($tipoSeleccionado)) {
+            $interactions->where('tipo_seccion', $tipoSeleccionado);
+        }
+
+        // Filtrar por documento si fue ingresado
+        if ($documento !== '') {
+            $interactions->whereHas('student', function ($query) use ($documento) {
+                $query->where('documento', 'LIKE', '%' . $documento . '%');
+            });
+        }
+
+        // Si no hay filtros, no mostrar todos los registros
+        if (empty($tipoSeleccionado) && $documento === '') {
             $interactions->whereRaw('1 = 0');
         }
 
-    } else {
-        abort(403);
     }
 
-    $interactions = $interactions->orderBy('fecha_inicio', 'desc')->get();
+    else {
+        abort(403, 'No tienes permisos para consultar estas interacciones.');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | OBTENER RESULTADOS
+    |--------------------------------------------------------------------------
+    */
+
+    $interactions = $interactions
+        ->orderBy('fecha_inicio', 'desc')
+        ->get();
+
+    /*
+    |--------------------------------------------------------------------------
+    | ARCHIVOS DE PUBLICACIONES
+    |--------------------------------------------------------------------------
+    */
 
     foreach ($interactions as $interaccion) {
+
         $interaccion->archivos = [];
 
         if ($interaccion->tipo_seccion === 'publications') {
-            $carpeta = 'interacciones/' . $interaccion->id;
 
-            $interaccion->archivos = Storage::disk('public')->files($carpeta);
+            $interaccion->archivos = Storage::disk('public')->files(
+                'interacciones/' . $interaccion->id
+            );
+
         }
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | ENVIAR DATOS A LA VISTA
+    |--------------------------------------------------------------------------
+    */
 
     return view('interdisciplinary_interactions.index', compact(
         'interactions',
         'rol',
         'tipoSeleccionado',
+        'documento',
         'estadisticas'
     ));
 }
-
 
     public function create()
     {
