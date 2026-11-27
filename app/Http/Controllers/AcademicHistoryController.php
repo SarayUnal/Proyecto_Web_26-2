@@ -13,7 +13,7 @@ class AcademicHistoryController extends Controller
     {
         $rol = auth()->user()->role->nombre ?? '';
 
-        // Obtener el año seleccionado.
+        // Validar el año seleccionado.
         $request->validate([
             'anio' => 'nullable|integer|min:2022|max:' . now()->year
         ]);
@@ -22,7 +22,7 @@ class AcademicHistoryController extends Controller
 
         $anios = range(2022, now()->year);
 
-        // Consultar siempre los dos semestres del año seleccionado.
+        // Consultar los dos semestres del año seleccionado.
         $periodos = [
             $anio . '_1',
             $anio . '_2'
@@ -59,7 +59,7 @@ class AcademicHistoryController extends Controller
 
             if ($profesor) {
 
-                // Obtener estudiantes dirigidos o codirigidos por el profesor.
+                // Obtener estudiantes dirigidos o codirigidos.
                 $documentosPermitidos = Student::whereHas(
                     'thesis',
                     function ($consulta) use ($profesor) {
@@ -80,10 +80,12 @@ class AcademicHistoryController extends Controller
 
         } else {
 
-            abort(403, 'No tienes permiso para consultar la historia académica.');
+            abort(
+                403,
+                'No tienes permiso para consultar la historia académica.'
+            );
 
         }
-
 
         // Consultar la API y reunir los registros.
         $historial = [];
@@ -96,7 +98,7 @@ class AcademicHistoryController extends Controller
                     'https://gaia.manizales.unal.edu.co/api_web/api/historia_academica/' . $periodo
                 );
 
-                // Si el periodo no responde, continuar con el siguiente.
+                // Si el periodo no responde, continuar.
                 if (!$response->successful()) {
                     continue;
                 }
@@ -116,7 +118,11 @@ class AcademicHistoryController extends Controller
                     }
 
                     // Guardar el periodo consultado.
-                    $registro['PERIODO_CONSULTADO'] = str_replace('_', '-', $periodo);
+                    $registro['PERIODO_CONSULTADO'] = str_replace(
+                        '_',
+                        '-',
+                        $periodo
+                    );
 
                     $historial[] = $registro;
                 }
@@ -127,9 +133,7 @@ class AcademicHistoryController extends Controller
                 continue;
 
             }
-
         }
-
 
         // Enviar los resultados a la vista.
         return view('academic_history', compact(
@@ -138,5 +142,78 @@ class AcademicHistoryController extends Controller
             'anio',
             'anios'
         ));
+    }
+
+
+    /**
+     * Obtener el registro académico más reciente de un estudiante.
+     *
+     * Este método se utiliza desde el resumen del estudiante.
+     */
+    public function obtenerHistorialEstudiante($documento, $anio = null)
+    {
+        $anio = $anio ?? now()->year;
+
+        $periodos = [
+            $anio . '_1',
+            $anio . '_2'
+        ];
+
+        $historial = [];
+
+        foreach ($periodos as $periodo) {
+
+            try {
+
+                $response = Http::timeout(20)->get(
+                    'https://gaia.manizales.unal.edu.co/api_web/api/historia_academica/' . $periodo
+                );
+
+                if (!$response->successful()) {
+                    continue;
+                }
+
+                $registros = $response->json('data', []);
+
+                foreach ($registros as $registro) {
+
+                    $documentoRegistro = (string) (
+                        $registro['DOCUMENTO'] ?? ''
+                    );
+
+                    // Comparar el documento del estudiante.
+                    if ($documentoRegistro !== (string) $documento) {
+                        continue;
+                    }
+
+                    // Identificar el periodo del registro.
+                    $registro['PERIODO_CONSULTADO'] = str_replace(
+                        '_',
+                        '-',
+                        $periodo
+                    );
+
+                    $historial[] = $registro;
+                }
+
+            } catch (\Exception $e) {
+
+                continue;
+
+            }
+        }
+
+        // Ordenar del periodo más reciente al más antiguo.
+        usort($historial, function ($a, $b) {
+
+            return strcmp(
+                $b['PERIODO_CONSULTADO'],
+                $a['PERIODO_CONSULTADO']
+            );
+
+        });
+
+        // Devolver el registro más reciente encontrado.
+        return $historial[0] ?? null;
     }
 }

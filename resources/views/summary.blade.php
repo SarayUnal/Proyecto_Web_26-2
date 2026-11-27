@@ -730,60 +730,107 @@
             </div>
 
             {{-- 2. HISTORIA ACADÉMICA --}}
-            @if(!$esProfesor)
-                <div class="tab-pane fade" id="academic">
 
-                    <div class="card section-card shadow-sm mb-4">
+{{-- 2. HISTORIA ACADÉMICA --}}
+@if(!$esProfesor)
+    <div class="tab-pane fade" id="academic">
 
-                        <div class="card-header d-flex align-items-center gap-3">
-                            <div class="section-icon">
-                                <i class="fa-solid fa-graduation-cap"></i>
-                            </div>
-                            <div>
-                                <h5 class="section-title mb-0">Historia académica</h5>
-                                <small class="text-secondary">Información del recorrido académico</small>
-                            </div>
+        <div class="card section-card shadow-sm mb-4">
+
+            <div class="card-header d-flex align-items-center gap-3">
+                <div class="section-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h5 class="section-title mb-0">Historia académica</h5>
+                    <small class="text-secondary">
+                        Información del recorrido académico
+                    </small>
+                </div>
+            </div>
+
+            <div class="card-body">
+
+                @if($historialAcademico)
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6 col-lg-4">
+                            <span class="data-label">Cantidad de matrículas</span>
+                            <p class="data-value">
+                                {{ $historialAcademico['CANTIDAD_MATRICULAS'] ?? $student->matriculas ?? 'No registrado' }}
+                            </p>
                         </div>
 
-                        <div class="card-body">
-                            <div class="row g-4">
+                        <div class="col-md-6 col-lg-4">
+                            <span class="data-label">Estado académico</span>
+                            <p class="data-value">
+                                {{ $student->estado ?? 'No registrado' }}
+                            </p>
+                        </div>
 
-                                <div class="col-md-6 col-lg-4">
-                                    <span class="data-label">Cantidad de matrículas</span>
-                                    <p class="data-value">{{ $student->matriculas ?? 'No registrado' }}</p>
-                                </div>
+                        <div class="col-md-6 col-lg-4">
+                            <span class="data-label">PAPA</span>
+                            <p class="data-value">
+                                {{ $historialAcademico['PAPA'] ?? 'No registrado' }}
+                            </p>
+                        </div>
 
-                                <div class="col-md-6 col-lg-4">
-                                    <span class="data-label">Estado académico</span>
-                                    <p class="data-value">{{ $student->estado ?? 'No registrado' }}</p>
-                                </div>
+                        <div class="col-md-6 col-lg-4">
+                            <span class="data-label">Promedio del periodo actual</span>
+                            <p class="data-value">
+                                {{ $historialAcademico['PROMEDIO_ACTUAL'] ?? 'No registrado' }}
+                            </p>
+                        </div>
 
-                                <div class="col-md-6 col-lg-4">
-                                    <span class="data-label">PAPA</span>
-                                    <p class="data-value">No registrado</p>
-                                </div>
+                        <div class="col-md-6 col-lg-4">
+                            <span class="data-label">Cupo de créditos</span>
+                            <p class="data-value">
+                                {{ $historialAcademico['CUPO_CREDITOS'] ?? 'No registrado' }}
+                            </p>
+                        </div>
 
-                                <div class="col-md-6 col-lg-4">
-                                    <span class="data-label">Promedio del periodo actual</span>
-                                    <p class="data-value">No registrado</p>
-                                </div>
+                        <div class="col-md-6 col-lg-4">
+                            <span class="data-label">Porcentaje de avance</span>
+                            <p class="data-value">
+                                @if(isset($historialAcademico['PORCENTAJE_AVANCE']))
+                                    {{ $historialAcademico['PORCENTAJE_AVANCE'] }}%
+                                @else
+                                    No registrado
+                                @endif
+                            </p>
+                        </div>
 
-                                <div class="col-md-6 col-lg-4">
-                                    <span class="data-label">Cupo de créditos</span>
-                                    <p class="data-value">No registrado</p>
-                                </div>
-
-                                <div class="col-md-6 col-lg-4">
-                                    <span class="data-label">Porcentaje de avance</span>
-                                    <p class="data-value">No registrado</p>
-                                </div>
-
-                            </div>
+                        <div class="col-md-6 col-lg-4">
+                            <span class="data-label">Periodo consultado</span>
+                            <p class="data-value">
+                                {{ $historialAcademico['PERIODO_CONSULTADO'] ?? 'No registrado' }}
+                            </p>
                         </div>
 
                     </div>
-                </div>
-            @endif
+
+                @else
+
+                    <div class="empty-state">
+                        <i class="fa-solid fa-graduation-cap d-block"></i>
+                        <p>
+                            No se encontró información académica del estudiante
+                            para los periodos consultados.
+                        </p>
+                        <small>
+                            Verifica que el documento esté registrado en la
+                            historia académica de la Universidad.
+                        </small>
+                    </div>
+
+                @endif
+
+            </div>
+        </div>
+    </div>
+@endif
+
 
             {{-- 3. TUTORÍAS E INTERVENCIONES --}}
             <div class="tab-pane fade" id="interventions">

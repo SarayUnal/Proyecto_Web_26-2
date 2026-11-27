@@ -15,6 +15,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Maatwebsite\Excel\Imports\HeadingRowFormatter;
 use Illuminate\Support\Str;
+use App\Http\Controllers\AcademicHistoryController;
 
 class StudentController extends Controller
 {
@@ -654,50 +655,92 @@ class StudentController extends Controller
         ));
     }
 
+
+// =====================================================
+// PERFIL INTEGRAL DEL ESTUDIANTE
+// =====================================================
+
+public function summary($id, Request $request)
+{
+    $student = Student::with([
+        'user',
+        'interventions.teacher',
+        'requests',
+        'practices.teacher',
+        'interdisciplinaryInteractions',
+        'admission',
+        'thesis.director',
+        'thesis.coDirector'
+    ])->findOrFail($id);
+
+    $esProfesor = $this->esProfesor();
+    $esDireccion = $this->esDireccion();
+    $esEstudiante = $this->esEstudiante();
+
     // =====================================================
-    // PERFIL INTEGRAL DEL ESTUDIANTE
+    // VALIDAR PERMISOS DE ACCESO
     // =====================================================
 
-    public function summary($id)
-    {
-        $student = Student::with([
-            'user',
-            'interventions.teacher',
-            'requests',
-            'practices.teacher',
-            'interdisciplinaryInteractions',
-            'admission',
-            'thesis.director',
-            'thesis.coDirector'
-        ])->findOrFail($id);
+    $accesoPermitido = false;
 
-        $esProfesor = $this->esProfesor();
-        $esDireccion = $this->esDireccion();
-        $esEstudiante = $this->esEstudiante();
+    if ($esDireccion) {
 
-        if ($esDireccion) {
-            return view('summary', compact('student', 'esProfesor'));
+        $accesoPermitido = true;
+
+    } elseif ($esEstudiante) {
+
+        $estudianteActual = Student::where(
+            'id_usuario',
+            auth()->id()
+        )->first();
+
+        if ($estudianteActual && $estudianteActual->id == $student->id) {
+            $accesoPermitido = true;
         }
 
-        if ($esEstudiante) {
+    } elseif ($esProfesor) {
 
-            $estudianteActual = Student::where('id_usuario', auth()->id())
-                ->first();
-
-            if ($estudianteActual && $estudianteActual->id == $student->id) {
-                return view('summary', compact('student', 'esProfesor'));
-            }
+        if ($this->estudianteAsignadoAlProfesor($student)) {
+            $accesoPermitido = true;
         }
 
-        if ($this->esProfesor() && $this->estudianteAsignadoAlProfesor($student)) {
-            return view('summary', [
-                'student' => $student,
-                'esProfesor' => true
-            ]);
-        }
+    }
 
+    if (!$accesoPermitido) {
         abort(403, 'No tiene permiso para consultar este perfil estudiantil.');
     }
+
+    // =====================================================
+    // OBTENER HISTORIA ACADÉMICA DE LA API
+    // =====================================================
+
+    $historialAcademico = null;
+    $anio = (int) $request->query('anio', now()->year);
+
+    if (!$esProfesor) {
+
+        $request->validate([
+            'anio' => 'nullable|integer|min:2022|max:' . now()->year
+        ]);
+
+        $historialAcademico = app(AcademicHistoryController::class)
+            ->obtenerHistorialEstudiante(
+                $student->documento,
+                $anio
+            );
+    }
+
+    // =====================================================
+    // ENVIAR INFORMACIÓN A LA VISTA
+    // =====================================================
+
+    return view('summary', compact(
+        'student',
+        'esProfesor',
+        'historialAcademico',
+        'anio'
+    ));
+}
 
     // =====================================================
     // IMPORTAR ESTUDIANTES

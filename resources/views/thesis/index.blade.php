@@ -169,11 +169,6 @@
                                     <td>
                                         <div class="d-flex gap-2">
 
-                                            <!-- Consultar -->
-                                            <a href="{{ route('thesis.show', $thesis->id) }}"
-                                                class="btn btn-sm btn-info">
-                                                Ver
-                                            </a>
 
                                             <!-- Editar -->
                                             @if($esDireccion || $esEstudiante || $esProfesor)
