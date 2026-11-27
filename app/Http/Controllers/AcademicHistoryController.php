@@ -6,21 +6,26 @@ use App\Models\Student;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\ConnectionException;
 
 class AcademicHistoryController extends Controller
 {
+    /**
+     * Consultar la historia académica.
+     */
     public function index(Request $request)
     {
         $rol = auth()->user()->role->nombre ?? '';
 
         // Validar el año seleccionado.
         $request->validate([
-            'anio' => 'nullable|integer|min:2022|max:' . now()->year
+            'anio' => 'nullable|integer|min:1867|max:' . now()->year
         ]);
 
         $anio = (int) $request->query('anio', now()->year);
 
-        $anios = range(2022, now()->year);
+        // Años disponibles desde la fundación de la Universidad.
+        $anios = array_reverse(range(1867, now()->year));
 
         // Consultar los dos semestres del año seleccionado.
         $periodos = [
@@ -28,7 +33,7 @@ class AcademicHistoryController extends Controller
             $anio . '_2'
         ];
 
-        // Definir los documentos que puede consultar cada rol.
+        // Definir los documentos permitidos según el rol.
         $documentosPermitidos = null;
 
         if ($rol === 'Dirección') {
@@ -38,20 +43,19 @@ class AcademicHistoryController extends Controller
 
         } elseif ($rol === 'Estudiante') {
 
-            // Buscar el estudiante asociado al usuario autenticado.
+            // El estudiante solamente puede consultar su información.
             $estudiante = Student::where(
                 'id_usuario',
                 auth()->id()
             )->firstOrFail();
 
-            // El estudiante solamente puede consultar su documento.
             $documentosPermitidos = [
                 (string) $estudiante->documento
             ];
 
         } elseif ($rol === 'Profesor') {
 
-            // Buscar el profesor asociado al usuario autenticado.
+            // Buscar el profesor asociado al usuario.
             $profesor = Teacher::where(
                 'id_usuario',
                 auth()->id()
@@ -87,32 +91,98 @@ class AcademicHistoryController extends Controller
 
         }
 
-        // Consultar la API y reunir los registros.
+        // Consultar la API y clasificar el resultado.
+        $resultado = $this->consultarPeriodos(
+            $periodos,
+            $documentosPermitidos
+        );
+
+        $historial = $resultado['historial'];
+        $estadoApi = $resultado['estado'];
+        $errorApi = $resultado['mensaje'];
+
+        // Enviar los datos y el estado a la vista.
+        return view('academic_history', compact(
+            'historial',
+            'rol',
+            'anio',
+            'anios',
+            'estadoApi',
+            'errorApi'
+        ));
+    }
+
+
+    /**
+     * Consultar los periodos de la API y clasificar los errores.
+     *
+     * $documentosPermitidos:
+     * null = todos los documentos.
+     * [] = ningún documento permitido.
+     * array = documentos específicos.
+     */
+    private function consultarPeriodos(
+        array $periodos,
+        ?array $documentosPermitidos = null
+    ) {
         $historial = [];
+
+        $huboRespuestaHttp = false;
+        $huboErrorHttp = false;
+        $huboErrorComunicacion = false;
+        $huboRespuestaVacia = false;
+        $huboRegistrosApi = false;
 
         foreach ($periodos as $periodo) {
 
             try {
 
-                $response = Http::timeout(20)->get(
-                    'https://gaia.manizales.unal.edu.co/api_web/api/historia_academica/' . $periodo
-                );
+                $response = Http::acceptJson()
+                    ->timeout(20)
+                    ->get(
+                        'https://gaia.manizales.unal.edu.co/api_web/api/historia_academica/' . $periodo
+                    );
 
-                // Si el periodo no responde, continuar.
+                // Verificar si la API respondió correctamente.
                 if (!$response->successful()) {
+
+                    $huboErrorHttp = true;
+
                     continue;
                 }
 
-                $registros = $response->json('data', []);
+                $huboRespuestaHttp = true;
+
+                // Obtener los registros de la respuesta.
+                $registros = $response->json('data');
+
+                // Verificar si la respuesta está vacía o es inválida.
+                if (!is_array($registros) || empty($registros)) {
+
+                    $huboRespuestaVacia = true;
+
+                    continue;
+                }
+
+                $huboRegistrosApi = true;
 
                 foreach ($registros as $registro) {
 
+                    // Ignorar elementos que no sean registros válidos.
+                    if (!is_array($registro)) {
+                        continue;
+                    }
+
                     $documento = (string) ($registro['DOCUMENTO'] ?? '');
 
-                    // Filtrar según los permisos del rol.
+                    // Aplicar restricciones según el rol.
                     if (
                         $documentosPermitidos !== null &&
-                        !in_array($documento, $documentosPermitidos, true)
+                        !in_array(
+                            $documento,
+                            $documentosPermitidos,
+                            true
+                        )
                     ) {
                         continue;
                     }
@@ -127,21 +197,146 @@ class AcademicHistoryController extends Controller
                     $historial[] = $registro;
                 }
 
-            } catch (\Exception $e) {
+            } catch (ConnectionException $e) {
 
-                // Si ocurre un error, continuar con el siguiente semestre.
-                continue;
+                // Problemas de conexión o tiempo de espera.
+                $huboErrorComunicacion = true;
+
+                report($e);
+
+            } catch (\Throwable $e) {
+
+                // Otros errores durante el consumo de la API.
+                $huboErrorComunicacion = true;
+
+                report($e);
 
             }
         }
 
-        // Enviar los resultados a la vista.
-        return view('academic_history', compact(
-            'historial',
-            'rol',
-            'anio',
-            'anios'
-        ));
+        // Ordenar los registros del más reciente al más antiguo.
+        usort($historial, function ($a, $b) {
+
+            return strcmp(
+                $b['PERIODO_CONSULTADO'],
+                $a['PERIODO_CONSULTADO']
+            );
+
+        });
+
+        /*
+         * CLASIFICACIÓN DE ERRORES
+         */
+
+        // 1. Error de comunicación.
+        if (
+            !$huboRespuestaHttp &&
+            $huboErrorComunicacion
+        ) {
+
+            return [
+                'historial' => [],
+                'estado' => 'error_comunicacion',
+                'mensaje' => 'No fue posible establecer comunicación con el servicio de historia académica. Verifica tu conexión o intenta nuevamente más tarde.'
+            ];
+        }
+
+        // 2. API no disponible.
+        if (
+            !$huboRespuestaHttp &&
+            $huboErrorHttp
+        ) {
+
+            return [
+                'historial' => [],
+                'estado' => 'api_no_disponible',
+                'mensaje' => 'El servicio de historia académica no está disponible en este momento. La API respondió con un error.'
+            ];
+        }
+
+        // Si no hubo ninguna respuesta exitosa ni un error HTTP identificable.
+        if (!$huboRespuestaHttp) {
+
+            return [
+                'historial' => [],
+                'estado' => 'api_no_disponible',
+                'mensaje' => 'No fue posible obtener una respuesta válida del servicio de historia académica.'
+            ];
+        }
+
+        // 3. Estudiante no encontrado.
+        if (
+            empty($historial) &&
+            $huboRegistrosApi &&
+            $documentosPermitidos !== null
+        ) {
+
+            return [
+                'historial' => [],
+                'estado' => 'estudiante_no_encontrado',
+                'mensaje' => 'La API devolvió registros, pero no se encontró información asociada al documento del estudiante consultado.'
+            ];
+        }
+
+        // 4. Respuesta vacía.
+        if (
+            empty($historial) &&
+            (
+                $huboRespuestaVacia ||
+                !$huboRegistrosApi
+            )
+        ) {
+
+            return [
+                'historial' => [],
+                'estado' => 'respuesta_vacia',
+                'mensaje' => 'La API respondió correctamente, pero no devolvió registros de historia académica para los periodos consultados.'
+            ];
+        }
+
+        // 5. Verificar si existen datos incompletos.
+        $camposRequeridos = [
+            'PAPA',
+            'PROMEDIO_ACTUAL',
+            'CUPO_CREDITOS',
+            'PORCENTAJE_AVANCE',
+            'CANTIDAD_MATRICULAS',
+        ];
+
+        $hayDatosIncompletos = false;
+
+        foreach ($historial as $registro) {
+
+            foreach ($camposRequeridos as $campo) {
+
+                if (
+                    !array_key_exists($campo, $registro) ||
+                    $registro[$campo] === null ||
+                    $registro[$campo] === ''
+                ) {
+
+                    $hayDatosIncompletos = true;
+
+                    break 2;
+                }
+            }
+        }
+
+        if ($hayDatosIncompletos) {
+
+            return [
+                'historial' => $historial,
+                'estado' => 'datos_incompletos',
+                'mensaje' => 'Se encontraron registros académicos, pero algunos campos no fueron proporcionados por la API.'
+            ];
+        }
+
+        // Consulta exitosa.
+        return [
+            'historial' => $historial,
+            'estado' => 'correcto',
+            'mensaje' => 'La información académica se consultó correctamente.'
+        ];
     }
 
 
@@ -159,61 +354,66 @@ class AcademicHistoryController extends Controller
             $anio . '_2'
         ];
 
-        $historial = [];
+        // Consultar únicamente el documento solicitado.
+        $resultado = $this->consultarPeriodos(
+            $periodos,
+            [(string) $documento]
+        );
 
-        foreach ($periodos as $periodo) {
+        $historial = $resultado['historial'];
 
-            try {
+        // Si no hay registros, devolver el estado del error.
+        if (empty($historial)) {
 
-                $response = Http::timeout(20)->get(
-                    'https://gaia.manizales.unal.edu.co/api_web/api/historia_academica/' . $periodo
-                );
+            return [
+                'estado' => $resultado['estado'],
+                'mensaje' => $resultado['mensaje'],
+                'datos' => null,
+                'campos_faltantes' => []
+            ];
+        }
 
-                if (!$response->successful()) {
-                    continue;
-                }
+        // Obtener el registro más reciente.
+        $datos = $historial[0];
 
-                $registros = $response->json('data', []);
+        // Identificar los campos faltantes.
+        $camposRequeridos = [
+            'PAPA',
+            'PROMEDIO_ACTUAL',
+            'CUPO_CREDITOS',
+            'PORCENTAJE_AVANCE',
+            'CANTIDAD_MATRICULAS',
+        ];
 
-                foreach ($registros as $registro) {
+        $camposFaltantes = [];
 
-                    $documentoRegistro = (string) (
-                        $registro['DOCUMENTO'] ?? ''
-                    );
+        foreach ($camposRequeridos as $campo) {
 
-                    // Comparar el documento del estudiante.
-                    if ($documentoRegistro !== (string) $documento) {
-                        continue;
-                    }
+            if (
+                !array_key_exists($campo, $datos) ||
+                $datos[$campo] === null ||
+                $datos[$campo] === ''
+            ) {
 
-                    // Identificar el periodo del registro.
-                    $registro['PERIODO_CONSULTADO'] = str_replace(
-                        '_',
-                        '-',
-                        $periodo
-                    );
-
-                    $historial[] = $registro;
-                }
-
-            } catch (\Exception $e) {
-
-                continue;
-
+                $camposFaltantes[] = $campo;
             }
         }
 
-        // Ordenar del periodo más reciente al más antiguo.
-        usort($historial, function ($a, $b) {
+        if (!empty($camposFaltantes)) {
 
-            return strcmp(
-                $b['PERIODO_CONSULTADO'],
-                $a['PERIODO_CONSULTADO']
-            );
+            return [
+                'estado' => 'datos_incompletos',
+                'mensaje' => 'Se encontró información académica del estudiante, pero algunos datos no fueron proporcionados por la API.',
+                'datos' => $datos,
+                'campos_faltantes' => $camposFaltantes
+            ];
+        }
 
-        });
-
-        // Devolver el registro más reciente encontrado.
-        return $historial[0] ?? null;
+        return [
+            'estado' => 'correcto',
+            'mensaje' => 'La información académica se consultó correctamente.',
+            'datos' => $datos,
+            'campos_faltantes' => []
+        ];
     }
 }

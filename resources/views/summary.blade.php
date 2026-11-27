@@ -732,6 +732,7 @@
             {{-- 2. HISTORIA ACADÉMICA --}}
 
 {{-- 2. HISTORIA ACADÉMICA --}}
+{{-- 2. HISTORIA ACADÉMICA --}}
 @if(!$esProfesor)
     <div class="tab-pane fade" id="academic">
 
@@ -741,6 +742,7 @@
                 <div class="section-icon">
                     <i class="fa-solid fa-graduation-cap"></i>
                 </div>
+
                 <div>
                     <h5 class="section-title mb-0">Historia académica</h5>
                     <small class="text-secondary">
@@ -751,14 +753,83 @@
 
             <div class="card-body">
 
-                @if($historialAcademico)
+                @php
+                    $estadoApi = $historialAcademico['estado'] ?? 'api_no_disponible';
+
+                    $clasesAlerta = [
+                        'api_no_disponible' => 'alert-danger',
+                        'respuesta_vacia' => 'alert-warning',
+                        'estudiante_no_encontrado' => 'alert-warning',
+                        'datos_incompletos' => 'alert-warning',
+                        'error_comunicacion' => 'alert-danger',
+                        'correcto' => 'alert-success',
+                    ];
+
+                    $iconosAlerta = [
+                        'api_no_disponible' => 'fa-solid fa-server',
+                        'respuesta_vacia' => 'fa-solid fa-inbox',
+                        'estudiante_no_encontrado' => 'fa-solid fa-user-slash',
+                        'datos_incompletos' => 'fa-solid fa-triangle-exclamation',
+                        'error_comunicacion' => 'fa-solid fa-plug-circle-xmark',
+                        'correcto' => 'fa-solid fa-circle-check',
+                    ];
+
+                    $datosAcademicos = $historialAcademico['datos'] ?? null;
+                @endphp
+
+                {{-- Mensaje del estado de la API --}}
+                <div class="alert {{ $clasesAlerta[$estadoApi] ?? 'alert-secondary' }} d-flex align-items-start gap-3"
+                     role="alert">
+
+                    <i class="{{ $iconosAlerta[$estadoApi] ?? 'fa-solid fa-circle-info' }} mt-1"></i>
+
+                    <div>
+                        <strong>
+                            @switch($estadoApi)
+                                @case('api_no_disponible')
+                                    API no disponible
+                                    @break
+
+                                @case('respuesta_vacia')
+                                    Respuesta vacía
+                                    @break
+
+                                @case('estudiante_no_encontrado')
+                                    Estudiante no encontrado
+                                    @break
+
+                                @case('datos_incompletos')
+                                    Datos incompletos
+                                    @break
+
+                                @case('error_comunicacion')
+                                    Error de comunicación
+                                    @break
+
+                                @case('correcto')
+                                    Consulta exitosa
+                                    @break
+
+                                @default
+                                    Estado de consulta
+                            @endswitch
+                        </strong>
+
+                        <p class="mb-0 mt-1">
+                            {{ $historialAcademico['mensaje'] ?? 'No fue posible consultar la información académica.' }}
+                        </p>
+                    </div>
+                </div>
+
+                {{-- Mostrar información si se encontró al estudiante --}}
+                @if($datosAcademicos)
 
                     <div class="row g-4">
 
                         <div class="col-md-6 col-lg-4">
                             <span class="data-label">Cantidad de matrículas</span>
                             <p class="data-value">
-                                {{ $historialAcademico['CANTIDAD_MATRICULAS'] ?? $student->matriculas ?? 'No registrado' }}
+                                {{ $datosAcademicos['CANTIDAD_MATRICULAS'] ?? 'No disponible' }}
                             </p>
                         </div>
 
@@ -772,31 +843,31 @@
                         <div class="col-md-6 col-lg-4">
                             <span class="data-label">PAPA</span>
                             <p class="data-value">
-                                {{ $historialAcademico['PAPA'] ?? 'No registrado' }}
+                                {{ $datosAcademicos['PAPA'] ?? 'No disponible' }}
                             </p>
                         </div>
 
                         <div class="col-md-6 col-lg-4">
                             <span class="data-label">Promedio del periodo actual</span>
                             <p class="data-value">
-                                {{ $historialAcademico['PROMEDIO_ACTUAL'] ?? 'No registrado' }}
+                                {{ $datosAcademicos['PROMEDIO_ACTUAL'] ?? 'No disponible' }}
                             </p>
                         </div>
 
                         <div class="col-md-6 col-lg-4">
                             <span class="data-label">Cupo de créditos</span>
                             <p class="data-value">
-                                {{ $historialAcademico['CUPO_CREDITOS'] ?? 'No registrado' }}
+                                {{ $datosAcademicos['CUPO_CREDITOS'] ?? 'No disponible' }}
                             </p>
                         </div>
 
                         <div class="col-md-6 col-lg-4">
                             <span class="data-label">Porcentaje de avance</span>
                             <p class="data-value">
-                                @if(isset($historialAcademico['PORCENTAJE_AVANCE']))
-                                    {{ $historialAcademico['PORCENTAJE_AVANCE'] }}%
+                                @if(isset($datosAcademicos['PORCENTAJE_AVANCE']))
+                                    {{ $datosAcademicos['PORCENTAJE_AVANCE'] }}%
                                 @else
-                                    No registrado
+                                    No disponible
                                 @endif
                             </p>
                         </div>
@@ -804,23 +875,33 @@
                         <div class="col-md-6 col-lg-4">
                             <span class="data-label">Periodo consultado</span>
                             <p class="data-value">
-                                {{ $historialAcademico['PERIODO_CONSULTADO'] ?? 'No registrado' }}
+                                {{ $datosAcademicos['PERIODO_CONSULTADO'] ?? 'No disponible' }}
                             </p>
                         </div>
 
                     </div>
 
+                    {{-- Indicar cuáles campos no llegaron --}}
+                    @if($estadoApi === 'datos_incompletos')
+                        <div class="mt-4">
+                            <small class="text-secondary">
+                                <strong>Campos que no fueron recibidos:</strong>
+                                {{ implode(', ', $historialAcademico['campos_faltantes'] ?? []) }}
+                            </small>
+                        </div>
+                    @endif
+
                 @else
 
-                    <div class="empty-state">
-                        <i class="fa-solid fa-graduation-cap d-block"></i>
-                        <p>
-                            No se encontró información académica del estudiante
-                            para los periodos consultados.
+                    <div class="empty-state text-center py-4">
+                        <i class="fa-solid fa-graduation-cap d-block mb-3"></i>
+
+                        <p class="mb-1">
+                            No hay información académica para mostrar.
                         </p>
-                        <small>
-                            Verifica que el documento esté registrado en la
-                            historia académica de la Universidad.
+
+                        <small class="text-secondary">
+                            Puedes intentar consultar nuevamente más tarde.
                         </small>
                     </div>
 

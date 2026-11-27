@@ -677,62 +677,39 @@ public function summary($id, Request $request)
     $esDireccion = $this->esDireccion();
     $esEstudiante = $this->esEstudiante();
 
-    // =====================================================
-    // VALIDAR PERMISOS DE ACCESO
-    // =====================================================
-
+    // Validar permisos.
     $accesoPermitido = false;
 
     if ($esDireccion) {
-
         $accesoPermitido = true;
-
     } elseif ($esEstudiante) {
-
-        $estudianteActual = Student::where(
-            'id_usuario',
-            auth()->id()
-        )->first();
+        $estudianteActual = Student::where('id_usuario', auth()->id())->first();
 
         if ($estudianteActual && $estudianteActual->id == $student->id) {
             $accesoPermitido = true;
         }
-
     } elseif ($esProfesor) {
-
         if ($this->estudianteAsignadoAlProfesor($student)) {
             $accesoPermitido = true;
         }
-
     }
 
     if (!$accesoPermitido) {
         abort(403, 'No tiene permiso para consultar este perfil estudiantil.');
     }
 
-    // =====================================================
-    // OBTENER HISTORIA ACADÉMICA DE LA API
-    // =====================================================
-
+    // Información académica.
     $historialAcademico = null;
     $anio = (int) $request->query('anio', now()->year);
 
     if (!$esProfesor) {
-
         $request->validate([
             'anio' => 'nullable|integer|min:2022|max:' . now()->year
         ]);
 
         $historialAcademico = app(AcademicHistoryController::class)
-            ->obtenerHistorialEstudiante(
-                $student->documento,
-                $anio
-            );
+            ->obtenerHistorialEstudiante($student->documento, $anio);
     }
-
-    // =====================================================
-    // ENVIAR INFORMACIÓN A LA VISTA
-    // =====================================================
 
     return view('summary', compact(
         'student',
