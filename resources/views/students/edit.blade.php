@@ -5,7 +5,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+
     <title>SIGE | Modificar estudiante</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -22,9 +25,8 @@
 
     <main class="container-fluid px-3 px-lg-5 py-4">
 
-        <!-- Título -->
         <div class="bg-white border-start border-5 rounded shadow-sm p-4 mb-4"
-             style="border-color: #781d2b !important;">
+            style="border-color: #781d2b !important;">
 
             <h1 class="h2 fw-bold mb-2" style="color: #781d2b;">
                 Modificar estudiante
@@ -46,7 +48,6 @@
 
             <div class="card-body">
 
-                <!-- Mostrar errores -->
                 @if ($errors->any())
                     <div class="alert alert-danger">
                         <strong>Revisa los siguientes campos:</strong>
@@ -59,7 +60,6 @@
                     </div>
                 @endif
 
-                <!-- Formulario -->
                 <form action="{{ route('students.update', $student->id) }}" method="POST">
 
                     @csrf
@@ -84,12 +84,16 @@
                                             Documento / cédula:
                                         </label>
 
-                                        <input type="text" name="documento" id="documento"
-                                               class="form-control"
-                                               minlength="5" maxlength="30"
-                                               value="{{ $student->documento }}"
-                                               {{ !$esDireccion ? 'readonly' : '' }}
-                                               required>
+                                        <input
+                                            type="text"
+                                            name="documento"
+                                            id="documento"
+                                            class="form-control"
+                                            minlength="5"
+                                            maxlength="30"
+                                            value="{{ old('documento', $student->documento) }}"
+                                            {{ !$esDireccion ? 'readonly' : '' }}
+                                            required>
 
                                         @error('documento')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -100,11 +104,15 @@
                                     <div class="mb-3">
                                         <label for="nombre" class="form-label">Nombre legal:</label>
 
-                                        <input type="text" name="nombre" id="nombre"
-                                               class="form-control"
-                                               minlength="2" maxlength="255"
-                                               value="{{ old('nombre', $student->nombre) }}"
-                                               required>
+                                        <input
+                                            type="text"
+                                            name="nombre"
+                                            id="nombre"
+                                            class="form-control"
+                                            minlength="2"
+                                            maxlength="255"
+                                            value="{{ old('nombre', $student->nombre) }}"
+                                            required>
 
                                         @error('nombre')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -117,11 +125,15 @@
                                             Primer apellido:
                                         </label>
 
-                                        <input type="text" name="primer_apellido"
-                                               id="primer_apellido" class="form-control"
-                                               minlength="2" maxlength="255"
-                                               value="{{ old('primer_apellido', $student->primer_apellido) }}"
-                                               required>
+                                        <input
+                                            type="text"
+                                            name="primer_apellido"
+                                            id="primer_apellido"
+                                            class="form-control"
+                                            minlength="2"
+                                            maxlength="255"
+                                            value="{{ old('primer_apellido', $student->primer_apellido) }}"
+                                            required>
 
                                         @error('primer_apellido')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -134,10 +146,13 @@
                                             Segundo apellido:
                                         </label>
 
-                                        <input type="text" name="segundo_apellido"
-                                               id="segundo_apellido" class="form-control"
-                                               maxlength="255"
-                                               value="{{ old('segundo_apellido', $student->segundo_apellido) }}">
+                                        <input
+                                            type="text"
+                                            name="segundo_apellido"
+                                            id="segundo_apellido"
+                                            class="form-control"
+                                            maxlength="255"
+                                            value="{{ old('segundo_apellido', $student->segundo_apellido) }}">
 
                                         @error('segundo_apellido')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -150,19 +165,41 @@
                                             Fecha de nacimiento:
                                         </label>
 
-                                        <input type="date" name="fecha_nacimiento"
-                                               id="fecha_nacimiento" class="form-control"
-                                               max="{{ $fechaMaxima }}"
-                                               value="{{ old('fecha_nacimiento', $student->fecha_nacimiento ? \Carbon\Carbon::parse($student->fecha_nacimiento)->format('Y-m-d') : '') }}"
-                                               required>
+                                        <input
+                                            type="date"
+                                            name="fecha_nacimiento"
+                                            id="fecha_nacimiento"
+                                            class="form-control @error('fecha_nacimiento') is-invalid @enderror"
+                                            max="{{ $fechaMaxima }}"
+                                            value="{{ old(
+                                                'fecha_nacimiento',
+                                                $student->fecha_nacimiento
+                                                    ? \Carbon\Carbon::parse($student->fecha_nacimiento)->format('Y-m-d')
+                                                    : ''
+                                            ) }}"
+                                            required>
 
                                         <small class="text-secondary">
                                             El estudiante debe tener mínimo 15 años.
                                         </small>
 
                                         @error('fecha_nacimiento')
-                                            <div class="text-danger small">{{ $message }}</div>
+                                            <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
+                                    </div>
+
+                                    <!-- Edad calculada -->
+                                    <div class="mb-3">
+                                        <label for="edad" class="form-label">Edad actual:</label>
+
+                                        <input
+                                            type="text"
+                                            id="edad"
+                                            class="form-control"
+                                            value="{{ $student->fecha_nacimiento
+                                                ? \Carbon\Carbon::parse($student->fecha_nacimiento)->age . ' años'
+                                                : 'No registrada' }}"
+                                            readonly>
                                     </div>
 
                                     <!-- Sexo -->
@@ -225,12 +262,15 @@
                                     <div class="mb-3">
                                         <label for="correo" class="form-label">Correo:</label>
 
-                                        <input type="email" name="correo" id="correo"
-                                               class="form-control"
-                                               maxlength="255"
-                                               value="{{ $student->user->email ?? '' }}"
-                                               {{ !$esDireccion ? 'readonly' : '' }}
-                                               required>
+                                        <input
+                                            type="email"
+                                            name="correo"
+                                            id="correo"
+                                            class="form-control"
+                                            maxlength="255"
+                                            value="{{ old('correo', $student->user->email ?? '') }}"
+                                            {{ !$esDireccion ? 'readonly' : '' }}
+                                            required>
 
                                         @error('correo')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -241,12 +281,16 @@
                                     <div class="mb-3">
                                         <label for="login" class="form-label">Login:</label>
 
-                                        <input type="text" name="login" id="login"
-                                               class="form-control"
-                                               minlength="2" maxlength="255"
-                                               value="{{ $student->user->login ?? '' }}"
-                                               {{ !$esDireccion ? 'readonly' : '' }}
-                                               required>
+                                        <input
+                                            type="text"
+                                            name="login"
+                                            id="login"
+                                            class="form-control"
+                                            minlength="2"
+                                            maxlength="255"
+                                            value="{{ old('login', $student->user->login ?? '') }}"
+                                            {{ !$esDireccion ? 'readonly' : '' }}
+                                            {{ !$esDireccion ? '' : 'required' }}>
 
                                         @error('login')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -257,18 +301,20 @@
                                     <div class="mb-3">
                                         <label for="estado" class="form-label">Estado:</label>
 
-                                        <select name="estado" id="estado"
-                                                class="form-select"
-                                                {{ !$esDireccion ? 'disabled' : '' }}
-                                                required>
+                                        <select
+                                            name="estado"
+                                            id="estado"
+                                            class="form-select"
+                                            {{ !$esDireccion ? 'disabled' : '' }}
+                                            {{ !$esDireccion ? '' : 'required' }}>
 
                                             <option value="Activo"
-                                                {{ $student->estado == 'Activo' ? 'selected' : '' }}>
+                                                {{ old('estado', $student->estado) == 'Activo' ? 'selected' : '' }}>
                                                 Activo
                                             </option>
 
                                             <option value="Inactivo"
-                                                {{ $student->estado == 'Inactivo' ? 'selected' : '' }}>
+                                                {{ old('estado', $student->estado) == 'Inactivo' ? 'selected' : '' }}>
                                                 Inactivo
                                             </option>
 
@@ -279,30 +325,40 @@
                                         @enderror
                                     </div>
 
-                                <!-- Estrato -->
-<div class="mb-3">
-    <label for="estrato" class="form-label">Estrato:</label>
+                                    <!-- Estrato -->
+                                    <div class="mb-3">
+                                        <label for="estrato" class="form-label">Estrato:</label>
 
-    <input type="number" name="estrato" id="estrato"
-           class="form-control"
-           min="1" max="6" step="1"
-           value="{{ $student->estrato }}"
-           {{ !$esDireccion ? 'readonly' : '' }}>
+                                        <input
+                                            type="number"
+                                            name="estrato"
+                                            id="estrato"
+                                            class="form-control"
+                                            min="1"
+                                            max="6"
+                                            step="1"
+                                            value="{{ old('estrato', $student->estrato) }}"
+                                            {{ !$esDireccion ? 'readonly' : '' }}>
 
-    @error('estrato')
-        <div class="text-danger small">{{ $message }}</div>
-    @enderror
-</div>
+                                        @error('estrato')
+                                            <div class="text-danger small">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
                                     <!-- PBM -->
                                     <div class="mb-3">
                                         <label for="PBM" class="form-label">PBM:</label>
 
-                                        <input type="number" name="PBM" id="PBM"
-                                               class="form-control"
-                                               min="0" max="100" step="0.01"
-                                               value="{{ $student->PBM }}"
-                                               {{ !$esDireccion ? 'readonly' : '' }}>
+                                        <input
+                                            type="number"
+                                            name="PBM"
+                                            id="PBM"
+                                            class="form-control"
+                                            min="0"
+                                            max="100"
+                                            step="0.01"
+                                            value="{{ old('PBM', $student->PBM) }}"
+                                            {{ !$esDireccion ? 'readonly' : '' }}>
 
                                         @error('PBM')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -315,11 +371,15 @@
                                             Cantidad de matrículas:
                                         </label>
 
-                                        <input type="number" name="matriculas" id="matriculas"
-                                               class="form-control"
-                                               min="0" step="1"
-                                               value="{{ $student->matriculas }}"
-                                               {{ !$esDireccion ? 'readonly' : '' }}>
+                                        <input
+                                            type="number"
+                                            name="matriculas"
+                                            id="matriculas"
+                                            class="form-control"
+                                            min="0"
+                                            step="1"
+                                            value="{{ old('matriculas', $student->matriculas) }}"
+                                            {{ !$esDireccion ? 'readonly' : '' }}>
 
                                         @error('matriculas')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -342,20 +402,22 @@
                                     <div class="mb-3">
                                         <label for="acceso" class="form-label">Acceso:</label>
 
-                                        <select name="acceso" id="acceso"
-                                                class="form-select"
-                                                {{ !$esDireccion ? 'disabled' : '' }}
-                                                required>
+                                        <select
+                                            name="acceso"
+                                            id="acceso"
+                                            class="form-select"
+                                            {{ !$esDireccion ? 'disabled' : '' }}
+                                            {{ !$esDireccion ? '' : 'required' }}>
 
                                             <option value="">Seleccione una opción</option>
 
                                             <option value="Examen de Admisión"
-                                                {{ $student->acceso == 'Examen de Admisión' ? 'selected' : '' }}>
+                                                {{ old('acceso', $student->acceso) == 'Examen de Admisión' ? 'selected' : '' }}>
                                                 Examen de Admisión
                                             </option>
 
                                             <option value="Traslado"
-                                                {{ $student->acceso == 'Traslado' ? 'selected' : '' }}>
+                                                {{ old('acceso', $student->acceso) == 'Traslado' ? 'selected' : '' }}>
                                                 Traslado
                                             </option>
 
@@ -370,15 +432,17 @@
                                     <div class="mb-3">
                                         <label for="subacceso" class="form-label">Subacceso:</label>
 
-                                        <select name="subacceso" id="subacceso"
-                                                class="form-select"
-                                                {{ !$esDireccion ? 'disabled' : '' }}>
+                                        <select
+                                            name="subacceso"
+                                            id="subacceso"
+                                            class="form-select"
+                                            {{ !$esDireccion ? 'disabled' : '' }}>
 
                                             <option value="">Seleccione una opción</option>
 
                                             @foreach ($subaccesos as $subacceso)
                                                 <option value="{{ $subacceso }}"
-                                                    {{ $student->subacceso == $subacceso ? 'selected' : '' }}>
+                                                    {{ old('subacceso', $student->subacceso) == $subacceso ? 'selected' : '' }}>
                                                     {{ $subacceso }}
                                                 </option>
                                             @endforeach
@@ -396,8 +460,11 @@
                                             Tipo de colegio:
                                         </label>
 
-                                        <select name="tipo_colegio" id="tipo_colegio"
-                                                class="form-select">
+                                        <select
+                                            name="tipo_colegio"
+                                            id="tipo_colegio"
+                                            class="form-select"
+                                            {{ !$esDireccion ? 'disabled' : '' }}>
 
                                             <option value="">Seleccione una opción</option>
 
@@ -424,10 +491,16 @@
                                             Año de terminación del colegio:
                                         </label>
 
-                                        <input type="number" name="ano_terminacion_colegio"
-                                               id="ano_terminacion_colegio" class="form-control"
-                                               min="1900" max="{{ date('Y') }}" step="1"
-                                               value="{{ old('ano_terminacion_colegio', $student->ano_terminacion_colegio) }}">
+                                        <input
+                                            type="number"
+                                            name="ano_terminacion_colegio"
+                                            id="ano_terminacion_colegio"
+                                            class="form-control"
+                                            min="1900"
+                                            max="{{ date('Y') }}"
+                                            step="1"
+                                            value="{{ old('ano_terminacion_colegio', $student->ano_terminacion_colegio) }}"
+                                            {{ !$esDireccion ? 'disabled' : '' }}>
 
                                         @error('ano_terminacion_colegio')
                                             <div class="text-danger small">{{ $message }}</div>
@@ -440,7 +513,7 @@
                         </div>
                     </div>
 
-                    <!-- Botones -->
+                    <!-- BOTONES -->
                     <div class="form-page-actions">
 
                         <a href="{{ route('students.index') }}"
@@ -464,6 +537,40 @@
     @include('partials.footer')
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ACTUALIZAR EDAD AL CAMBIAR FECHA -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const fechaNacimiento = document.getElementById('fecha_nacimiento');
+            const edad = document.getElementById('edad');
+
+            function calcularEdad(fecha) {
+                if (!fecha) {
+                    return 'No registrada';
+                }
+
+                const nacimiento = new Date(fecha + 'T00:00:00');
+                const hoy = new Date();
+
+                let edadCalculada = hoy.getFullYear() - nacimiento.getFullYear();
+
+                const mes = hoy.getMonth() - nacimiento.getMonth();
+
+                if (
+                    mes < 0 ||
+                    (mes === 0 && hoy.getDate() < nacimiento.getDate())
+                ) {
+                    edadCalculada--;
+                }
+
+                return edadCalculada + ' años';
+            }
+
+            fechaNacimiento.addEventListener('change', function () {
+                edad.value = calcularEdad(this.value);
+            });
+        });
+    </script>
 
 </body>
 </html>

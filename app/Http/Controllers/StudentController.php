@@ -287,22 +287,16 @@ class StudentController extends Controller
             'UTF-8'
         );
 
-        // Eliminar tildes y caracteres especiales.
         $loginBase = Str::ascii($loginBase);
-
-        // Eliminar espacios, guiones y símbolos.
         $loginBase = preg_replace('/[^a-zA-Z0-9]/', '', $loginBase);
-
         $loginBase = strtolower($loginBase);
 
-        // Evitar que el login base quede vacío.
         if (empty($loginBase)) {
             return back()->withInput()->withErrors([
                 'nombre' => 'No fue posible generar el login a partir del nombre y apellido.'
             ]);
         }
 
-        // Buscar un login disponible.
         $login = $loginBase;
         $contador = 1;
 
@@ -311,7 +305,6 @@ class StudentController extends Controller
             $contador++;
         }
 
-        // Generar correo institucional.
         $email = $login . '@unal.edu.co';
 
         // =====================================================
@@ -403,15 +396,31 @@ class StudentController extends Controller
 
         $usuario = User::findOrFail($student->id_usuario);
 
+        // =====================================================
+        // ACTUALIZACIÓN REALIZADA POR EL ESTUDIANTE
+        // =====================================================
+
         if ($esEstudiante) {
+
+            $fechaMaxima = now()->subYears(15)->format('Y-m-d');
 
             $datos = $request->validate([
                 'nombre' => 'required|string|min:2|max:255',
                 'primer_apellido' => 'required|string|min:2|max:255',
                 'segundo_apellido' => 'nullable|string|max:255',
+
+                // CORRECCIÓN: AHORA EL ESTUDIANTE PUEDE ACTUALIZAR
+                // SU FECHA DE NACIMIENTO.
+                'fecha_nacimiento' => [
+                    'required',
+                    'date',
+                    'before_or_equal:' . $fechaMaxima,
+                ],
+
                 'sexo' => ['required', Rule::in($this->sexos)],
                 'genero' => ['nullable', Rule::in($this->generos)],
                 'estrato' => 'nullable|integer|min:1|max:6',
+
                 'correo' => [
                     'required',
                     'email',
@@ -423,6 +432,9 @@ class StudentController extends Controller
                 'nombre.min' => 'El nombre debe tener mínimo 2 caracteres.',
                 'primer_apellido.required' => 'El primer apellido es obligatorio.',
                 'primer_apellido.min' => 'El primer apellido debe tener mínimo 2 caracteres.',
+                'fecha_nacimiento.required' => 'La fecha de nacimiento es obligatoria.',
+                'fecha_nacimiento.date' => 'Ingrese una fecha de nacimiento válida.',
+                'fecha_nacimiento.before_or_equal' => 'Debes tener mínimo 15 años.',
                 'sexo.required' => 'Seleccione una opción para el sexo.',
                 'sexo.in' => 'La opción de sexo seleccionada no es válida.',
                 'genero.in' => 'La opción de género seleccionada no es válida.',
@@ -438,6 +450,10 @@ class StudentController extends Controller
                 'nombre' => $datos['nombre'],
                 'primer_apellido' => $datos['primer_apellido'],
                 'segundo_apellido' => $datos['segundo_apellido'] ?? null,
+
+                // GUARDAR FECHA DE NACIMIENTO EN LA BASE DE DATOS.
+                'fecha_nacimiento' => $datos['fecha_nacimiento'],
+
                 'sexo' => $datos['sexo'],
                 'genero' => $datos['genero'] ?? null,
                 'estrato' => $datos['estrato'] ?? null,
@@ -450,6 +466,10 @@ class StudentController extends Controller
             return redirect()->route('students.index')
                 ->with('success', 'Tus datos personales se actualizaron correctamente.');
         }
+
+        // =====================================================
+        // ACTUALIZACIÓN REALIZADA POR DIRECCIÓN
+        // =====================================================
 
         $fechaMaxima = now()->subYears(15)->format('Y-m-d');
 
@@ -564,18 +584,15 @@ class StudentController extends Controller
         $semestre = $request->input('semestre');
         $tipoSolicitud = $request->input('tipo_solicitud');
 
-        // DIRECCIÓN PUEDE BUSCAR TODOS LOS ESTUDIANTES.
         if ($this->esDireccion()) {
 
             $consulta = Student::with('user');
 
-        // EL PROFESOR SOLO PUEDE BUSCAR SUS ESTUDIANTES RELACIONADOS.
         } elseif ($this->esProfesor()) {
 
             $consulta = $this->estudiantesDelProfesor()
                 ->with('user');
 
-        // EL ESTUDIANTE ACCEDE A SU PROPIO RESUMEN.
         } elseif ($this->esEstudiante()) {
 
             $student = Student::where('id_usuario', auth()->id())
@@ -588,22 +605,18 @@ class StudentController extends Controller
             abort(403, 'No tiene permiso para buscar estudiantes.');
         }
 
-        // FILTRAR POR DOCUMENTO.
         if ($documento) {
             $consulta->where('documento', 'like', '%' . $documento . '%');
         }
 
-        // FILTRAR POR ESTADO.
         if ($estado) {
             $consulta->where('estado', $estado);
         }
 
-        // FILTRAR POR SEMESTRE.
         if ($semestre !== null && $semestre !== '') {
             $consulta->where('matriculas', $semestre);
         }
 
-        // FILTRAR POR TIPO DE SOLICITUD.
         if ($tipoSolicitud) {
 
             $consulta->whereIn('id', function ($subconsulta) use ($tipoSolicitud) {
@@ -615,12 +628,10 @@ class StudentController extends Controller
             });
         }
 
-        // OBTENER RESULTADOS.
         $students = $consulta
             ->orderBy('documento')
             ->get();
 
-        // OBTENER LOS TIPOS DE SOLICITUD REGISTRADOS.
         $tiposSolicitud = [
             'Carga mínima',
             'Carga máxima',
@@ -664,12 +675,10 @@ class StudentController extends Controller
         $esDireccion = $this->esDireccion();
         $esEstudiante = $this->esEstudiante();
 
-        // Dirección puede consultar cualquier estudiante.
         if ($esDireccion) {
             return view('summary', compact('student', 'esProfesor'));
         }
 
-        // El estudiante puede consultar su propio perfil.
         if ($esEstudiante) {
 
             $estudianteActual = Student::where('id_usuario', auth()->id())
@@ -680,7 +689,6 @@ class StudentController extends Controller
             }
         }
 
-        // El profesor puede consultar estudiantes relacionados con él.
         if ($this->esProfesor() && $this->estudianteAsignadoAlProfesor($student)) {
             return view('summary', [
                 'student' => $student,
@@ -697,12 +705,10 @@ class StudentController extends Controller
 
     public function import(Request $request)
     {
-        // Solo Dirección puede importar estudiantes.
         if (!$this->esDireccion()) {
             abort(403, 'No tiene permiso para importar estudiantes.');
         }
 
-        // Validar archivo.
         $request->validate([
             'archivo' => 'required|file|mimes:xlsx,xls|max:5120',
         ], [
@@ -734,12 +740,10 @@ class StudentController extends Controller
                 false
             )[0] ?? [];
 
-            // Normalizar encabezados.
             $encabezados = array_map(function ($encabezado) {
                 return Str::slug(trim((string) $encabezado), '_');
             }, $encabezados);
 
-            // Liberar memoria.
             $documentoExcel->disconnectWorksheets();
             unset($documentoExcel);
 
