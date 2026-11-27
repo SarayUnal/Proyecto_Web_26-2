@@ -97,6 +97,251 @@
                         </button>
                     </div>
                 @endif
+{{-- RESUMEN DE IMPORTACIÓN --}}
+@if (session('import_resumen'))
+
+    @php
+        $resumen = session('import_resumen');
+        $erroresImportacion = session('import_errores', []);
+    @endphp
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header text-white"
+            style="background-color: #50121c;">
+
+            <h5 class="mb-0">
+                <i class="fa fa-file-import me-2"></i>
+                Resumen de importación
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3 mb-4">
+
+                {{-- IMPORTADOS --}}
+                <div class="col-md-4">
+
+                    <div class="card border-success h-100">
+
+                        <div class="card-body text-center">
+
+                            <h6 class="text-success fw-bold">
+                                Nuevos perfiles
+                            </h6>
+
+                            <h2 class="text-success fw-bold">
+                                {{ $resumen['importados'] }}
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {{-- ACTUALIZADOS --}}
+                <div class="col-md-4">
+
+                    <div class="card border-primary h-100">
+
+                        <div class="card-body text-center">
+
+                            <h6 class="text-primary fw-bold">
+                                Perfiles actualizados
+                            </h6>
+
+                            <h2 class="text-primary fw-bold">
+                                {{ $resumen['actualizados'] }}
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {{-- OMITIDOS --}}
+                <div class="col-md-4">
+
+                    <div class="card border-danger h-100">
+
+                        <div class="card-body text-center">
+
+                            <h6 class="text-danger fw-bold">
+                                Filas omitidas
+                            </h6>
+
+                            <h2 class="text-danger fw-bold">
+                                {{ $resumen['omitidos'] }}
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {{-- DETALLE DE ERRORES --}}
+            @if (!empty($erroresImportacion))
+
+                <div class="alert alert-warning">
+
+                    <h5 class="fw-bold mb-2">
+                        <i class="fa fa-exclamation-triangle me-2"></i>
+                        Registros que no pudieron procesarse
+                    </h5>
+
+                    <p class="mb-0">
+                        Se encontraron {{ count($erroresImportacion) }}
+                        filas que no pudieron importarse.
+                        Revisa los motivos a continuación.
+                    </p>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-striped table-hover align-middle">
+
+                        <thead class="table-dark">
+
+                            <tr>
+                                <th class="text-center">Fila Excel</th>
+                                <th class="text-center">Documento</th>
+                                <th>Motivo</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach ($erroresImportacion as $errorImportacion)
+
+                                <tr>
+
+                                    <td class="text-center">
+                                        {{ $errorImportacion['fila'] }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {{ $errorImportacion['documento'] }}
+                                    </td>
+
+                                    <td>
+                                        {{ $errorImportacion['motivo'] }}
+                                    </td>
+
+                                </tr>
+
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            @else
+
+                <div class="alert alert-success mb-0">
+
+                    <i class="fa fa-check-circle me-2"></i>
+
+                    Todos los registros fueron procesados
+                    sin filas omitidas.
+
+                </div>
+
+            @endif
+
+        </div>
+
+    </div>
+
+@endif
+
+{{-- BUSCADOR Y FILTROS: SOLO DIRECCIÓN --}}
+@if ($esDireccion)
+    <div class="card border-0 shadow-sm mb-4"
+        style="border-left: 5px solid #781d2b !important;">
+
+        <div class="card-body">
+
+            <h5 class="fw-bold mb-3" style="color: #781d2b;">
+                <i class="fa fa-search me-2"></i>
+                Buscar perfiles
+            </h5>
+
+            <form action="{{ route('admission.index') }}" method="GET"
+                id="formFiltrosAdmission">
+
+                <div class="row g-3 align-items-end">
+
+                    {{-- DOCUMENTO --}}
+                    <div class="col-md-4">
+                        <label for="documento" class="form-label fw-semibold">
+                            Documento
+                        </label>
+
+                        <input type="text" id="documento" name="documento"
+                            class="form-control"
+                            placeholder="Ingrese el documento"
+                            value="{{ $filtros['documento'] }}">
+                    </div>
+                                        {{-- DEPARTAMENTO --}}
+                    <div class="col-md-4">
+                        <label for="departamento" class="form-label fw-semibold">
+                            Departamento
+                        </label>
+
+                        <select name="departamento" id="departamento"
+                            class="form-select">
+                            <option value="">Todos los departamentos</option>
+                        </select>
+                    </div>
+
+                    {{-- CIUDAD --}}
+                    <div class="col-md-4">
+                        <label for="ciudad" class="form-label fw-semibold">
+                            Ciudad
+                        </label>
+
+                        <select name="ciudad" id="ciudad"
+                            class="form-select">
+                            <option value="">Todas las ciudades</option>
+                        </select>
+                    </div>
+
+
+
+                    {{-- BOTONES --}}
+                    <div class="col-12 d-flex flex-wrap gap-2">
+
+                        <button type="submit" class="btn text-white"
+                            style="background-color: #781d2b;">
+                            <i class="fa fa-search me-1"></i>
+                            Buscar
+                        </button>
+
+                        <a href="{{ route('admission.index') }}"
+                            class="btn btn-outline-secondary">
+                            <i class="fa fa-eraser me-1"></i>
+                            Limpiar filtros
+                        </a>
+
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+@endif
 
                 <div class="table-responsive">
 
@@ -254,16 +499,32 @@
 
                                 </tr>
 
-                            @empty
+@empty
 
-                                <tr>
-                                    <td colspan="{{ $puedeVerDatosCompletos ? 20 : 8 }}"
-                                        class="text-center text-secondary py-4">
-                                        No hay perfiles de ingreso y egreso registrados.
-                                    </td>
-                                </tr>
+    <tr>
+        <td colspan="{{ $puedeVerDatosCompletos ? 20 : 8 }}"
+            class="text-center text-secondary py-4">
 
-                            @endforelse
+            @if ($esDireccion && (
+                $filtros['documento'] !== '' ||
+                $filtros['departamento'] !== '' ||
+                $filtros['ciudad'] !== ''
+            ))
+
+                <i class="fa fa-search fa-2x mb-2"></i>
+                <br>
+                No se encontraron perfiles que coincidan con los filtros.
+
+            @else
+
+                No hay perfiles de ingreso y egreso registrados.
+
+            @endif
+
+        </td>
+    </tr>
+
+@endforelse
 
                         </tbody>
 
@@ -279,6 +540,136 @@
     @include('partials.footer')
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+@if ($esDireccion)
+<script>
+document.addEventListener('DOMContentLoaded', async function () {
+
+    const ciudadSelect = document.getElementById('ciudad');
+    const departamentoSelect = document.getElementById('departamento');
+
+    if (!ciudadSelect || !departamentoSelect) return;
+
+    const ciudadInicial = @json($filtros['ciudad']);
+    const departamentoInicial = @json($filtros['departamento']);
+
+    let municipios = [];
+
+    try {
+        const respuesta = await fetch(
+            "{{ asset('data/municipios-colombia.json') }}"
+        );
+
+        if (!respuesta.ok) {
+            throw new Error('No se pudo cargar el catálogo de municipios.');
+        }
+
+        const datos = await respuesta.json();
+
+        // Solo registros cuyo nivel corresponde a municipios.
+        municipios = datos
+            .filter(item => item.level === 2)
+            .map(item => ({
+                id: item.id,
+                ciudad: item.name.local,
+                departamento: item.parent.name.local
+            }))
+            .sort((a, b) => a.ciudad.localeCompare(b.ciudad, 'es'));
+
+        // Obtener todos los departamentos del catálogo.
+        const departamentos = [...new Set(
+            municipios.map(item => item.departamento)
+        )].sort((a, b) => a.localeCompare(b, 'es'));
+
+        function cargarDepartamentos(departamentoSeleccionado = '') {
+
+            departamentoSelect.innerHTML = '';
+
+            const opcionInicial = document.createElement('option');
+            opcionInicial.value = '';
+            opcionInicial.textContent = 'Todos los departamentos';
+            departamentoSelect.appendChild(opcionInicial);
+
+            departamentos.forEach(departamento => {
+
+                const opcion = document.createElement('option');
+                opcion.value = departamento;
+                opcion.textContent = departamento;
+
+                if (departamento === departamentoSeleccionado) {
+                    opcion.selected = true;
+                }
+
+                departamentoSelect.appendChild(opcion);
+            });
+        }
+
+        function cargarCiudades(departamento = '', ciudadSeleccionada = '') {
+
+            ciudadSelect.innerHTML = '';
+
+            const opcionInicial = document.createElement('option');
+            opcionInicial.value = '';
+            opcionInicial.textContent = 'Todas las ciudades';
+            ciudadSelect.appendChild(opcionInicial);
+
+            const lista = departamento
+                ? municipios.filter(item => item.departamento === departamento)
+                : municipios;
+
+            lista.forEach(item => {
+
+                const opcion = document.createElement('option');
+                opcion.value = item.ciudad;
+                opcion.textContent = item.ciudad;
+                opcion.dataset.departamento = item.departamento;
+
+                if (item.ciudad === ciudadSeleccionada &&
+                    item.departamento === departamento) {
+                    opcion.selected = true;
+                }
+
+                ciudadSelect.appendChild(opcion);
+            });
+        }
+
+        // Carga inicial conservando los filtros enviados por Laravel.
+        cargarDepartamentos(departamentoInicial);
+        cargarCiudades(departamentoInicial, ciudadInicial);
+
+        // Al seleccionar ciudad, se actualiza el departamento.
+        ciudadSelect.addEventListener('change', function () {
+
+            const opcion = this.options[this.selectedIndex];
+            const departamento = opcion.dataset.departamento || '';
+
+            cargarDepartamentos(departamento);
+
+            if (departamento) {
+                cargarCiudades(departamento, this.value);
+            } else {
+                cargarCiudades();
+            }
+        });
+
+        // Al seleccionar departamento, se filtran las ciudades.
+        departamentoSelect.addEventListener('change', function () {
+
+            cargarCiudades(this.value);
+        });
+
+    } catch (error) {
+        console.error('Error al cargar municipios:', error);
+
+        ciudadSelect.innerHTML =
+            '<option value="">Error al cargar las ciudades</option>';
+
+        departamentoSelect.innerHTML =
+            '<option value="">Error al cargar departamentos</option>';
+    }
+});
+</script>
+@endif
 
 </body>
 </html>

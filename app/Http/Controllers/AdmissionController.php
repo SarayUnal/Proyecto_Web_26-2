@@ -10,6 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Imports\AdmissionImport;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Imports\HeadingRowFormatter;
 
 class AdmissionController extends Controller
 {
@@ -69,53 +72,120 @@ class AdmissionController extends Controller
     // MOSTRAR PERFILES DE INGRESO Y EGRESO
     // =====================================================
 
-    public function index()
-    {
-        if ($this->esDireccion()) {
+    public function index(Request $request)
+{
+    $departamentos = [];
+    $ciudades = [];
+    $filtros = [
+        'documento' => '',
+        'departamento' => '',
+        'ciudad' => '',
+    ];
 
-            // Dirección consulta todos los perfiles.
-            $admission = Admission::with('student')->get();
+    if ($this->esDireccion()) {
 
-        } elseif ($this->esEstudiante()) {
+        // Obtener filtros del formulario.
+        $filtros['documento'] = trim($request->input('documento', ''));
+        $filtros['departamento'] = trim($request->input('departamento', ''));
+        $filtros['ciudad'] = trim($request->input('ciudad', ''));
 
-            // Estudiante consulta únicamente su perfil.
-            $admission = Admission::with('student')
-                ->whereHas('student', function ($consulta) {
-                    $consulta->where('id_usuario', auth()->id());
-                })
-                ->get();
+        // Consulta base de perfiles.
+        $consulta = Admission::with('student');
 
-        } elseif ($this->esProfesor()) {
-
-            // Profesor consulta perfiles de estudiantes asignados.
-            $profesor = $this->profesorActual();
-
-            if (!$profesor) {
-                abort(403, 'No tiene un perfil de profesor asociado.');
-            }
-
-            // Se limita la consulta a campos académicos.
-            $admission = Admission::select(
-                'id',
-                'student_id',
-                'school',
-                'saber11_score',
-                'admission_score',
-                'admission_rank'
-            )
-                ->with('student')
-                ->whereHas('student.thesis', function ($consulta) use ($profesor) {
-                    $consulta->where('director_id', $profesor->id)
-                        ->orWhere('co_director_id', $profesor->id);
-                })
-                ->get();
-
-        } else {
-            abort(403, 'No tiene permiso para consultar estos perfiles.');
+        // Buscar por documento.
+        if ($filtros['documento'] !== '') {
+            $consulta->whereHas('student', function ($subconsulta) use ($filtros) {
+                $subconsulta->where(
+                    'documento',
+                    'like',
+                    '%' . $filtros['documento'] . '%'
+                );
+            });
         }
 
-        return view('admission.index', compact('admission'));
+        // Filtrar por departamento.
+        if ($filtros['departamento'] !== '') {
+            $consulta->where('origin_department', $filtros['departamento']);
+        }
+
+        // Filtrar por ciudad.
+        if ($filtros['ciudad'] !== '') {
+            $consulta->where('origin_city', $filtros['ciudad']);
+        }
+
+        $admission = $consulta->get();
+
+        // Obtener departamentos disponibles.
+        $departamentos = Admission::whereNotNull('origin_department')
+            ->where('origin_department', '<>', '')
+            ->distinct()
+            ->orderBy('origin_department')
+            ->pluck('origin_department')
+            ->toArray();
+
+        // Obtener ciudades.
+        $consultaCiudades = Admission::whereNotNull('origin_city')
+            ->where('origin_city', '<>', '');
+
+        // Si se seleccionó departamento, limitar ciudades.
+        if ($filtros['departamento'] !== '') {
+            $consultaCiudades->where(
+                'origin_department',
+                $filtros['departamento']
+            );
+        }
+
+        $ciudades = $consultaCiudades
+            ->distinct()
+            ->orderBy('origin_city')
+            ->pluck('origin_city')
+            ->toArray();
+
+    } elseif ($this->esEstudiante()) {
+
+        // Estudiante consulta únicamente su perfil.
+        $admission = Admission::with('student')
+            ->whereHas('student', function ($consulta) {
+                $consulta->where('id_usuario', auth()->id());
+            })
+            ->get();
+
+    } elseif ($this->esProfesor()) {
+
+        // Profesor consulta perfiles de estudiantes asignados.
+        $profesor = $this->profesorActual();
+
+        if (!$profesor) {
+            abort(403, 'No tiene un perfil de profesor asociado.');
+        }
+
+        // Se limita la consulta a campos académicos.
+        $admission = Admission::select(
+            'id',
+            'student_id',
+            'school',
+            'saber11_score',
+            'admission_score',
+            'admission_rank'
+        )
+            ->with('student')
+            ->whereHas('student.thesis', function ($consulta) use ($profesor) {
+                $consulta->where('director_id', $profesor->id)
+                    ->orWhere('co_director_id', $profesor->id);
+            })
+            ->get();
+
+    } else {
+        abort(403, 'No tiene permiso para consultar estos perfiles.');
     }
+
+    return view('admission.index', compact(
+        'admission',
+        'departamentos',
+        'ciudades',
+        'filtros'
+    ));
+}
 
     // =====================================================
     // MOSTRAR FORMULARIO DE CREACIÓN
@@ -416,6 +486,7 @@ class AdmissionController extends Controller
 // IMPORTAR PERFILES DESDE EXCEL
 // =====================================================
 
+
 public function import(Request $request)
 {
     // Únicamente Dirección puede importar archivos.
@@ -423,6 +494,7 @@ public function import(Request $request)
         abort(403, 'No tienes permiso para importar archivos.');
     }
 
+    // Validar el archivo seleccionado.
     $request->validate([
         'archivo_excel' => 'required|file|mimes:xlsx,xls,csv|max:10240',
     ], [
@@ -432,25 +504,120 @@ public function import(Request $request)
         'archivo_excel.max' => 'El archivo no puede superar los 10 MB.',
     ]);
 
-    $importacion = new AdmissionImport();
+    $archivo = $request->file('archivo_excel');
 
-    Excel::import(
-        $importacion,
-        $request->file('archivo_excel')
+    /*
+    |--------------------------------------------------------------------------
+    | 1. Comprobar los encabezados del archivo
+    |--------------------------------------------------------------------------
+    */
+
+    try {
+
+        $documentoExcel = IOFactory::load($archivo->getRealPath());
+
+        // Obtener específicamente la hoja Admitidos.
+        $hoja = $documentoExcel->getSheetByName('Admitidos');
+
+        if (!$hoja) {
+
+            $documentoExcel->disconnectWorksheets();
+            unset($documentoExcel);
+
+            return back()->with(
+                'error',
+                'El archivo no contiene una hoja llamada Admitidos.'
+            );
+        }
+
+        $ultimaColumna = $hoja->getHighestDataColumn();
+
+        $encabezados = $hoja->rangeToArray(
+            'A1:' . $ultimaColumna . '1',
+            null,
+            true,
+            true,
+            false
+        )[0] ?? [];
+
+        // Normalizar encabezados.
+        $encabezados = array_map(function ($encabezado) {
+            return Str::slug(trim((string) $encabezado), '_');
+        }, $encabezados);
+
+        // Liberar memoria.
+        $documentoExcel->disconnectWorksheets();
+        unset($documentoExcel);
+
+    } catch (\Throwable $e) {
+
+        return back()->with(
+            'error',
+            'No fue posible leer el archivo. Verifica que sea un Excel o CSV válido.'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 2. Verificar las columnas obligatorias
+    |--------------------------------------------------------------------------
+    */
+
+    $columnasRequeridas = [
+        'documento',
+    ];
+
+    $faltantes = array_diff(
+        $columnasRequeridas,
+        $encabezados
     );
 
-    return redirect()
-        ->route('admission.index')
-        ->with(
-            'success',
-            'Importación completada. Nuevos perfiles: '
-            . $importacion->importados
-            . '. Perfiles actualizados: '
-            . $importacion->actualizados
-            . '. Filas omitidas: '
-            . $importacion->omitidos
-            . '.'
+    if (!empty($faltantes)) {
+
+        return back()->with(
+            'error',
+            'El archivo no contiene las columnas obligatorias. Faltan: '
+            . implode(', ', $faltantes)
         );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | 3. Importar exclusivamente la hoja Admitidos
+    |--------------------------------------------------------------------------
+    */
+
+    try {
+
+        HeadingRowFormatter::default('slug');
+
+        $importacion = new AdmissionImport();
+
+        Excel::import(
+            $importacion,
+            $archivo
+        );
+
+        return redirect()
+            ->route('admission.index')
+            ->with('success', 'Importación finalizada.')
+            ->with('import_resumen', [
+                'importados' => $importacion->importados,
+                'actualizados' => $importacion->actualizados,
+                'omitidos' => $importacion->omitidos,
+            ])
+            ->with('import_errores', $importacion->errores);
+
+    } catch (\Throwable $e) {
+
+        return redirect()
+            ->route('admission.index')
+            ->with(
+                'error',
+                'Ocurrió un problema al procesar el archivo Excel. Verifica su contenido e inténtalo nuevamente.'
+            );
+    }
 }
+
 
 }
