@@ -64,20 +64,21 @@
 
         </div>
 
-        {{-- BUSCADOR DE SOLICITUDES --}}
-<div class="card shadow-sm mb-4">
-    <div class="card-body">
+      {{-- BUSCADOR DE SOLICITUDES: SOLAMENTE DIRECCIÓN --}}
+@if ($esDireccion)
 
-        <h5 class="mb-3">
-            <i class="bi bi-search"></i>
-            Buscar solicitudes
-        </h5>
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
 
-        <form action="{{ route('requests.index') }}" method="GET">
-            <div class="row g-3 align-items-end">
+            <h5 class="mb-3">
+                <i class="fa fa-search"></i>
+                Buscar solicitudes
+            </h5>
 
-                {{-- Documento: solamente Dirección --}}
-                @if ($esDireccion)
+            <form action="{{ route('requests.index') }}" method="GET">
+                <div class="row g-3 align-items-end">
+
+                    {{-- Documento del estudiante --}}
                     <div class="col-md-5">
                         <label for="documento" class="form-label">
                             Documento del estudiante
@@ -92,50 +93,50 @@
                             value="{{ $documento ?? '' }}"
                         >
                     </div>
-                @endif
 
-                {{-- Tipo de solicitud --}}
-                <div class="col-md-{{ $esDireccion ? '5' : '8' }}">
-                    <label for="tipo" class="form-label">
-                        Tipo de solicitud
-                    </label>
+                    {{-- Tipo de solicitud --}}
+                    <div class="col-md-5">
+                        <label for="tipo" class="form-label">
+                            Tipo de solicitud
+                        </label>
 
-                    <select name="tipo" id="tipo" class="form-select">
-                        <option value="">Todos los tipos</option>
+                        <select name="tipo" id="tipo" class="form-select">
+                            <option value="">Todos los tipos</option>
 
-                        @foreach ($tiposPermitidos as $tipo)
-                            <option
-                                value="{{ $tipo }}"
-                                {{ ($filtroTipo ?? '') == $tipo ? 'selected' : '' }}
-                            >
-                                {{ $tipo }}
-                            </option>
-                        @endforeach
-                    </select>
+                            @foreach ($tiposPermitidos as $tipo)
+                                <option
+                                    value="{{ $tipo }}"
+                                    {{ ($filtroTipo ?? '') == $tipo ? 'selected' : '' }}
+                                >
+                                    {{ $tipo }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Buscar --}}
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fa fa-search"></i>
+                            Buscar
+                        </button>
+                    </div>
+
+                    <div class="col-12">
+                        <a href="{{ route('requests.index') }}"
+                           class="btn btn-outline-secondary btn-sm">
+                            <i class="fa fa-refresh"></i>
+                            Limpiar filtros
+                        </a>
+                    </div>
+
                 </div>
+            </form>
 
-                {{-- Botones --}}
-                <div class="col-md-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-search"></i>
-                        Buscar
-                    </button>
-                </div>
-
-                <div class="col-12">
-                    <a href="{{ route('requests.index') }}"
-                       class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                        Limpiar filtros
-                    </a>
-                </div>
-
-            </div>
-        </form>
-
+        </div>
     </div>
-</div>
 
+@endif
 @if ($esDireccion)
 
     <!-- ESTADÍSTICAS DE SOLICITUDES -->

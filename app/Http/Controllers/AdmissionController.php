@@ -496,11 +496,11 @@ public function import(Request $request)
 
     // Validar el archivo seleccionado.
     $request->validate([
-        'archivo_excel' => 'required|file|mimes:xlsx,xls,csv|max:10240',
+        'archivo_excel' => 'required|file|mimes:xlsx,xls|max:10240',
     ], [
         'archivo_excel.required' => 'Debes seleccionar un archivo.',
         'archivo_excel.file' => 'El archivo seleccionado no es válido.',
-        'archivo_excel.mimes' => 'El archivo debe tener formato XLSX, XLS o CSV.',
+        'archivo_excel.mimes' => 'El archivo debe tener formato XLSX, XLS',
         'archivo_excel.max' => 'El archivo no puede superar los 10 MB.',
     ]);
 
@@ -553,7 +553,7 @@ public function import(Request $request)
 
         return back()->with(
             'error',
-            'No fue posible leer el archivo. Verifica que sea un Excel o CSV válido.'
+            'No fue posible leer el archivo. Verifica que sea un Excel válido.'
         );
     }
 
