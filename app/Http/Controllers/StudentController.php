@@ -72,17 +72,17 @@ class StudentController extends Controller
             && auth()->user()->id_rol == $rol->id;
     }
 
-private function esProfesor()
-{
-    $usuario = auth()->user();
+    private function esProfesor()
+    {
+        $usuario = auth()->user();
 
-    if (!$usuario) {
-        return false;
+        if (!$usuario) {
+            return false;
+        }
+
+        return $usuario->role &&
+            strtolower(trim($usuario->role->nombre)) === 'profesor';
     }
-
-    return $usuario->role &&
-        strtolower(trim($usuario->role->nombre)) === 'profesor';
-}
 
     private function profesorActual()
     {
@@ -139,8 +139,7 @@ private function esProfesor()
                 $practicas->where('teacher_id', $profesor->id);
             });
 
-            // Estudiantes con interacciones interdisciplinarias
-            // relacionadas con el profesor.
+            // Estudiantes con interacciones interdisciplinarias.
             if ($nombreProfesor) {
                 $consulta->orWhereHas('interdisciplinaryInteractions', function ($interacciones) use ($nombreProfesor) {
                     $interacciones->where('docente_relacionado', $nombreProfesor);
@@ -211,6 +210,7 @@ private function esProfesor()
 
     // =====================================================
     // REGISTRAR UN ESTUDIANTE Y CREAR SU USUARIO
+    // LOGIN Y CORREO AUTOMÁTICOS
     // =====================================================
 
     public function store(Request $request)
@@ -270,20 +270,60 @@ private function esProfesor()
 
         $rol = Role::where('nombre', 'Estudiante')->firstOrFail();
 
-        // Verificar que el login no exista.
-        if (User::where('login', $datos['documento'])->exists()) {
+        // =====================================================
+        // GENERAR LOGIN AUTOMÁTICO
+        // PRIMERA LETRA DEL NOMBRE + PRIMER APELLIDO
+        // =====================================================
+
+        $primeraLetra = mb_substr(
+            trim($datos['nombre']),
+            0,
+            1,
+            'UTF-8'
+        );
+
+        $loginBase = mb_strtolower(
+            $primeraLetra . trim($datos['primer_apellido']),
+            'UTF-8'
+        );
+
+        // Eliminar tildes y caracteres especiales.
+        $loginBase = Str::ascii($loginBase);
+
+        // Eliminar espacios, guiones y símbolos.
+        $loginBase = preg_replace('/[^a-zA-Z0-9]/', '', $loginBase);
+
+        $loginBase = strtolower($loginBase);
+
+        // Evitar que el login base quede vacío.
+        if (empty($loginBase)) {
             return back()->withInput()->withErrors([
-                'documento' => 'Ya existe una cuenta institucional con este documento como login.'
+                'nombre' => 'No fue posible generar el login a partir del nombre y apellido.'
             ]);
         }
 
-        // Crear usuario y estudiante dentro de una transacción.
-        DB::transaction(function () use ($datos, $rol) {
+        // Buscar un login disponible.
+        $login = $loginBase;
+        $contador = 1;
+
+        while (User::where('login', $login)->exists()) {
+            $login = $loginBase . $contador;
+            $contador++;
+        }
+
+        // Generar correo institucional.
+        $email = $login . '@unal.edu.co';
+
+        // =====================================================
+        // CREAR USUARIO Y ESTUDIANTE EN UNA TRANSACCIÓN
+        // =====================================================
+
+        DB::transaction(function () use ($datos, $rol, $login, $email) {
 
             $usuario = User::create([
                 'id_rol' => $rol->id,
-                'login' => $datos['documento'],
-                'email' => 'estudiante' . $datos['documento'] . '@unal.edu.co',
+                'login' => $login,
+                'email' => $email,
                 'password' => Hash::make($datos['documento']),
             ]);
 
@@ -308,7 +348,12 @@ private function esProfesor()
         });
 
         return redirect()->route('students.index')
-            ->with('success', 'Estudiante y cuenta institucional registrados correctamente. El login y la contraseña inicial corresponden al documento.');
+            ->with(
+                'success',
+                'Estudiante registrado correctamente. Login generado: ' . $login .
+                '. Correo institucional: ' . $email .
+                '. La contraseña inicial corresponde al documento.'
+            );
     }
 
     // =====================================================
@@ -512,251 +557,251 @@ private function esProfesor()
     // BUSCAR ESTUDIANTES
     // =====================================================
 
-public function search(Request $request)
-{
-    $documento = $request->input('documento');
-    $estado = $request->input('estado');
-    $semestre = $request->input('semestre');
-    $tipoSolicitud = $request->input('tipo_solicitud');
+    public function search(Request $request)
+    {
+        $documento = $request->input('documento');
+        $estado = $request->input('estado');
+        $semestre = $request->input('semestre');
+        $tipoSolicitud = $request->input('tipo_solicitud');
 
-    // DIRECCIÓN PUEDE BUSCAR TODOS LOS ESTUDIANTES.
-    if ($this->esDireccion()) {
+        // DIRECCIÓN PUEDE BUSCAR TODOS LOS ESTUDIANTES.
+        if ($this->esDireccion()) {
 
-        $consulta = Student::with('user');
+            $consulta = Student::with('user');
 
-    // EL PROFESOR SOLO PUEDE BUSCAR SUS ESTUDIANTES RELACIONADOS.
-    } elseif ($this->esProfesor()) {
+        // EL PROFESOR SOLO PUEDE BUSCAR SUS ESTUDIANTES RELACIONADOS.
+        } elseif ($this->esProfesor()) {
 
-        $consulta = $this->estudiantesDelProfesor()
-            ->with('user');
+            $consulta = $this->estudiantesDelProfesor()
+                ->with('user');
 
-    // EL ESTUDIANTE ACCEDE A SU PROPIO RESUMEN.
-    } elseif ($this->esEstudiante()) {
+        // EL ESTUDIANTE ACCEDE A SU PROPIO RESUMEN.
+        } elseif ($this->esEstudiante()) {
 
-        $student = Student::where('id_usuario', auth()->id())
-            ->firstOrFail();
+            $student = Student::where('id_usuario', auth()->id())
+                ->firstOrFail();
 
-        return redirect()->route('summary', $student->id);
+            return redirect()->route('summary', $student->id);
 
-    } else {
+        } else {
 
-        abort(403, 'No tiene permiso para buscar estudiantes.');
+            abort(403, 'No tiene permiso para buscar estudiantes.');
+        }
+
+        // FILTRAR POR DOCUMENTO.
+        if ($documento) {
+            $consulta->where('documento', 'like', '%' . $documento . '%');
+        }
+
+        // FILTRAR POR ESTADO.
+        if ($estado) {
+            $consulta->where('estado', $estado);
+        }
+
+        // FILTRAR POR SEMESTRE.
+        if ($semestre !== null && $semestre !== '') {
+            $consulta->where('matriculas', $semestre);
+        }
+
+        // FILTRAR POR TIPO DE SOLICITUD.
+        if ($tipoSolicitud) {
+
+            $consulta->whereIn('id', function ($subconsulta) use ($tipoSolicitud) {
+
+                $subconsulta->select('student_id')
+                    ->from('requests')
+                    ->where('tipo', trim($tipoSolicitud));
+
+            });
+        }
+
+        // OBTENER RESULTADOS.
+        $students = $consulta
+            ->orderBy('documento')
+            ->get();
+
+        // OBTENER LOS TIPOS DE SOLICITUD REGISTRADOS.
+        $tiposSolicitud = [
+            'Carga mínima',
+            'Carga máxima',
+            'Homologación de asignaturas',
+            'Convalidación de asignaturas',
+            'Reingreso',
+            'Traslado',
+            'Doble Titulación',
+            'Cancelación de asignaturas',
+            'Cancelación de periodo académico',
+        ];
+
+        return view('search', compact(
+            'students',
+            'documento',
+            'estado',
+            'semestre',
+            'tipoSolicitud',
+            'tiposSolicitud'
+        ));
     }
 
-    // FILTRAR POR DOCUMENTO.
-    if ($documento) {
-        $consulta->where('documento', 'like', '%' . $documento . '%');
-    }
+    // =====================================================
+    // PERFIL INTEGRAL DEL ESTUDIANTE
+    // =====================================================
 
-    // FILTRAR POR ESTADO.
-    if ($estado) {
-        $consulta->where('estado', $estado);
-    }
+    public function summary($id)
+    {
+        $student = Student::with([
+            'user',
+            'interventions.teacher',
+            'requests',
+            'practices.teacher',
+            'interdisciplinaryInteractions',
+            'admission',
+            'thesis.director',
+            'thesis.coDirector'
+        ])->findOrFail($id);
 
-    // FILTRAR POR SEMESTRE, CALCULADO SEGÚN LAS MATRÍCULAS.
-    if ($semestre !== null && $semestre !== '') {
-        $consulta->where('matriculas', $semestre);
-    }
+        $esProfesor = $this->esProfesor();
+        $esDireccion = $this->esDireccion();
+        $esEstudiante = $this->esEstudiante();
 
-    // FILTRAR POR TIPO DE SOLICITUD.
-    if ($tipoSolicitud) {
-
-    $consulta->whereIn('id', function ($subconsulta) use ($tipoSolicitud) {
-
-        $subconsulta->select('student_id')
-            ->from('requests')
-            ->where('tipo', trim($tipoSolicitud));
-
-    });
-
-}
-    // OBTENER RESULTADOS.
-    $students = $consulta
-        ->orderBy('documento')
-        ->get();
-
-    // OBTENER LOS TIPOS DE SOLICITUD REGISTRADOS.
-    $tiposSolicitud = [
-    'Carga mínima',
-    'Carga máxima',
-    'Homologación de asignaturas',
-    'Convalidación de asignaturas',
-    'Reingreso',
-    'Traslado',
-    'Doble Titulación',
-    'Cancelación de asignaturas',
-    'Cancelación de periodo académico',
-];
-    return view('search', compact(
-        'students',
-        'documento',
-        'estado',
-        'semestre',
-        'tipoSolicitud',
-        'tiposSolicitud'
-    ));
-}
-
-public function summary($id)
-{
-    $student = Student::with([
-        'user',
-        'interventions.teacher',
-        'requests',
-        'practices.teacher',
-        'interdisciplinaryInteractions',
-        'admission',
-        'thesis.director',
-        'thesis.coDirector'
-    ])->findOrFail($id);
-
-    $esProfesor = $this->esProfesor();
-    $esDireccion = $this->esDireccion();
-    $esEstudiante = $this->esEstudiante();
-
-    // Dirección puede consultar cualquier estudiante.
-    if ($esDireccion) {
-        return view('summary', compact('student', 'esProfesor'));
-    }
-
-    // El estudiante puede consultar su propio perfil.
-    if ($esEstudiante) {
-
-        $estudianteActual = Student::where('id_usuario', auth()->id())->first();
-
-        if ($estudianteActual && $estudianteActual->id == $student->id) {
+        // Dirección puede consultar cualquier estudiante.
+        if ($esDireccion) {
             return view('summary', compact('student', 'esProfesor'));
         }
+
+        // El estudiante puede consultar su propio perfil.
+        if ($esEstudiante) {
+
+            $estudianteActual = Student::where('id_usuario', auth()->id())
+                ->first();
+
+            if ($estudianteActual && $estudianteActual->id == $student->id) {
+                return view('summary', compact('student', 'esProfesor'));
+            }
+        }
+
+        // El profesor puede consultar estudiantes relacionados con él.
+        if ($this->esProfesor() && $this->estudianteAsignadoAlProfesor($student)) {
+            return view('summary', [
+                'student' => $student,
+                'esProfesor' => true
+            ]);
+        }
+
+        abort(403, 'No tiene permiso para consultar este perfil estudiantil.');
     }
 
-    // El profesor puede consultar estudiantes relacionados con él.
-    if ($this->esProfesor() && $this->estudianteAsignadoAlProfesor($student)) {
-    return view('summary', [
-        'student' => $student,
-        'esProfesor' => true
-    ]);
-}
+    // =====================================================
+    // IMPORTAR ESTUDIANTES
+    // =====================================================
 
-    abort(403, 'No tiene permiso para consultar este perfil estudiantil.');
-}
+    public function import(Request $request)
+    {
+        // Solo Dirección puede importar estudiantes.
+        if (!$this->esDireccion()) {
+            abort(403, 'No tiene permiso para importar estudiantes.');
+        }
 
-public function import(Request $request)
-{
-    // Solo Dirección puede importar estudiantes
-    if (!$this->esDireccion()) {
-        abort(403, 'No tiene permiso para importar estudiantes.');
+        // Validar archivo.
+        $request->validate([
+            'archivo' => 'required|file|mimes:xlsx,xls|max:5120',
+        ], [
+            'archivo.required' => 'Debe seleccionar un archivo Excel.',
+            'archivo.file' => 'El archivo seleccionado no es válido.',
+            'archivo.mimes' => 'El archivo debe ser Excel (.xlsx o .xls).',
+            'archivo.max' => 'El archivo no puede superar los 5 MB.',
+        ]);
+
+        $archivo = $request->file('archivo');
+
+        // =====================================================
+        // 1. VERIFICAR ENCABEZADOS
+        // =====================================================
+
+        try {
+
+            $documentoExcel = IOFactory::load($archivo->getRealPath());
+
+            $hoja = $documentoExcel->getActiveSheet();
+
+            $ultimaColumna = $hoja->getHighestColumn();
+
+            $encabezados = $hoja->rangeToArray(
+                'A1:' . $ultimaColumna . '1',
+                null,
+                true,
+                true,
+                false
+            )[0] ?? [];
+
+            // Normalizar encabezados.
+            $encabezados = array_map(function ($encabezado) {
+                return Str::slug(trim((string) $encabezado), '_');
+            }, $encabezados);
+
+            // Liberar memoria.
+            $documentoExcel->disconnectWorksheets();
+            unset($documentoExcel);
+
+        } catch (\Throwable $e) {
+
+            return back()->with(
+                'error',
+                'No fue posible leer el archivo Excel. Verifica que sea un archivo válido.'
+            );
+        }
+
+        // =====================================================
+        // 2. COMPROBAR COLUMNAS OBLIGATORIAS
+        // =====================================================
+
+        $columnasRequeridas = [
+            'documento',
+            'nombre_legal',
+            'apellido1_legal',
+        ];
+
+        $faltantes = array_diff($columnasRequeridas, $encabezados);
+
+        if (!empty($faltantes)) {
+
+            return back()->with(
+                'error',
+                'El archivo Excel no contiene todas las columnas requeridas. Faltan: '
+                . implode(', ', $faltantes)
+            );
+        }
+
+        // =====================================================
+        // 3. IMPORTAR ESTUDIANTES
+        // =====================================================
+
+        try {
+
+            HeadingRowFormatter::default('slug');
+
+            $importacion = new StudentImport();
+
+            Excel::import($importacion, $archivo);
+
+            // =====================================================
+            // 4. RESUMEN DE IMPORTACIÓN
+            // =====================================================
+
+            return redirect()->route('students.index')
+                ->with('import_resumen', [
+                    'creados' => $importacion->creados,
+                    'actualizados' => $importacion->actualizados,
+                    'rechazados' => $importacion->rechazados,
+                ])
+                ->with('import_errores', $importacion->errores);
+
+        } catch (\Throwable $e) {
+
+            return redirect()->route('students.index')->with(
+                'error',
+                'Ocurrió un problema al procesar el archivo Excel. Verifica su contenido e inténtalo nuevamente.'
+            );
+        }
     }
-
-    // Validar que se haya seleccionado un archivo Excel
-    $request->validate([
-        'archivo' => 'required|file|mimes:xlsx,xls|max:5120',
-    ], [
-        'archivo.required' => 'Debe seleccionar un archivo Excel.',
-        'archivo.file' => 'El archivo seleccionado no es válido.',
-        'archivo.mimes' => 'El archivo debe ser Excel (.xlsx o .xls).',
-        'archivo.max' => 'El archivo no puede superar los 5 MB.',
-    ]);
-
-    $archivo = $request->file('archivo');
-
-    /*
-    |--------------------------------------------------------------------------
-    | 1. Verificar los encabezados del Excel
-    |--------------------------------------------------------------------------
-    */
-
-    try {
-
-        $documentoExcel = IOFactory::load($archivo->getRealPath());
-
-        $hoja = $documentoExcel->getActiveSheet();
-
-        $ultimaColumna = $hoja->getHighestColumn();
-
-        $encabezados = $hoja->rangeToArray(
-            'A1:' . $ultimaColumna . '1',
-            null,
-            true,
-            true,
-            false
-        )[0] ?? [];
-
-        // Normalizar los nombres de las columnas
-        $encabezados = array_map(function ($encabezado) {
-            return Str::slug(trim((string) $encabezado), '_');
-        }, $encabezados);
-
-        // Liberar memoria
-        $documentoExcel->disconnectWorksheets();
-        unset($documentoExcel);
-
-    } catch (\Throwable $e) {
-
-        return back()->with(
-            'error',
-            'No fue posible leer el archivo Excel. Verifica que sea un archivo válido.'
-        );
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | 2. Comprobar las columnas obligatorias
-    |--------------------------------------------------------------------------
-    */
-
-    $columnasRequeridas = [
-        'documento',
-        'nombre_legal',
-        'apellido1_legal',
-    ];
-
-    $faltantes = array_diff($columnasRequeridas, $encabezados);
-
-    if (!empty($faltantes)) {
-
-        return back()->with(
-            'error',
-            'El archivo Excel no contiene todas las columnas requeridas. Faltan: '
-            . implode(', ', $faltantes)
-        );
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | 3. Importar los estudiantes
-    |--------------------------------------------------------------------------
-    */
-
-    try {
-
-        // Configurar los encabezados para Laravel Excel
-        HeadingRowFormatter::default('slug');
-
-        $importacion = new StudentImport();
-
-        Excel::import($importacion, $archivo);
-
-        /*
-        |--------------------------------------------------------------------------
-        | 4. Mostrar el resumen de la importación
-        |--------------------------------------------------------------------------
-        */
-
-        return redirect()->route('students.index')
-            ->with('import_resumen', [
-                'creados' => $importacion->creados,
-                'actualizados' => $importacion->actualizados,
-                'rechazados' => $importacion->rechazados,
-            ])
-            ->with('import_errores', $importacion->errores);
-
-    } catch (\Throwable $e) {
-
-        return redirect()->route('students.index')->with(
-            'error',
-            'Ocurrió un problema al procesar el archivo Excel. Verifica su contenido e inténtalo nuevamente.'
-        );
-    }
-}
-
 }
