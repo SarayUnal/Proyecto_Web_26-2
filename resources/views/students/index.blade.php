@@ -65,17 +65,62 @@
         </div>
 
         <!-- Mensaje de confirmación -->
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
 
-                {{ session('success') }}
+{{-- MENSAJES DE IMPORTACIÓN --}}
 
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="alert" aria-label="Cerrar">
-                </button>
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
 
-            </div>
-        @endif
+@if (session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>Error:</strong> {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+@endif
+
+@if (session('import_resumen'))
+    <div class="alert alert-success shadow-sm" role="alert">
+        <h5 class="fw-bold mb-3">Resultado de la importación</h5>
+
+        <p class="mb-1">
+            <strong>Estudiantes creados:</strong>
+            {{ session('import_resumen.creados') }}
+        </p>
+
+        <p class="mb-1">
+            <strong>Estudiantes actualizados:</strong>
+            {{ session('import_resumen.actualizados') }}
+        </p>
+
+        <p class="mb-1">
+            <strong>Registros rechazados:</strong>
+            {{ session('import_resumen.rechazados') }}
+        </p>
+    </div>
+@endif
+
+@if (session('import_errores'))
+    <div class="alert alert-warning shadow-sm">
+        <h5 class="fw-bold">Detalles de los registros rechazados</h5>
+
+        <ul class="mb-0">
+            @foreach (session('import_errores') as $error)
+                <li>
+                    @if(is_array($error))
+                        {{ json_encode($error, JSON_UNESCAPED_UNICODE) }}
+                    @else
+                        {{ $error }}
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 
         <!-- Listado de estudiantes -->
         @forelse ($students as $student)

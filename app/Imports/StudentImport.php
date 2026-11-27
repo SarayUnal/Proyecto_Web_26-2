@@ -9,19 +9,14 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use PhpOffice\PhpSpreadsheet\Shared\Date;
-use Carbon\Carbon;
-use Throwable;
 
 class StudentImport implements ToCollection, WithHeadingRow
 {
     public $creados = 0;
     public $actualizados = 0;
     public $rechazados = 0;
-
     public $errores = [];
 
     private $sexos = [
@@ -66,75 +61,146 @@ class StudentImport implements ToCollection, WithHeadingRow
 
         foreach ($rows as $indice => $row) {
 
-            // Número real de fila en el Excel.
             $numeroFila = $indice + 2;
 
+            // Ignorar filas completamente vacías.
+            if ($this->filaVacia($row)) {
+                continue;
+            }
+
             try {
-                $documento = trim((string) ($row['documento'] ?? ''));
 
-                // Normalizar documentos que Excel interpreta como números.
-                $documento = preg_replace('/\.0$/', '', $documento);
+                // Leer columnas sin depender de cómo fueron normalizados los encabezados.
+                $documento = $this->leer($row, [
+                    'documento'
+                ]);
 
-                $nombre = trim((string) ($row['nombre_legal'] ?? ''));
-                $apellido = trim((string) ($row['apellido1_legal'] ?? ''));
-                $segundoApellido = trim((string) ($row['apellido2_legal'] ?? ''));
-
-                // Convertir la fecha antes de validarla.
-                $fecha = $this->convertirFecha(
-                    $row['fecha_nacimiento'] ?? null
-                );
+                if ($documento !== null) {
+                    $documento = preg_replace('/\.0$/', '', (string) $documento);
+                }
 
                 $datos = [
                     'documento' => $documento,
-                    'nombre' => $nombre,
-                    'primer_apellido' => $apellido,
-                    'segundo_apellido' => $segundoApellido,
-                    'fecha_nacimiento' => $fecha,
-                    'acceso' => $this->valor($row['acceso'] ?? null),
-                    'subacceso' => $this->valor($row['subacceso'] ?? null),
-                    'sexo' => $this->valor($row['sexo_legal'] ?? null),
-                    'genero' => $this->valor($row['genero'] ?? null),
-                    'estrato' => $this->valor($row['estrato'] ?? null),
-                    'PBM' => $this->valor($row['pbm'] ?? null),
-                    'matriculas' => $this->valor($row['matriculas'] ?? null),
-                    'tipo_colegio' => $this->valor($row['tipcolegio'] ?? null),
-                    'ano_terminacion_colegio' => $this->valor(
-                        $row['ano_terminacion_colegio'] ?? null
+                    'nombre' => $this->leer($row, [
+                        'nombre_legal', 'nombre'
+                    ]),
+                    'primer_apellido' => $this->leer($row, [
+                        'apellido1_legal', 'primer_apellido', 'apellido1'
+                    ]),
+                    'segundo_apellido' => $this->leer($row, [
+                        'apellido2_legal', 'segundo_apellido', 'apellido2'
+                    ]),
+                    'fecha_nacimiento' => null,
+
+                    'edad' => $this->normalizarEdad(
+                        $this->leer($row, ['edad'])
                     ),
+
+                    'sexo' => $this->normalizarOpcion(
+                        $this->leer($row, ['sexo_legal', 'sexo']),
+                        $this->sexos
+                    ),
+
+              'genero' => $this->normalizarGenero(
+    $this->leer($row, ['genero'])
+),
+
+                    'acceso' => $this->normalizarAcceso(
+                        $this->leer($row, ['acceso'])
+                    ),
+
+'subacceso' => $this->normalizarSubacceso(
+    $this->leer($row, ['subacceso'])
+),
+
+                    'estrato' => $this->leer($row, ['estrato']),
+                    'PBM' => $this->leer($row, ['pbm']),
+                    'matriculas' => $this->leer($row, ['matriculas']),
+
+                    'tipo_colegio' => $this->normalizarColegio(
+                        $this->leer($row, [
+                            'tipcolegio', 'tipo_colegio', 'tipo_colegio'
+                        ])
+                    ),
+
+                    'ano_terminacion_colegio' => $this->leer($row, [
+                        'ano_terminacion_colegio',
+                        'ano_terminacion',
+                        'anio_terminacion_colegio'
+                    ]),
+
+                    'login' => $this->leer($row, ['login']),
+
+                    'email' => $this->leer($row, [
+                        'correo', 'email', 'correo_electronico'
+                    ]),
                 ];
 
-                // Validar los datos de la fila.
+                // Validación de la fila.
                 $validador = Validator::make($datos, [
                     'documento' => 'required|string|min:5|max:30',
                     'nombre' => 'required|string|min:2|max:255',
                     'primer_apellido' => 'required|string|min:2|max:255',
                     'segundo_apellido' => 'nullable|string|max:255',
-                    'fecha_nacimiento' => [
-                        'nullable',
-                        'date',
-                        'before_or_equal:' . now()->subYears(15)->format('Y-m-d')
+
+                    'edad' => 'required|integer|min:15|max:100',
+
+                    'sexo' => [
+                        'required',
+                        'in:' . implode(',', $this->sexos)
                     ],
-                    'acceso' => 'nullable|in:Examen de Admisión,Traslado',
-                    'subacceso' => ['nullable', 'in:' . implode(',', $this->subaccesos)],
-                    'sexo' => ['nullable', 'in:' . implode(',', $this->sexos)],
-                    'genero' => ['nullable', 'in:' . implode(',', $this->generos)],
+
+                    'genero' => [
+                        'nullable',
+                        'in:' . implode(',', $this->generos)
+                    ],
+
+                    'acceso' => [
+                        'required',
+                        'in:Examen de Admisión,Traslado'
+                    ],
+
+                    'subacceso' => [
+                        'nullable',
+                        'in:' . implode(',', $this->subaccesos)
+                    ],
+
                     'estrato' => 'nullable|integer|min:1|max:6',
                     'PBM' => 'nullable|numeric|min:0|max:100',
                     'matriculas' => 'nullable|integer|min:0',
                     'tipo_colegio' => 'nullable|in:OFI,PRV',
-                    'ano_terminacion_colegio' => 'nullable|integer|min:1900|max:' . date('Y'),
+
+                    'ano_terminacion_colegio' =>
+                        'nullable|integer|min:1900|max:' . date('Y'),
+
+                    'login' => 'required|string|min:3|max:100',
+                    'email' => 'required|email|max:255',
                 ]);
 
-                if ($validador->fails()) {
-                    $this->rechazar(
-                        $numeroFila,
-                        implode(' ', $validador->errors()->all())
-                    );
+if ($validador->fails()) {
 
-                    continue;
-                }
+    $diagnostico = [
+        'errores' => implode(' ', $validador->errors()->all()),
+        'genero_leido' => $datos['genero'],
+        'subacceso_leido' => $datos['subacceso'],
+        'tipo_colegio_leido' => $datos['tipo_colegio'],
+        'documento_leido' => $datos['documento'],
+        'nombre_leido' => $datos['nombre'],
+        'apellido_leido' => $datos['primer_apellido'],
+        'edad_leida' => $datos['edad'],
+        'sexo_leido' => $datos['sexo'],
+        'acceso_leido' => $datos['acceso'],
+        'login_leido' => $datos['login'],
+        'email_leido' => $datos['email'],
+    ];
 
-                // Crear o actualizar dentro de una transacción.
+    $this->rechazar(
+        $numeroFila,
+        json_encode($diagnostico, JSON_UNESCAPED_UNICODE)
+    );
+
+    continue;
+}
                 $resultado = DB::transaction(function () use ($datos, $rol) {
 
                     $student = Student::where(
@@ -150,44 +216,32 @@ class StudentImport implements ToCollection, WithHeadingRow
 
                         if (!$user) {
                             throw new \Exception(
-                                'El estudiante ya existe, pero no tiene un usuario asociado.'
+                                'El estudiante existe, pero no tiene un usuario asociado.'
                             );
                         }
+
+                        // Se conservan login, correo y contraseña existentes.
 
                     } else {
 
-                        // Generar login a partir del nombre y apellido.
-                        $baseLogin = Str::ascii(
-                            Str::lower(
-                                Str::substr($datos['nombre'], 0, 1)
-                                . $datos['primer_apellido']
-                            )
-                        );
-
-                        $baseLogin = preg_replace('/[^a-z]/', '', $baseLogin);
-
-                        if ($baseLogin === '') {
+                        if (User::where('login', $datos['login'])->exists()) {
                             throw new \Exception(
-                                'No fue posible generar el login del estudiante.'
+                                'El LOGIN ' . $datos['login'] .
+                                ' ya está registrado.'
                             );
                         }
 
-                        $login = $baseLogin;
-                        $contador = 1;
-
-                        // Evitar repetir login o correo.
-                        while (
-                            User::where('login', $login)->exists()
-                            || User::where('email', $login . '@unal.edu.co')->exists()
-                        ) {
-                            $login = $baseLogin . $contador;
-                            $contador++;
+                        if (User::where('email', $datos['email'])->exists()) {
+                            throw new \Exception(
+                                'El CORREO ' . $datos['email'] .
+                                ' ya está registrado.'
+                            );
                         }
 
                         $user = User::create([
                             'id_rol' => $rol->id,
-                            'login' => $login,
-                            'email' => $login . '@unal.edu.co',
+                            'login' => $datos['login'],
+                            'email' => $datos['email'],
                             'password' => Hash::make($datos['documento']),
                         ]);
 
@@ -195,34 +249,33 @@ class StudentImport implements ToCollection, WithHeadingRow
                         $student->id_usuario = $user->id;
                         $student->documento = $datos['documento'];
                         $student->estado = 'Activo';
+                        $student->fecha_nacimiento = null;
                     }
 
-                    // Los campos obligatorios se actualizan.
                     $student->nombre = $datos['nombre'];
                     $student->primer_apellido = $datos['primer_apellido'];
 
-                    // Los campos opcionales solo se actualizan si vienen informados.
                     $camposOpcionales = [
-                        'segundo_apellido' => 'segundo_apellido',
-                        'fecha_nacimiento' => 'fecha_nacimiento',
-                        'acceso' => 'acceso',
-                        'subacceso' => 'subacceso',
-                        'sexo' => 'sexo',
-                        'genero' => 'genero',
-                        'estrato' => 'estrato',
-                        'PBM' => 'PBM',
-                        'matriculas' => 'matriculas',
-                        'tipo_colegio' => 'tipo_colegio',
-                        'ano_terminacion_colegio' => 'ano_terminacion_colegio',
+                        'segundo_apellido',
+                        'edad',
+                        'sexo',
+                        'genero',
+                        'acceso',
+                        'subacceso',
+                        'estrato',
+                        'PBM',
+                        'matriculas',
+                        'tipo_colegio',
+                        'ano_terminacion_colegio'
                     ];
 
-                    foreach ($camposOpcionales as $campoDatos => $campoEstudiante) {
+                    foreach ($camposOpcionales as $campo) {
+
                         if (
-                            array_key_exists($campoDatos, $datos)
-                            && $datos[$campoDatos] !== null
-                            && $datos[$campoDatos] !== ''
+                            isset($datos[$campo]) &&
+                            $datos[$campo] !== ''
                         ) {
-                            $student->{$campoEstudiante} = $datos[$campoDatos];
+                            $student->{$campo} = $datos[$campo];
                         }
                     }
 
@@ -237,48 +290,231 @@ class StudentImport implements ToCollection, WithHeadingRow
                     $this->actualizados++;
                 }
 
-            } catch (Throwable $e) {
+            } catch (\Throwable $e) {
+
                 $this->rechazar($numeroFila, $e->getMessage());
             }
         }
     }
 
+    // =====================================================
+    // LEER UNA COLUMNA DEL EXCEL
+    // =====================================================
+
+    private function leer($row, array $alias)
+    {
+        foreach ($row as $clave => $valor) {
+
+            $claveNormalizada = $this->normalizarTexto($clave);
+
+            foreach ($alias as $nombre) {
+
+                if (
+                    $claveNormalizada ===
+                    $this->normalizarTexto($nombre)
+                ) {
+                    return $this->valor($valor);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    // =====================================================
+    // NORMALIZAR TEXTO
+    // =====================================================
+
+    private function normalizarTexto($texto)
+    {
+        $texto = mb_strtolower(trim((string) $texto), 'UTF-8');
+
+        $texto = str_replace(
+            ['á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ'],
+            ['a', 'e', 'i', 'o', 'u', 'u', 'n'],
+            $texto
+        );
+
+        // Elimina espacios, guiones, underscores y otros símbolos.
+        return preg_replace('/[^a-z0-9]/', '', $texto);
+    }
+
+    // =====================================================
+    // NORMALIZAR OPCIONES
+    // =====================================================
+
+    private function normalizarOpcion($valor, array $opciones)
+    {
+        if ($valor === null) {
+            return null;
+        }
+
+        foreach ($opciones as $opcion) {
+
+            if (
+                $this->normalizarTexto($valor) ===
+                $this->normalizarTexto($opcion)
+            ) {
+                return $opcion;
+            }
+        }
+
+        return trim((string) $valor);
+    }
+private function normalizarSubacceso($valor)
+{
+    if ($valor === null) {
+        return null;
+    }
+
+    $normalizado = $this->normalizarTexto($valor);
+
+    $equivalencias = [
+        'regular' => 'REGULAR DE PREGRADO',
+        'regulardepregrado' => 'REGULAR DE PREGRADO',
+        'noaplica' => 'No aplica',
+    ];
+
+    if (isset($equivalencias[$normalizado])) {
+        return $equivalencias[$normalizado];
+    }
+
+    foreach ($this->subaccesos as $opcion) {
+        if ($this->normalizarTexto($opcion) === $normalizado) {
+            return $opcion;
+        }
+    }
+
+    return trim((string) $valor);
+}
+    // =====================================================
+    // NORMALIZAR ACCESO
+    // =====================================================
+
+private function normalizarAcceso($valor)
+{
+    if ($valor === null) {
+        return null;
+    }
+
+    $normalizado = $this->normalizarTexto($valor);
+
+    if ($normalizado === 'examen de admision' || $normalizado === 'examenadmision') {
+        return 'Examen de Admisión';
+    }
+
+    if ($normalizado === 'traslado') {
+        return 'Traslado';
+    }
+
+    return trim((string) $valor);
+}
+
+    // =====================================================
+    // NORMALIZAR TIPO DE COLEGIO
+    // =====================================================
+
+    private function normalizarColegio($valor)
+    {
+        if ($valor === null) {
+            return null;
+        }
+
+        $normalizado = $this->normalizarTexto($valor);
+
+        if (in_array($normalizado, ['ofi', 'oficial', 'publico'], true)) {
+            return 'OFI';
+        }
+
+        if (in_array($normalizado, ['prv', 'privado', 'privada'], true)) {
+            return 'PRV';
+        }
+
+        return trim((string) $valor);
+    }
+
+    // =====================================================
+    // NORMALIZAR EDAD
+    // =====================================================
+
+    private function normalizarEdad($valor)
+    {
+        if ($valor === null) {
+            return null;
+        }
+
+        if (is_numeric($valor)) {
+            return (int) $valor;
+        }
+
+        return $valor;
+    }
+    private function normalizarGenero($valor)
+{
+    if ($valor === null) {
+        return null;
+    }
+
+    $normalizado = $this->normalizarTexto($valor);
+
+    $equivalencias = [
+        'femenino' => 'Mujer',
+        'masculino' => 'Hombre',
+        'mujer' => 'Mujer',
+        'hombre' => 'Hombre',
+        'mujertrans' => 'Mujer trans',
+        'hombretrans' => 'Hombre trans',
+        'personanobinaria' => 'Persona no binaria',
+        'otro' => 'Otro',
+        'prefieronodecirlo' => 'Prefiero no decirlo',
+    ];
+
+    return $equivalencias[$normalizado] ?? trim((string) $valor);
+}
+
+    // =====================================================
+    // VALOR VACÍO
+    // =====================================================
+
     private function valor($valor)
     {
-        if ($valor === null || trim((string) $valor) === '') {
+        if ($valor === null) {
             return null;
         }
 
-        return is_string($valor) ? trim($valor) : $valor;
+        if (is_string($valor)) {
+            $valor = trim($valor);
+
+            if ($valor === '') {
+                return null;
+            }
+        }
+
+        return $valor;
     }
 
-    private function convertirFecha($valor)
+    // =====================================================
+    // VERIFICAR FILA VACÍA
+    // =====================================================
+
+    private function filaVacia($row)
     {
-        if ($valor === null || $valor === '') {
-            return null;
+        foreach ($row as $valor) {
+
+            if (
+                $valor !== null &&
+                trim((string) $valor) !== ''
+            ) {
+                return false;
+            }
         }
 
-        try {
-            if (is_numeric($valor) && $valor > 0 && $valor < 80000) {
-                return Date::excelToDateTimeObject((float) $valor)
-                    ->format('Y-m-d');
-            }
-
-            $valor = trim((string) $valor);
-
-            $fecha = Carbon::createFromFormat('d/m/Y', $valor);
-
-            if ($fecha !== false) {
-                return $fecha->format('Y-m-d');
-            }
-
-            return Carbon::parse($valor)->format('Y-m-d');
-
-        } catch (Throwable $e) {
-            // Se devuelve el valor para que la validación lo rechace.
-            return $valor;
-        }
+        return true;
     }
+
+    // =====================================================
+    // REGISTRAR RECHAZO
+    // =====================================================
 
     private function rechazar($fila, $mensaje)
     {

@@ -23,6 +23,7 @@ class Student extends Model
         'primer_apellido',
         'segundo_apellido',
         'fecha_nacimiento',
+        'edad',
         'sexo',
         'genero',
         'acceso',
@@ -60,30 +61,34 @@ class Student extends Model
             'interdisciplinary_interaction_id'
         );
     }
-// Relación con las intervenciones
-public function interventions()
-{
-    return $this->hasMany(Intervention::class, 'student_id', 'id');
-}
-// Relación con las solicitudes
-public function requests()
-{
-    return $this->hasMany(Request::class, 'student_id', 'id');
-}
-// Relación con las prácticas
-public function practices()
-{
-    return $this->hasMany(Practice::class, 'student_id', 'id');
-}
-// Relación con el perfil de ingreso
-public function admission()
-{
-    return $this->hasOne(Admission::class, 'student_id', 'id');
-}
 
-// Relación con los trabajos de grado
-public function thesis()
-{
-    return $this->hasOne(Thesis::class, 'student_id', 'id');
-}
+    // Relación con las intervenciones
+    public function interventions()
+    {
+        return $this->hasMany(Intervention::class, 'student_id', 'id');
+    }
+
+    // Relación con las solicitudes
+    public function requests()
+    {
+        return $this->hasMany(Request::class, 'student_id', 'id');
+    }
+
+    // Relación con las prácticas
+    public function practices()
+    {
+        return $this->hasMany(Practice::class, 'student_id', 'id');
+    }
+
+    // Relación con el perfil de ingreso
+    public function admission()
+    {
+        return $this->hasOne(Admission::class, 'student_id', 'id');
+    }
+
+    // Relación con los trabajos de grado
+    public function thesis()
+    {
+        return $this->hasOne(Thesis::class, 'student_id', 'id');
+    }
 }
