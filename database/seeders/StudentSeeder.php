@@ -14,77 +14,84 @@ class StudentSeeder extends Seeder
     {
         $rol = Role::where('nombre', 'Estudiante')->firstOrFail();
 
-        // Crear o actualizar el usuario
-        $usuario = User::firstOrNew([
-            'login' => 'amalia'
+        /*
+        |--------------------------------------------------------------------------
+        | Estudiante 1: Nadia Eichmann Kerluke
+        |--------------------------------------------------------------------------
+        */
+
+        $usuarioNadia = User::firstOrNew([
+            'login' => 'neichmann'
         ]);
 
-        $usuario->id_rol = $rol->id;
-        $usuario->email = 'amalia@sige.com';
-        $usuario->password = Hash::make('Sige12345');
-        $usuario->save();
+        $usuarioNadia->id_rol = $rol->id;
+        $usuarioNadia->email = 'neichmann@unal.edu.co';
+        $usuarioNadia->password = Hash::make('39412482774');
+        $usuarioNadia->save();
 
-        // Crear o actualizar el perfil del estudiante
         DB::table('students')->updateOrInsert(
-            ['id_usuario' => $usuario->id],
+            ['id_usuario' => $usuarioNadia->id],
             [
-                'documento' => '83192944485',
-                'nombre' => 'Amalia',
-                'primer_apellido' => 'Torphy',
-                'segundo_apellido' => 'Dooley',
+                'documento' => '39412482774',
+                'nombre' => 'Nadia',
+                'primer_apellido' => 'Eichmann',
+                'segundo_apellido' => 'Kerluke',
 
-                // Datos personales de ejemplo
-                'fecha_nacimiento' => '2003-05-15',
+                'fecha_nacimiento' => null,
                 'sexo' => 'Femenino',
-                'genero' => 'Mujer',
+                'genero' => null,
                 'acceso' => 'Examen de Admisión',
                 'subacceso' => 'No aplica',
-                'estrato' => 3,
-                'PBM' => 45.50,
-                'matriculas' => 11,
-                'tipo_colegio' => 'OFI',
-                'ano_terminacion_colegio' => 2020,
+                'estrato' => null,
+                'PBM' => null,
+                'matriculas' => 5,
+                'tipo_colegio' => null,
+                'ano_terminacion_colegio' => null,
                 'estado' => 'Activo',
 
                 'updated_at' => now(),
                 'created_at' => now(),
             ]
         );
-        // Crear o actualizar el usuario de Luis
-$usuarioLuis = User::firstOrNew([
-    'login' => 'lcrist'
-]);
 
-$usuarioLuis->id_rol = $rol->id;
-$usuarioLuis->email = 'lcrist@unal.edu.co';
-$usuarioLuis->password = Hash::make('35296169814');
-$usuarioLuis->save();
+        /*
+        |--------------------------------------------------------------------------
+        | Estudiante 2: Luella Keeling Wehner
+        |--------------------------------------------------------------------------
+        */
 
-// Crear o actualizar el perfil de Luis
-DB::table('students')->updateOrInsert(
-    ['id_usuario' => $usuarioLuis->id],
-    [
-        'documento' => '35296169814',
-        'nombre' => 'Luis',
-        'primer_apellido' => 'Herman',
-        'segundo_apellido' => 'Crist',
+        $usuarioLuella = User::firstOrNew([
+            'login' => 'lkeeling'
+        ]);
 
-        // Datos personales de ejemplo
-        'fecha_nacimiento' => '2002-03-23',
-        'sexo' => 'Masculino',
-        'genero' => 'Hombre',
-        'acceso' => 'Examen de Admisión',
-        'subacceso' => 'Regular',
-        'estrato' => 3,
-        'PBM' => 0,
-        'matriculas' => 11,
-        'tipo_colegio' => 'OFI',
-        'ano_terminacion_colegio' => 2020,
-        'estado' => 'Activo',
+        $usuarioLuella->id_rol = $rol->id;
+        $usuarioLuella->email = 'lkeeling@unal.edu.co';
+        $usuarioLuella->password = Hash::make('79203490247');
+        $usuarioLuella->save();
 
-        'updated_at' => now(),
-        'created_at' => now(),
-    ]
-);
+        DB::table('students')->updateOrInsert(
+            ['id_usuario' => $usuarioLuella->id],
+            [
+                'documento' => '79203490247',
+                'nombre' => 'Luella',
+                'primer_apellido' => 'Keeling',
+                'segundo_apellido' => 'Wehner',
+
+                'fecha_nacimiento' => null,
+                'sexo' => 'Femenino',
+                'genero' => null,
+                'acceso' => 'Examen de Admisión',
+                'subacceso' => 'No aplica',
+                'estrato' => null,
+                'PBM' => null,
+                'matriculas' => 4,
+                'tipo_colegio' => null,
+                'ano_terminacion_colegio' => null,
+                'estado' => 'Activo',
+
+                'updated_at' => now(),
+                'created_at' => now(),
+            ]
+        );
     }
 }

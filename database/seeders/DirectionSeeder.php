@@ -15,7 +15,7 @@ class DirectionSeeder extends Seeder
         DB::table('directions')->updateOrInsert(
             ['id_usuario' => $usuario->id],
             [
-                'nombre' => 'Dirección SIGE',
+                'nombre' => 'Dirección',
                 'correo' => $usuario->email,
                 'updated_at' => now(),
                 'created_at' => now(),

@@ -11,7 +11,6 @@ use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
-use Maatwebsite\Excel\Imports\HeadingRowFormatter;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 use Carbon\Carbon;
 use Throwable;
@@ -52,10 +51,14 @@ class AdmissionImport implements
 
         foreach ($rows as $fila) {
 
-            $documento = $this->obtener($fila, ['documento']);
+            // Obtener documento
+            $documento = $this->obtener($fila, [
+                'documento'
+            ]);
 
-            // Documento obligatorio.
+            // Documento obligatorio
             if ($documento === null) {
+
                 $this->registrarError(
                     $numeroFila,
                     'No identificado',
@@ -69,10 +72,11 @@ class AdmissionImport implements
             $documento = trim((string) $documento);
             $documento = preg_replace('/\.0$/', '', $documento);
 
-            // Buscar estudiante en SIGE.
+            // Buscar estudiante en SIGE
             $student = Student::where('documento', $documento)->first();
 
             if (!$student) {
+
                 $this->registrarError(
                     $numeroFila,
                     $documento,
@@ -83,11 +87,24 @@ class AdmissionImport implements
                 continue;
             }
 
-            // Buscar perfil de admisión existente.
+            // Buscar perfil de admisión existente
             $admission = Admission::where('student_id', $student->id)->first();
 
-            // Preparar datos.
+            // Obtener puesto de admisión
+            $puesto = $this->obtener($fila, [
+                'puestoun',
+                'puesto_un',
+                'admission_rank'
+            ]);
+
+            // Normalizar puesto cuando viene como decimal desde Excel
+            if (is_numeric($puesto)) {
+                $puesto = (int) $puesto;
+            }
+
+            // Preparar datos
             $datos = [
+
                 'student_id' => $student->id,
 
                 'school' => $this->obtener($fila, [
@@ -106,11 +123,7 @@ class AdmissionImport implements
                     'admission_score'
                 ]),
 
-                'admission_rank' => $this->obtener($fila, [
-                    'puestoun',
-                    'puesto_un',
-                    'admission_rank'
-                ]),
+                'admission_rank' => $puesto,
 
                 'origin_city' => $this->obtener($fila, [
                     'ciu_nombre',
@@ -134,7 +147,6 @@ class AdmissionImport implements
 
                 'physical_health' => $this->obtener($fila, [
                     'resultados_salud_fisica',
-                    'mental_health',
                     'physical_health'
                 ]),
 
@@ -271,24 +283,40 @@ class AdmissionImport implements
 
             try {
 
-                if ($admission) {
+                // Filtrar información vacía, excluyendo student_id
+                $datosConInformacion = array_filter(
+                    $datos,
+                    function ($valor, $campo) {
+                        return $campo !== 'student_id'
+                            && $valor !== null
+                            && $valor !== '';
+                    },
+                    ARRAY_FILTER_USE_BOTH
+                );
 
-                    $datosActualizar = array_filter(
-                        $datos,
-                        function ($valor, $campo) {
-                            return $campo !== 'student_id'
-                                && $valor !== null
-                                && $valor !== '';
-                        },
-                        ARRAY_FILTER_USE_BOTH
+                // No crear perfiles vacíos
+                if (empty($datosConInformacion)) {
+
+                    $this->registrarError(
+                        $numeroFila,
+                        $documento,
+                        'La fila no contiene información para el perfil de admisión.'
                     );
 
-                    $admission->update($datosActualizar);
+                    $numeroFila++;
+                    continue;
+                }
+
+                if ($admission) {
+
+                    // Actualizar sin sobrescribir con datos vacíos
+                    $admission->update($datosConInformacion);
 
                     $this->actualizados++;
 
                 } else {
 
+                    // Crear nuevo perfil
                     Admission::create($datos);
 
                     $this->importados++;
@@ -357,6 +385,7 @@ class AdmissionImport implements
                 $fecha = Carbon::parse($valor);
             }
 
+            // No aceptar fechas futuras
             if ($fecha->isFuture()) {
                 return null;
             }
