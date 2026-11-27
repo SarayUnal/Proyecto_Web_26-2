@@ -62,71 +62,100 @@ class RequestController extends Controller
     }
 
     // Mostrar las solicitudes.
-    public function index()
-    {
-        $esDireccion = $this->esDireccion();
+   public function index()
+{
+    $esDireccion = $this->esDireccion();
 
-        if ($esDireccion) {
+    // Tipos de solicitudes disponibles en el filtro
+    $tiposPermitidos = [
+        'Carga mínima',
+        'Carga máxima',
+        'Homologación de asignaturas',
+        'Convalidación de asignaturas',
+        'Reingreso',
+        'Traslado',
+        'Doble Titulación',
+        'Cancelación de asignaturas',
+        'Cancelación de periodo académico',
+    ];
 
-            $requests = RequestModel::with([
-                'student',
-                'supports'
-            ])->get();
+    // Valores recibidos desde el formulario
+    $documento = $esDireccion
+        ? trim(request('documento', ''))
+        : '';
 
-            $tiposPermitidos = [
-                'Carga mínima',
-                'Carga máxima',
-                'Homologación de asignaturas',
-                'Convalidación de asignaturas',
-                'Reingreso',
-                'Traslado',
-                'Doble Titulación',
-                'Cancelación de asignaturas',
-                'Cancelación de periodo académico',
-            ];
+    $filtroTipo = trim(request('tipo', ''));
 
-            $conteos = RequestModel::selectRaw('tipo, COUNT(*) as cantidad')
-                ->whereNotNull('tipo')
-                ->groupBy('tipo')
-                ->get()
-                ->keyBy('tipo');
+    // Consulta base
+    $consulta = RequestModel::with([
+        'student',
+        'supports'
+    ]);
 
-            $estadisticas = collect($tiposPermitidos)->map(function ($tipo) use ($conteos) {
-                return (object) [
-                    'tipo' => $tipo,
-                    'cantidad' => (int) ($conteos->get($tipo)->cantidad ?? 0),
-                ];
-            })->sortByDesc('cantidad')->values();
+    if ($esDireccion) {
 
-            $totalSolicitudes = RequestModel::count();
-
-        } else {
-
-            if (!$this->esEstudiante()) {
-                abort(403);
-            }
-
-            $student = $this->estudianteActual();
-
-            if (!$student) {
-                abort(403);
-            }
-
-            $requests = RequestModel::with('supports')
-                ->where('student_id', $student->id)
-                ->get();
-
-            $estadisticas = collect();
-            $totalSolicitudes = 0;
+        // Filtrar por documento del estudiante, si se escribió
+        if ($documento !== '') {
+            $consulta->whereHas('student', function ($query) use ($documento) {
+                $query->where('documento', 'LIKE', '%' . $documento . '%');
+            });
         }
 
-        return view('requests.index', compact(
-            'requests',
-            'esDireccion',
-            'estadisticas',
-            'totalSolicitudes'
-        ));
+        // Estadísticas generales: no dependen de los filtros
+        $conteos = RequestModel::selectRaw('tipo, COUNT(*) as cantidad')
+            ->whereNotNull('tipo')
+            ->groupBy('tipo')
+            ->get()
+            ->keyBy('tipo');
+
+        $estadisticas = collect($tiposPermitidos)->map(function ($tipo) use ($conteos) {
+            return (object) [
+                'tipo' => $tipo,
+                'cantidad' => (int) ($conteos->get($tipo)->cantidad ?? 0),
+            ];
+        })->sortByDesc('cantidad')->values();
+
+        $totalSolicitudes = RequestModel::count();
+
+    } else {
+
+        if (!$this->esEstudiante()) {
+            abort(403);
+        }
+
+        $student = $this->estudianteActual();
+
+        if (!$student) {
+            abort(403);
+        }
+
+        // El estudiante solo puede consultar sus propias solicitudes
+        $consulta->where('student_id', $student->id);
+
+        $estadisticas = collect();
+        $totalSolicitudes = 0;
     }
+
+    // Filtrar por tipo de solicitud, para ambos roles
+    if ($filtroTipo !== '' && in_array($filtroTipo, $tiposPermitidos, true)) {
+        $consulta->where('tipo', $filtroTipo);
+    }
+
+    // Obtener solicitudes filtradas
+    $requests = $consulta
+        ->orderBy('created_at', 'desc')
+        ->get();
+
+    return view('requests.index', compact(
+        'requests',
+        'esDireccion',
+        'estadisticas',
+        'totalSolicitudes',
+        'documento',
+        'filtroTipo',
+        'tiposPermitidos'
+    ));
+}
 
     // Mostrar formulario de creación.
     public function create()

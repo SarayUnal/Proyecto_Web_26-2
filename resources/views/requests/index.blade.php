@@ -64,6 +64,78 @@
 
         </div>
 
+        {{-- BUSCADOR DE SOLICITUDES --}}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h5 class="mb-3">
+            <i class="bi bi-search"></i>
+            Buscar solicitudes
+        </h5>
+
+        <form action="{{ route('requests.index') }}" method="GET">
+            <div class="row g-3 align-items-end">
+
+                {{-- Documento: solamente Dirección --}}
+                @if ($esDireccion)
+                    <div class="col-md-5">
+                        <label for="documento" class="form-label">
+                            Documento del estudiante
+                        </label>
+
+                        <input
+                            type="text"
+                            name="documento"
+                            id="documento"
+                            class="form-control"
+                            placeholder="Ingrese el documento"
+                            value="{{ $documento ?? '' }}"
+                        >
+                    </div>
+                @endif
+
+                {{-- Tipo de solicitud --}}
+                <div class="col-md-{{ $esDireccion ? '5' : '8' }}">
+                    <label for="tipo" class="form-label">
+                        Tipo de solicitud
+                    </label>
+
+                    <select name="tipo" id="tipo" class="form-select">
+                        <option value="">Todos los tipos</option>
+
+                        @foreach ($tiposPermitidos as $tipo)
+                            <option
+                                value="{{ $tipo }}"
+                                {{ ($filtroTipo ?? '') == $tipo ? 'selected' : '' }}
+                            >
+                                {{ $tipo }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- Botones --}}
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i>
+                        Buscar
+                    </button>
+                </div>
+
+                <div class="col-12">
+                    <a href="{{ route('requests.index') }}"
+                       class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Limpiar filtros
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+</div>
+
 @if ($esDireccion)
 
     <!-- ESTADÍSTICAS DE SOLICITUDES -->
