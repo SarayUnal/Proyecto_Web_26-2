@@ -20,6 +20,80 @@ div[class*="button"] a:not(.nav-link),
     line-height: 1.2 !important;
 }
 
+.btn-primary,
+.btn-outline-primary,
+.btn-sige,
+.btn-import,
+.btn-outline-sige,
+.index-action--register,
+.index-action--home,
+.form-page-action--submit,
+.form-page-action--cancel,
+.btn[style*="background-color"] {
+    background-color: #f7e9ec !important;
+    border-color: #ead1d7 !important;
+    color: #781d2b !important;
+}
+
+.btn-success,
+.btn-outline-success {
+    background-color: #e7f3e9 !important;
+    border-color: #cfe4d2 !important;
+    color: #376347 !important;
+}
+
+.btn-warning,
+.btn-outline-warning {
+    background-color: #fff3d9 !important;
+    border-color: #f0dfae !important;
+    color: #735818 !important;
+}
+
+.btn-info,
+.btn-outline-info {
+    background-color: #e6f2f7 !important;
+    border-color: #cfe3eb !important;
+    color: #315c70 !important;
+}
+
+.btn-secondary,
+.btn-outline-secondary,
+.btn-outline-dark {
+    background-color: #f2eff1 !important;
+    border-color: #e3dce0 !important;
+    color: #5c5055 !important;
+}
+
+.btn-danger,
+.btn-outline-danger {
+    background-color: #fae8e8 !important;
+    border-color: #edcccc !important;
+    color: #8a3838 !important;
+}
+
+.btn-primary:hover,
+.btn-outline-primary:hover,
+.btn-sige:hover,
+.btn-import:hover,
+.btn-outline-sige:hover,
+.index-action--register:hover,
+.index-action--home:hover,
+.form-page-action--submit:hover,
+.form-page-action--cancel:hover,
+.btn-success:hover,
+.btn-outline-success:hover,
+.btn-warning:hover,
+.btn-outline-warning:hover,
+.btn-info:hover,
+.btn-outline-info:hover,
+.btn-secondary:hover,
+.btn-outline-secondary:hover,
+.btn-outline-dark:hover,
+.btn-danger:hover,
+.btn-outline-danger:hover {
+    filter: brightness(0.96);
+}
+
 button.nav-link,
 a.nav-link {
     border-radius: 999px !important;
