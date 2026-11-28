@@ -111,6 +111,20 @@ a.nav-link {
     margin-left: 0 !important;
 }
 
+.services .row > .col-md-4:nth-child(odd) .service-item .btn-sige,
+.services .row > .col-md-4:nth-child(even) .service-item:hover .btn-sige {
+    background-color: #781d2b !important;
+    border-color: #781d2b !important;
+    color: #171717 !important;
+}
+
+.services .row > .col-md-4:nth-child(even) .service-item .btn-sige,
+.services .row > .col-md-4:nth-child(odd) .service-item:hover .btn-sige {
+    background-color: #fff !important;
+    border-color: #fff !important;
+    color: #171717 !important;
+}
+
 button:disabled,
 input:disabled {
     cursor: not-allowed;
