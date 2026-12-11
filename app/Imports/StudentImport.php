@@ -59,7 +59,8 @@ class StudentImport implements ToCollection, WithHeadingRow
             throw new \Exception('No existe el rol Estudiante en el sistema.');
         }
 
-        foreach ($rows as $indice => $row) {
+        foreach ($rows as $indice => $row) { //Collection $rows: contiene las filas del archivo.
+        //$row: contiene los datos de esa fila
 
             $numeroFila = $indice + 2;
 

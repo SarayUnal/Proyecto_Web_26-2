@@ -18,14 +18,14 @@ class StudentExport implements FromArray, WithEvents, ShouldAutoSize
 
     public function __construct(array $sections)
     {
-        $this->sections = $sections;
+        $this->sections = $sections; //$sections = []: crea un arreglo vacío.
     }
 
     public function array(): array
     {
         $rows = [];
 
-        $rows[] = ['SIGE - PERFIL ESTUDIANTIL'];
+        $rows[] = ['INTEGRA - PERFIL ESTUDIANTIL'];
         $rows[] = ['Reporte completo de información del estudiante'];
         $rows[] = [];
 

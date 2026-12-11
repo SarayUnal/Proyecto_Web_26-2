@@ -371,8 +371,8 @@
     <div class="sige-login__card">
         <aside class="sige-login__brand">
             <div class="sige-login__identity">
-                <span class="sige-login__monogram" aria-hidden="true">S</span>
-                <span>SIGE</span>
+                <span class="sige-login__monogram" aria-hidden="true">I</span>
+                <span>INTEGRA</span>
             </div>
 
             <div class="sige-login__intro">
@@ -383,13 +383,13 @@
                 </p>
             </div>
 
-            <p class="sige-login__caption">Con SIGE continúa construyendo tu historia universitaria.</p>
+            <p class="sige-login__caption">Con INTEGRA continúa construyendo tu historia universitaria.</p>
         </aside>
 
         <div class="sige-login__form-side">
             <div class="sige-login__form-wrap">
                 <h2 class="sige-login__form-heading">Bienvenido(a)</h2>
-                <p class="sige-login__form-subheading">Inicia sesión para continuar en SIGE.</p>
+                <p class="sige-login__form-subheading">Inicia sesión para continuar en INTEGRA.</p>
 
                 @if (session('status'))
                     <div class="sige-login__status" role="status">

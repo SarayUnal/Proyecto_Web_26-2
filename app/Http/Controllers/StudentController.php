@@ -785,7 +785,7 @@ public function summary($id, Request $request)
             'apellido1_legal',
         ];
 
-        $faltantes = array_diff($columnasRequeridas, $encabezados);
+        $faltantes = array_diff($columnasRequeridas, $encabezados); //diff compara dos arreglos y devuelve los elementos que faltan.
 
         if (!empty($faltantes)) {
 

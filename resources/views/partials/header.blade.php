@@ -4,12 +4,12 @@
 
     <div class="logo">
         <a href="{{ route('inicio') }}" class="sige-logo">
-            <span class="sige-logo__monogram">S</span>
-            <span>SIGE</span>
+            <span class="sige-logo__monogram">I</span>
+            <span>INTEGRA</span>
         </a>
 
         <p class="header-subtitle">
-            Sistema Integral de Gestión Estudiantil
+            Sistema Integral de Gestión y Seguimiento Estudiantil
         </p>
     </div>
 

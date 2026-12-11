@@ -1368,7 +1368,7 @@ section.buttons .container-fluid {
     padding-top: 0;
 }
 
-/* SIGE color palette */
+/* INTEGRA color palette */
 :root {
     --sige-wine: #74172b;
     --sige-red: #b21f35;
@@ -1950,7 +1950,7 @@ ul.table-pagination li.active a {
 
 
 /* ==========================================
-   INTERACTIVIDAD Y ANIMACIONES DE LOS MÓDULOS SIGE
+   INTERACTIVIDAD Y ANIMACIONES DE LOS MÓDULOS INTEGRA
    Solo CSS - Sin JavaScript
 ========================================== */
 
@@ -2223,7 +2223,7 @@ ul.table-pagination li.active a {
     }
 }
 
-/* BOTONES DE INGRESO SIGE */
+/* BOTONES DE INGRESO INTEGRA */
 .btn-sige {
     display: inline-flex;
     align-items: center;
@@ -2276,7 +2276,7 @@ ul.table-pagination li.active a {
     transform: translateX(5px);
 }
 
-/* Encabezado SIGE */
+/* Encabezado INTEGRA */
 .sige-page-header {
     display: flex;
     align-items: center;
@@ -2329,7 +2329,7 @@ ul.table-pagination li.active a {
     font-size: 15px;
 }
 
-/* Logo SIGE */
+/* Logo INTEGRA */
 .sige-logo {
     display: inline-flex;
     align-items: center;

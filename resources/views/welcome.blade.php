@@ -6,9 +6,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>SIGE | Sistema Integral de Gestión Estudiantil</title>
+    <title>INTEGRA | Sistema Integral de Gestión y Seguimiento Estudiantil</title>
     <link rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3EI%3C/text%3E%3C/svg%3E">
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700" rel="stylesheet">
@@ -193,7 +193,7 @@
 
                 @include('partials.header')
 
-                <!-- Módulos SIGE -->
+                <!-- Módulos INTEGRA -->
                 <section class="services">
                     <div class="container-fluid">
                         <div class="row">
@@ -416,7 +416,7 @@
 
         <p>
             Permite consultar la información personal y los datos
-            del profesor que ha iniciado sesión en SIGE.
+            del profesor que ha iniciado sesión en INTEGRA.
         </p>
 
         <a href="{{ route('teachers.index') }}" class="btn btn-sige">

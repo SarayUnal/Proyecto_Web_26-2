@@ -6,19 +6,19 @@
 
         <div class="footer-grid">
 
-            <!-- SIGE -->
+            <!-- INTEGRA -->
             <div class="footer-column">
-                <h5>SIGE</h5>
+                <h5>INTEGRA</h5>
 
                 <p>
-                    Sistema Integral de Gestión Estudiantil
+                    Sistema Integral de Gestión y Seguimiento Estudiantil
                 </p>
             </div>
 
 
-            <!-- Sobre SIGE -->
+            <!-- Sobre INTEGRA -->
             <div class="footer-column">
-                <h5>SOBRE SIGE</h5>
+                <h5>SOBRE INTEGRA</h5>
 
                 <p>
                     Sistema creado para organizar, consultar y facilitar
@@ -51,7 +51,7 @@
         <div class="text-center footer-copyright">
 
             <p class="mb-0">
-                © 2026 SIGE .
+                © 2026 INTEGRA .
             </p>
 
         </div>

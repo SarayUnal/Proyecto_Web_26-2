@@ -3,7 +3,8 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Perfil estudiantil SIGE</title>
+    <title>Perfil estudiantil INTEGRA</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3EI%3C/text%3E%3C/svg%3E">
 
     <style>
         @page {
@@ -164,14 +165,14 @@
 <body>
 
 <header>
-    <div class="brand">SIGE</div>
+    <div class="brand">INTEGRA</div>
     <div class="subtitle">
-        SISTEMA INTEGRAL DE GESTIÓN ESTUDIANTIL
+        SISTEMA INTEGRAL DE GESTIÓN Y SEGUIMIENTO ESTUDIANTIL
     </div>
 </header>
 
 <footer>
-    Sistema Integral de Gestión Estudiantil
+    Sistema Integral de Gestión y Seguimiento Estudiantil
     &nbsp; | &nbsp;
     Página <span class="page-number"></span>
 </footer>

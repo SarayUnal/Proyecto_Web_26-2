@@ -197,7 +197,7 @@ class AcademicHistoryController extends Controller
                     $historial[] = $registro;
                 }
 
-            } catch (ConnectionException $e) {
+            } catch (ConnectionException $e) { //$e: contiene información sobre el error ocurrido.
 
                 // Problemas de conexión o tiempo de espera.
                 $huboErrorComunicacion = true;

@@ -13,7 +13,7 @@ class RequestStatisticsController extends Controller
             abort(403, 'No tiene permiso para consultar estas estadísticas.');
         }
 
-        // Tipos de solicitud disponibles en SIGE.
+        // Tipos de solicitud disponibles en INTEGRA.
         $tiposPermitidos = [
             'Carga mínima',
             'Carga máxima',

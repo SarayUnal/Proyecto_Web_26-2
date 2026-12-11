@@ -1,8 +1,8 @@
-# SIGE – Sistema Integral de Gestión Estudiantil
+# INTEGRA – Sistema Integral de Gestión y Seguimiento Estudiantil
 
 ## 1. Descripción del proyecto
 
-SIGE (Sistema Integral de Gestión Estudiantil) es una aplicación web desarrollada para centralizar y facilitar la administración de la información académica y administrativa de los estudiantes.
+INTEGRA (Sistema Integral de Gestión y Seguimiento Estudiantil) es una aplicación web desarrollada para centralizar y facilitar la administración de la información académica y administrativa de los estudiantes.
 
 El sistema busca solucionar los problemas relacionados con la dispersión de información en diferentes documentos, archivos y plataformas institucionales, permitiendo consultar, registrar, actualizar y gestionar la información desde un único entorno.
 
@@ -12,7 +12,7 @@ La información de los estudiantes se encuentra distribuida en diferentes sistem
 
 Esta situación dificulta la consulta de información, genera posibles duplicidades y aumenta el tiempo necesario para realizar procesos administrativos y académicos.
 
-SIGE propone una solución centralizada que permite organizar la información, controlar el acceso según los roles de usuario y facilitar la gestión de los procesos relacionados con los estudiantes.
+INTEGRA propone una solución centralizada que permite organizar la información, controlar el acceso según los roles de usuario y facilitar la gestión de los procesos relacionados con los estudiantes.
 
 ## 3. Objetivo general
 
@@ -40,7 +40,7 @@ Desarrollar una aplicación web que permita centralizar, administrar y consultar
 
 ## 5. Requisitos del entorno
 
-Antes de instalar y ejecutar SIGE, es necesario contar con:
+Antes de instalar y ejecutar INTEGRA, es necesario contar con:
 
 - PHP 8.1 o superior.
 - Composer.
@@ -129,7 +129,7 @@ CREATE DATABASE SIGE;
 Configurar los datos de conexión en el archivo `.env`:
 
 ```env
-APP_NAME=SIGE
+APP_NAME=INTEGRA
 APP_ENV=local
 APP_KEY=
 APP_DEBUG=true
@@ -231,7 +231,7 @@ El sistema dispone de usuarios iniciales creados mediante los seeders para compr
 
 ## 8. Roles y control de acceso
 
-SIGE implementa autenticación y control de acceso mediante tres roles principales.
+INTEGRA implementa autenticación y control de acceso mediante tres roles principales.
 
 ### Dirección
 
@@ -255,7 +255,7 @@ Cuando un usuario intenta acceder a una funcionalidad para la cual no tiene auto
 
 ## 9. Importación de archivos Excel
 
-SIGE integra dos fuentes externas de información mediante archivos Excel:
+INTEGRA integra dos fuentes externas de información mediante archivos Excel:
 
 - `EstudiantesActivos.xlsx`.
 - `Admitidos.xlsx`.
@@ -302,7 +302,7 @@ Se recomienda utilizar copias de los archivos institucionales para realizar prue
 
 ## 10. Integración con la API de historia académica
 
-SIGE cuenta con una integración con un servicio externo institucional para consultar la historia académica de los estudiantes.
+INTEGRA cuenta con una integración con un servicio externo institucional para consultar la historia académica de los estudiantes.
 
 **Endpoint utilizado:**
 
@@ -340,7 +340,7 @@ La comunicación con el servicio externo cuenta con un tiempo de espera de 20 se
 
 La historia académica corresponde a información proveniente de una fuente externa institucional.
 
-Por esta razón, los datos obtenidos mediante la API son de consulta y no deben modificarse manualmente desde los formularios de SIGE.
+Por esta razón, los datos obtenidos mediante la API son de consulta y no deben modificarse manualmente desde los formularios de INTEGRA.
 
 La disponibilidad de la información depende del funcionamiento del servicio externo.
 
@@ -369,7 +369,7 @@ Esto permite verificar nuevamente los datos recibidos antes de almacenarlos en l
 
 ## 12. Reportes y exportaciones
 
-SIGE permite generar reportes para facilitar la consulta, consolidación y análisis de la información de los estudiantes.
+INTEGRA permite generar reportes para facilitar la consulta, consolidación y análisis de la información de los estudiantes.
 
 ### Reportes PDF
 
@@ -383,7 +383,7 @@ Los reportes permiten consultar y descargar información de acuerdo con los perm
 
 ## 13. Gráficas estadísticas
 
-SIGE incorpora gráficas para representar información y facilitar su interpretación.
+INTEGRA incorpora gráficas para representar información y facilitar su interpretación.
 
 Entre los datos que se pueden visualizar se encuentran:
 
@@ -457,7 +457,7 @@ La documentación correspondiente al análisis y diseño del sistema se encuentr
 
 https://docs.google.com/document/d/18CLIVYCKNhGIRpuL8TcQ9ZWgh3UGAt141fTWvTAbj58/edit?usp=sharing
 
-En este documento se presenta la problemática, los objetivos, los requisitos funcionales y no funcionales, los roles, el modelo de datos, la navegación y el diseño de las interfaces de SIGE.
+En este documento se presenta la problemática, los objetivos, los requisitos funcionales y no funcionales, los roles, el modelo de datos, la navegación y el diseño de las interfaces de INTEGRA.
 
 ## 17. Ejecución del proyecto
 
@@ -487,12 +487,12 @@ npm run dev
 
 ## 18. Estado del proyecto
 
-SIGE cuenta con autenticación y control de acceso por roles, gestión de información estudiantil, validaciones del lado del cliente y del servidor, importación de datos desde archivos Excel, integración con la API institucional de historia académica, generación de reportes PDF y Excel, y visualización de gráficas estadísticas.
+INTEGRA cuenta con autenticación y control de acceso por roles, gestión de información estudiantil, validaciones del lado del cliente y del servidor, importación de datos desde archivos Excel, integración con la API institucional de historia académica, generación de reportes PDF y Excel, y visualización de gráficas estadísticas.
 
 El desarrollo busca ofrecer una herramienta centralizada que facilite la administración de la información y permita mejorar los procesos de consulta, seguimiento y gestión estudiantil.
 
 ---
 
-**SIGE – Sistema Integral de Gestión Estudiantil**
+**INTEGRA – Sistema Integral de Gestión y Seguimiento Estudiantil**
 
 Proyecto académico – Programación con Tecnologías Web.

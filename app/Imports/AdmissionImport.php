@@ -72,7 +72,7 @@ class AdmissionImport implements
             $documento = trim((string) $documento);
             $documento = preg_replace('/\.0$/', '', $documento);
 
-            // Buscar estudiante en SIGE
+            // Buscar estudiante en INTEGRA
             $student = Student::where('documento', $documento)->first();
 
             if (!$student) {
@@ -80,7 +80,7 @@ class AdmissionImport implements
                 $this->registrarError(
                     $numeroFila,
                     $documento,
-                    'No existe un estudiante registrado en SIGE con este documento.'
+                    'No existe un estudiante registrado en INTEGRA con este documento.'
                 );
 
                 $numeroFila++;

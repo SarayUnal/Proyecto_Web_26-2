@@ -20,23 +20,34 @@ use App\Http\Controllers\AcademicHistoryController;
 use App\Http\Controllers\StudentReportController;
 use App\Http\Controllers\RequestStatisticsController;
 
+/*
+|--------------------------------------------------------------------------
+| Autenticación
+|--------------------------------------------------------------------------
+*/
 
-// Autenticación
 Auth::routes(['register' => false]);
+
 Route::get('/home', function () {
     return redirect()->route('inicio');
 })->middleware(['auth', 'no.cache']);
 
-// Todas las rutas requieren iniciar sesión
+/*
+|--------------------------------------------------------------------------
+| Rutas protegidas
+|--------------------------------------------------------------------------
+*/
+
 Route::middleware(['auth', 'no.cache'])->group(function () {
 
-// Estadísticas de solicitudes
-Route::get('/estadisticas-solicitudes', [RequestStatisticsController::class, 'index'])
-    ->name('requests.statistics');
-
+    // Página principal original
     Route::get('/', function () {
         return view('welcome');
     })->name('inicio');
+
+    // Estadísticas de solicitudes
+    Route::get('/estadisticas-solicitudes', [RequestStatisticsController::class, 'index'])
+        ->name('requests.statistics');
 
     // Historial académico
     Route::get('/historial-academico', [AcademicHistoryController::class, 'index'])
@@ -80,9 +91,6 @@ Route::get('/estadisticas-solicitudes', [RequestStatisticsController::class, 'in
     Route::delete('/requests/{requestId}/supports/{supportId}', [SupportController::class, 'destroy'])
         ->name('requests.supports.destroy');
 
-    // Página principal
-
-
     // Reportes PDF y Excel
     Route::get('/estudiante/{id}/reporte/pdf', [StudentReportController::class, 'pdf'])
         ->name('student.report.pdf');
@@ -90,10 +98,10 @@ Route::get('/estadisticas-solicitudes', [RequestStatisticsController::class, 'in
     Route::get('/estudiante/{id}/reporte/excel', [StudentReportController::class, 'excel'])
         ->name('student.report.excel');
 
-        Route::post('/students/import', [StudentController::class, 'import'])
-    ->name('students.import');
+    // Importaciones
+    Route::post('/students/import', [StudentController::class, 'import'])
+        ->name('students.import');
 
     Route::post('/admission/import', [AdmissionController::class, 'import'])
-    ->name('admission.import');
-
+        ->name('admission.import');
 });

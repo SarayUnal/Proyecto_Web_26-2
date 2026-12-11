@@ -6,9 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>SIGE | Perfil integral del estudiante</title>
+    <title>INTEGRA | Perfil integral del estudiante</title>
 
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23781d2b'/%3E%3Ctext x='32' y='49' text-anchor='middle' font-family='Georgia,serif' font-size='52' fill='white'%3EI%3C/text%3E%3C/svg%3E">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -419,7 +419,7 @@
 
                 <div>
                     <h2>Perfil integral del estudiante</h2>
-                    <p>Sistema Integral de Gestión Estudiantil · SIGE</p>
+                    <p>Sistema Integral de Gestión y Seguimiento Estudiantil · INTEGRA</p>
                 </div>
 
             </div>
@@ -1475,7 +1475,7 @@
 
     </main>
 
-    {{-- FOOTER SIGE --}}
+    {{-- FOOTER INTEGRA --}}
     <footer class="sige-footer">
 
         <div class="container">
@@ -1485,11 +1485,11 @@
                 <div class="col-md-4">
 
                     <div class="footer-brand mb-3">
-                        SI<span>GE</span>
+                        IN<span>TEGRA</span>
                     </div>
 
                     <p class="footer-description">
-                        Sistema Integral de Gestión Estudiantil.
+                        Sistema Integral de Gestión y Seguimiento Estudiantil.
                         Una herramienta para organizar, consultar y facilitar
                         el seguimiento de la información estudiantil.
                     </p>
@@ -1498,7 +1498,7 @@
 
                 <div class="col-md-4">
 
-                    <h5>SOBRE SIGE</h5>
+                    <h5>SOBRE INTEGRA</h5>
 
                     <p>
                         Sistema creado para organizar, consultar e integrar
@@ -1530,7 +1530,7 @@
             <hr>
 
             <p class="copyright">
-                © 2026 SIGE - Sistema Integral de Gestión Estudiantil.
+                © 2026 INTEGRA - Sistema Integral de Gestión y Seguimiento Estudiantil.
                 Todos los derechos reservados.
             </p>
 
