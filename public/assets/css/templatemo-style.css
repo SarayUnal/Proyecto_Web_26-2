@@ -1817,6 +1817,36 @@ ul.table-pagination li.active a {
 
 #header .logout {
     margin: 0;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#header .logout form {
+    margin: 0;
+}
+
+#header .authenticated-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 8px 13px;
+    border: 1px solid #ead1d7;
+    border-radius: 999px;
+    background: #fff8f9;
+    color: #50121c;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+#header .authenticated-user i {
+    color: #781d2b;
+    font-size: 1.1rem;
+}
+
+#header .authenticated-user > span {
+    overflow-wrap: anywhere;
 }
 
 @media screen and (max-width: 576px) {
@@ -1854,6 +1884,10 @@ ul.table-pagination li.active a {
 
     #header .logout a {
         width: 100%;
+    }
+
+    #header .logout {
+        justify-content: center;
     }
 }
 

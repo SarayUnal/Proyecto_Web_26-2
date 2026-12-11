@@ -14,9 +14,32 @@
     </div>
 
     @auth
+        @php
+            $usuarioAutenticado = auth()->user();
+            $rolAutenticado = $usuarioAutenticado->role->nombre ?? null;
+            $nombreAutenticado = $usuarioAutenticado->login;
+
+            if ($rolAutenticado === 'Estudiante' && $usuarioAutenticado->student) {
+                $estudiante = $usuarioAutenticado->student;
+                $nombreAutenticado = trim(implode(' ', array_filter([
+                    $estudiante->nombre,
+                    $estudiante->primer_apellido,
+                    $estudiante->segundo_apellido,
+                ])));
+            } elseif ($rolAutenticado === 'Profesor' && $usuarioAutenticado->teacher) {
+                $profesor = $usuarioAutenticado->teacher;
+                $nombreAutenticado = trim(implode(' ', array_filter([
+                    $profesor->first_name,
+                    $profesor->second_name,
+                    $profesor->last_name,
+                ])));
+            } elseif ($rolAutenticado === 'Dirección' && $usuarioAutenticado->direction) {
+                $nombreAutenticado = $usuarioAutenticado->direction->nombre;
+            }
+        @endphp
 
         <!-- Buscador exclusivo de Dirección -->
-        @if (auth()->user()->role && auth()->user()->role->nombre == 'Dirección')
+        @if ($rolAutenticado === 'Dirección')
             <div class="header-options">
 
                 <div class="search-box">
@@ -40,6 +63,11 @@
 
         <!-- Cerrar sesión -->
         <div class="logout">
+            <span class="authenticated-user">
+                <i class="fa fa-user-circle" aria-hidden="true"></i>
+                <span>{{ $nombreAutenticado }}</span>
+            </span>
+
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
 

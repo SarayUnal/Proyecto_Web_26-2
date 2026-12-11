@@ -40,4 +40,9 @@ class User extends Authenticatable
     {
         return $this->hasOne(Student::class, 'id_usuario', 'id');
     }
+
+    public function teacher()
+    {
+        return $this->hasOne(Teacher::class, 'id_usuario', 'id');
+    }
 }
